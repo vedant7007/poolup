@@ -110,10 +110,16 @@
 // Suchitra, HITEC…), demo person names, server-provided quest/badge titles, '₹3,000' keyword.
 // Note: Telugu/Hindi have no case, so .toUpperCase() / overline caps are no-ops there.
 
+import 'strings_a.dart';
+import 'strings_b.dart';
+import 'strings_c.dart';
+import 'strings_d.dart';
+import 'strings_e.dart';
+
 enum AppLang { en, te, hi }
 
 String tr(String key, AppLang lang, [Map<String, Object> args = const {}]) {
-  final m = _s[key];
+  final m = _s[key] ?? extraA[key] ?? extraB[key] ?? extraC[key] ?? extraD[key] ?? extraE[key];
   var out = m?[lang] ?? m?[AppLang.en] ?? key;
   args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
   return out;
@@ -165,6 +171,29 @@ const Map<String, Map<AppLang, String>> _s = {
   'ticker_co2': {_en: '{x} KG CO₂ CUT', _te: '{x} కిలో CO₂ తగ్గింది', _hi: '{x} किलो CO₂ कम'},
   'ticker_cars': {_en: '{x} CARS OFF ROAD TODAY', _te: 'ఈరోజు రోడ్డుపై {x} కార్లు తగ్గాయి', _hi: 'आज सड़क से {x} गाड़ियाँ कम'},
   'ticker_rides': {_en: '{x} RIDES', _te: '{x} రైడ్‌లు', _hi: '{x} राइड्स'},
+
+  'h_confirmed': {_en: "Confirmed for tomorrow's pool", _te: 'రేపటి పూల్‌కి కన్ఫర్మ్ అయింది', _hi: 'कल के पूल के लिए कन्फर्म'},
+  'h_theme_light': {_en: 'Switch to light theme', _te: 'లైట్ థీమ్‌కి మార్చండి', _hi: 'लाइट थीम पर जाएं'},
+  'h_theme_dark': {_en: 'Switch to dark theme', _te: 'డార్క్ థీమ్‌కి మార్చండి', _hi: 'डार्क थीम पर जाएं'},
+  'h_day_streak': {_en: 'day streak', _te: 'రోజుల స్ట్రీక్', _hi: 'दिन की स्ट्रीक'},
+  'h_crew_days': {_en: 'Crew {n} days', _te: 'క్రూ {n} రోజులు', _hi: 'क्रू {n} दिन'},
+  'h_best_days': {_en: 'Best {n} days', _te: 'ఉత్తమం {n} రోజులు', _hi: 'बेस्ट {n} दिन'},
+  'h_no_crew': {_en: 'No crew yet', _te: 'ఇంకా క్రూ లేదు', _hi: 'अभी कोई क्रू नहीं'},
+  'h_your_crew': {_en: 'Your crew', _te: 'మీ క్రూ', _hi: 'आपकी क्रू'},
+  'h_member_one': {_en: '{n} member', _te: '{n} సభ్యుడు', _hi: '{n} सदस्य'},
+  'h_member_many': {_en: '{n} members', _te: '{n} సభ్యులు', _hi: '{n} सदस्य'},
+  'h_shared_streak': {_en: "Shared streak: if one person skips, the whole crew's streak breaks.", _te: 'ఉమ్మడి స్ట్రీక్: ఒక్కరు రాకపోయినా, మొత్తం క్రూ స్ట్రీక్ తెగిపోతుంది.', _hi: 'साझा स्ट्रीक: एक भी व्यक्ति छोड़े तो पूरी क्रू की स्ट्रीक टूट जाती है।'},
+  'h_pin_checkin': {_en: 'PIN check-in', _te: 'PIN చెక్-ఇన్', _hi: 'PIN चेक-इन'},
+  'h_your_impact': {_en: 'Your impact', _te: 'మీ ప్రభావం', _hi: 'आपका असर'},
+  'h_saved': {_en: 'Saved', _te: 'ఆదా', _hi: 'बचत'},
+  'h_kg_co2_cut': {_en: 'kg CO₂ cut', _te: 'కిలో CO₂ తగ్గింది', _hi: 'किलो CO₂ कम'},
+  'h_km_pooled': {_en: 'km pooled', _te: 'పూల్ చేసిన కి.మీ', _hi: 'पूल किए किमी'},
+  'h_weekly_quests': {_en: 'Weekly quests', _te: 'వారపు క్వెస్ట్‌లు', _hi: 'साप्ताहिक क्वेस्ट'},
+  'h_live_impact': {_en: 'LIVE HYDERABAD IMPACT · SDG 11', _te: 'హైదరాబాద్ ప్రత్యక్ష ప్రభావం · SDG 11', _hi: 'हैदराबाद पर लाइव असर · SDG 11'},
+  'h_see_all': {_en: 'See all', _te: 'అన్నీ చూడండి', _hi: 'सभी देखें'},
+  'h_saved_pooling': {_en: 'Saved by pooling', _te: 'పూలింగ్‌తో ఆదా', _hi: 'पूलिंग से बचत'},
+  'h_cars_off': {_en: 'Cars off road today', _te: 'ఈరోజు తగ్గిన కార్లు', _hi: 'आज सड़क से हटी गाड़ियाँ'},
+  'h_rides_pooled': {_en: '{n} rides pooled across Hyderabad', _te: 'హైదరాబాద్ అంతటా {n} రైడ్‌లు పూల్ అయ్యాయి', _hi: 'पूरे हैदराबाद में {n} राइड्स पूल हुईं'},
 
   // ── login ──
   'err_send_otp': {_en: 'Could not send OTP. Please try again.', _te: 'OTP పంపలేకపోయాం. మళ్ళీ ప్రయత్నించండి.', _hi: 'OTP नहीं भेजा जा सका। फिर से कोशिश करें।'},

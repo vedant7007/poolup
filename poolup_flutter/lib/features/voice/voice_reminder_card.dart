@@ -6,6 +6,7 @@ import '../../client.dart';
 import '../../data/errors.dart';
 import '../../providers/app_providers.dart';
 import '../../design/components.dart';
+import '../../l10n/locale_provider.dart';
 import '../../theme/app_theme.dart';
 
 /// In-app voice reminder: the server writes tomorrow's reminder in
@@ -20,7 +21,8 @@ class VoiceReminderCard extends ConsumerStatefulWidget {
 class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
   static const _locales = {'en': 'en-IN', 'hi': 'hi-IN', 'te': 'te-IN'};
   final _tts = FlutterTts();
-  String _lang = 'te';
+  String? _picked; // user's own pick; otherwise follow the app language
+  String get _lang => _picked ?? voiceCode(ref.read(langProvider));
   String? _text;
   bool _busy = false;
 
@@ -41,7 +43,7 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
       await _tts.setSpeechRate(0.9);
       await _tts.speak(prompt.text);
     } catch (e) {
-      showError(e, 'Could not play the reminder');
+      showError(e, tr('err_reminder', ref.read(langProvider)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -49,6 +51,7 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(langProvider);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,14 +65,13 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
               ),
               const SizedBox(width: Gap.s8),
               Expanded(
-                child: Text('Voice reminder', style: AppText.headline(context)),
+                child: Text(ref.t('voice_reminder'), style: AppText.headline(context)),
               ),
             ],
           ),
           const SizedBox(height: Gap.s4),
           Text(
-            'Hear tomorrow\'s ride reminder in your language. '
-            'Powered by Gnani · Telugu / Hindi / English',
+            '${ref.t('voice_reminder_body')} ${ref.t('c_powered_gnani')}',
             style: AppText.caption(context),
           ),
           const SizedBox(height: Gap.s12),
@@ -83,12 +85,12 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
                 ButtonSegment(value: 'en', label: Text('English')),
               ],
               selected: {_lang},
-              onSelectionChanged: (v) => setState(() => _lang = v.first),
+              onSelectionChanged: (v) => setState(() => _picked = v.first),
             ),
           ),
           const SizedBox(height: Gap.s12),
           SecondaryButton(
-            label: _busy ? 'Loading...' : 'Play reminder',
+            label: _busy ? ref.t('loading') : ref.t('play_reminder'),
             icon: Icons.volume_up_rounded,
             onPressed: _busy ? null : _play,
           ),

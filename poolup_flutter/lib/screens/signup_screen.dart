@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/errors.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -33,6 +34,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   bool _verifyingEmail = false;
   Rider? _createdRider;
   String? _error;
+
+  String _t(String k, [Map<String, Object> a = const {}]) =>
+      tr(k, ref.read(langProvider), a);
 
   @override
   void dispose() {
@@ -88,7 +92,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = errorText(e, 'Could not create account. Please try again.');
+        _error = errorText(e, _t('d_err_create_account'));
       });
     }
   }
@@ -110,7 +114,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (!mounted) return;
       setState(() => _verifyingEmail = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorText(e, 'Email domain did not match your org.'))),
+        SnackBar(content: Text(errorText(e, _t('d_err_email_domain')))),
       );
     }
   }
@@ -140,13 +144,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     const fieldGap = SizedBox(height: Gap.s12);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create your profile')),
+      appBar: AppBar(title: Text(ref.t('d_create_profile'))),
       body: SafeArea(
         top: false,
         child: orgsAsync.when(
           loading: () => const ListSkeleton(count: 4, itemHeight: 72),
           error: (_, _) => ErrorStateView(
-            title: 'Could not load organisations',
+            title: ref.t('d_err_orgs'),
             onRetry: () => ref.invalidate(orgsProvider),
           ),
           data: (orgs) {
@@ -166,34 +170,35 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'A few details so we can match you with people on your route.',
+                      ref.t('d_signup_intro'),
                       style: AppText.body(context).copyWith(color: M.secondary),
                     ),
                     const SizedBox(height: Gap.s24),
-                    _section('About you', [
+                    _section(ref.t('d_about_you'), [
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Full name',
+                        decoration: InputDecoration(
+                          labelText: ref.t('d_full_name'),
                           hintText: 'Ravi Kumar',
                         ),
                         validator: (v) => (v == null || v.trim().length < 2)
-                            ? 'Enter your name'
+                            ? ref.t('d_enter_name')
                             : null,
                       ),
                       fieldGap,
                       DropdownButtonFormField<String>(
                         initialValue: _gender,
-                        decoration: const InputDecoration(
-                          labelText: 'Gender (optional)',
+                        decoration: InputDecoration(
+                          labelText: ref.t('d_gender_optional'),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'Male', child: Text('Male')),
+                        items: [
                           DropdownMenuItem(
-                              value: 'Female', child: Text('Female')),
+                              value: 'Male', child: Text(ref.t('d_male'))),
+                          DropdownMenuItem(
+                              value: 'Female', child: Text(ref.t('d_female'))),
                           DropdownMenuItem(
                               value: 'Prefer not to say',
-                              child: Text('Prefer not to say')),
+                              child: Text(ref.t('d_prefer_not'))),
                         ],
                         onChanged: (v) => setState(() => _gender = v),
                       ),
@@ -201,8 +206,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       DropdownButtonFormField<int>(
                         initialValue: _selectedOrgId,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'College or office',
+                        decoration: InputDecoration(
+                          labelText: ref.t('d_college_office'),
                         ),
                         items: orgs
                             .map((o) => DropdownMenuItem(
@@ -215,27 +220,30 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             .toList(),
                         onChanged: (v) => setState(() => _selectedOrgId = v),
                         validator: (v) =>
-                            v == null ? 'Select your college or office' : null,
+                            v == null ? ref.t('d_select_org') : null,
                       ),
                     ]),
-                    _section('Vehicle', [
+                    _section(ref.t('d_vehicle'), [
                       SegmentedButton<VehicleType>(
                         showSelectedIcon: false,
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: VehicleType.none,
-                            label: Text('None'),
-                            icon: Icon(Icons.directions_walk_rounded),
+                            label: Text(ref.t('d_vehicle_none'),
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            icon: const Icon(Icons.directions_walk_rounded),
                           ),
                           ButtonSegment(
                             value: VehicleType.bike,
-                            label: Text('Bike'),
-                            icon: Icon(Icons.two_wheeler_rounded),
+                            label: Text(ref.t('d_vehicle_bike'),
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            icon: const Icon(Icons.two_wheeler_rounded),
                           ),
                           ButtonSegment(
                             value: VehicleType.car,
-                            label: Text('Car'),
-                            icon: Icon(Icons.directions_car_rounded),
+                            label: Text(ref.t('d_vehicle_car'),
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            icon: const Icon(Icons.directions_car_rounded),
                           ),
                         ],
                         selected: {_vehicle},
@@ -254,14 +262,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                   TextFormField(
                                     controller: _mileageController,
                                     keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Mileage',
-                                      suffixText: 'km/l',
+                                    decoration: InputDecoration(
+                                      labelText: ref.t('d_mileage'),
+                                      suffixText: ref.t('d_kmpl'),
                                     ),
                                     validator: (v) {
                                       final val = double.tryParse(v ?? '');
                                       if (val == null || val <= 0) {
-                                        return 'Enter valid mileage';
+                                        return _t('d_err_mileage');
                                       }
                                       return null;
                                     },
@@ -269,8 +277,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                   fieldGap,
                                   TextFormField(
                                     controller: _upiController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'UPI ID for fuel split',
+                                    decoration: InputDecoration(
+                                      labelText: ref.t('d_upi_fuel_split'),
                                       hintText: 'ravi@okaxis',
                                     ),
                                   ),
@@ -278,12 +286,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               ),
                       ),
                     ]),
-                    _section('Referral', [
+                    _section(ref.t('d_referral'), [
                       TextFormField(
                         controller: _referralController,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          labelText: 'Referral code (optional)',
+                        decoration: InputDecoration(
+                          labelText: ref.t('d_referral_optional'),
                           hintText: 'RAVI42',
                         ),
                       ),
@@ -307,7 +315,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       const SizedBox(height: Gap.s16),
                     ],
                     PrimaryButton(
-                      label: 'Create account',
+                      label: ref.t('d_create_account'),
                       loading: _submitting,
                       onPressed: _createAccount,
                     ),
@@ -340,13 +348,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Welcome, ${rider.name}',
+                        ref.t('d_welcome_name', {'name': rider.name}),
                         style: AppText.title(context).copyWith(color: M.ink),
                       ),
                     ),
                     if (rider.orgVerified)
                       StatusChip(
-                        'Verified',
+                        ref.t('d_verified'),
                         color: M.primaryInk,
                         icon: Icons.verified_rounded,
                       ),
@@ -354,23 +362,25 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 ),
                 const SizedBox(height: Gap.s8),
                 Text(
-                  'Verify with your college or office email to unlock trusted matching (+5% match bonus).',
+                  ref.t('d_verify_org_body'),
                   style: AppText.body(context).copyWith(color: M.secondary),
                 ),
                 const SizedBox(height: Gap.s16),
                 TextField(
                   controller: _orgEmailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'College or office email',
+                  decoration: InputDecoration(
+                    labelText: ref.t('d_org_email'),
                     hintText: 'ravi@cmrtc.ac.in',
                   ),
                 ),
                 const SizedBox(height: Gap.s12),
                 SecondaryButton(
                   label: rider.orgVerified
-                      ? 'Verified'
-                      : (_verifyingEmail ? 'Verifying…' : 'Verify email'),
+                      ? ref.t('d_verified')
+                      : (_verifyingEmail
+                          ? ref.t('d_verifying')
+                          : ref.t('d_verify_email')),
                   icon: rider.orgVerified ? Icons.check_rounded : null,
                   onPressed: _verifyingEmail || rider.orgVerified
                       ? null
@@ -381,7 +391,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
           const Spacer(),
           PrimaryButton(
-            label: 'Continue to PoolUp',
+            label: ref.t('d_continue_poolup'),
             onPressed: () => context.go('/home'),
           ),
         ],

@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../design/metro.dart';
 import '../features/tour/tour_target.dart';
+import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
@@ -41,6 +42,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   final List<FocusNode> _pinFocus = List.generate(4, (_) => FocusNode());
   late final AnimationController _shakeController;
   String? _pinError;
+
+  /// For callbacks (outside build): reads, doesn't watch.
+  String _t(String k, [Map<String, Object> a = const {}]) =>
+      tr(k, ref.read(langProvider), a);
 
   @override
   void initState() {
@@ -101,7 +106,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = errorText(e, 'Couldn\'t load today\'s ride.');
+        _error = errorText(e, _t('err_today_ride'));
       });
     }
   }
@@ -117,7 +122,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   Future<void> _checkIn() async {
     final pin = _pinControllers.map((c) => c.text.trim()).join();
     if (pin.length != 4) {
-      setState(() => _pinError = 'Enter all 4 PIN digits.');
+      setState(() => _pinError = _t('enter_pin_digits'));
       _shakeController.forward(from: 0);
       return;
     }
@@ -132,13 +137,13 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
       if (!mounted) return;
       setState(() => _submitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Checked in · +5 PoolPoints')),
+        SnackBar(content: Text(_t('checked_in_points'))),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _pinError = errorText(e, 'Check-in failed');
+        _pinError = errorText(e, _t('err_checkin'));
       });
       _shakeController.forward(from: 0);
     }
@@ -148,14 +153,12 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Can\'t make it today?'),
-        content: const Text(
-          'Cancelling close to departure affects your reliability score and notifies backup commuters.',
-        ),
+        title: Text(_t('cant_make_it')),
+        content: Text(_t('cancel_warning')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Stay in ride'),
+            child: Text(_t('stay_in_ride')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -163,7 +166,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               foregroundColor: M.onPrimary,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Cancel ride'),
+            child: Text(_t('cancel_ride')),
           ),
         ],
       ),
@@ -215,10 +218,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Complete ride', style: AppText.title(ctx)),
+              Text(_t('b_complete_ride'), style: AppText.title(ctx)),
               const SizedBox(height: Gap.s4),
               Text(
-                'Enter any extra toll or pickup detour km. The server computes the exact cost split.',
+                _t('complete_ride_body'),
                 style: AppText.body(ctx).copyWith(color: M.secondary),
               ),
               const SizedBox(height: Gap.s16),
@@ -227,8 +230,8 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Toll',
+                decoration: InputDecoration(
+                  labelText: _t('toll'),
                   prefixText: '₹ ',
                 ),
               ),
@@ -238,14 +241,14 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Detour',
-                  suffixText: 'km',
+                decoration: InputDecoration(
+                  labelText: _t('detour'),
+                  suffixText: _t('km'),
                 ),
               ),
               const SizedBox(height: Gap.s24),
               PrimaryButton(
-                label: 'Submit and complete',
+                label: _t('b_submit_complete'),
                 onPressed: () => Navigator.of(ctx).pop(true),
               ),
             ],
@@ -293,10 +296,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Today\'s ride'),
+        title: Text(ref.t('b_todays_ride')),
         actions: [
           IconButton(
-            tooltip: 'Crew details',
+            tooltip: ref.t('b_crew_details'),
             icon: Icon(Icons.groups_outlined, color: M.ink),
             onPressed: () => context.push('/crew/1'),
           ),
@@ -314,13 +317,13 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 id: 'ride_actions',
                 child: _ride!.status == RideStatus.scheduled
                     ? PrimaryButton(
-                        label: 'Start ride',
+                        label: ref.t('b_start_ride'),
                         icon: Icons.play_arrow_rounded,
                         loading: _submitting,
                         onPressed: _startRide,
                       )
                     : PrimaryButton(
-                        label: 'Complete ride',
+                        label: ref.t('b_complete_ride'),
                         icon: Icons.flag_rounded,
                         loading: _submitting,
                         onPressed: _openCompleteSheet,
@@ -337,9 +340,9 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             : _ride == null
             ? EmptyStateView(
                 icon: '🚗',
-                title: 'No ride today',
-                subtitle: 'Plan your commute to get matched.',
-                actionLabel: 'Plan commute',
+                title: ref.t('no_ride_today'),
+                subtitle: ref.t('no_ride_today_body'),
+                actionLabel: ref.t('b_plan_commute'),
                 onAction: () => context.push('/plan/new'),
               )
             : ListView(
@@ -352,15 +355,23 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 children: [
                   if (useMock) ...[
                     SegmentedButton<bool>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: false,
-                          label: Text('Rider view'),
+                          label: Text(
+                            ref.t('b_rider_view'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           icon: Icon(Icons.person_rounded),
                         ),
                         ButtonSegment(
                           value: true,
-                          label: Text('Driver view'),
+                          label: Text(
+                            ref.t('b_driver_view'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           icon: Icon(Icons.two_wheeler_rounded),
                         ),
                       ],
@@ -383,14 +394,17 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Ride status', style: AppText.headline(context)),
+                          Text(
+                            ref.t('b_ride_status'),
+                            style: AppText.headline(context),
+                          ),
                           const SizedBox(height: Gap.s8),
                           MetroLine(
-                            stations: const [
-                              'Booked',
-                              'Checked in',
-                              'On the way',
-                              'Arrived',
+                            stations: [
+                              ref.t('booked'),
+                              ref.t('checked_in'),
+                              ref.t('on_the_way'),
+                              ref.t('arrived'),
                             ],
                             lit: _litStations,
                             moving: false,
@@ -418,10 +432,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Today\'s crew', style: AppText.caption(context)),
+          Text(ref.t('b_todays_crew'), style: AppText.caption(context)),
           const SizedBox(height: Gap.s4),
           Text(
-            _crew?.name ?? 'Today\'s ride',
+            _crew?.name ?? ref.t('b_todays_ride'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppText.title(context),
@@ -443,7 +457,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               const SizedBox(width: Gap.s8),
               Expanded(
                 child: Text(
-                  'PIN check-in, so every ride is verified (no fake rides).',
+                  ref.t('b_pin_verified_note'),
                   style: AppText.label(context).copyWith(color: M.secondary),
                 ),
               ),
@@ -468,10 +482,13 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Ride PIN', style: AppText.headline(context)),
+                      child: Text(
+                        ref.t('b_ride_pin'),
+                        style: AppText.headline(context),
+                      ),
                     ),
                     IconButton(
-                      tooltip: 'Copy PIN',
+                      tooltip: ref.t('copy_pin'),
                       icon: Icon(
                         Icons.copy_rounded,
                         size: 20,
@@ -481,7 +498,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         await Clipboard.setData(ClipboardData(text: ride.pin));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('PIN copied')),
+                          SnackBar(content: Text(_t('pin_copied'))),
                         );
                       },
                     ),
@@ -507,7 +524,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 ),
                 const SizedBox(height: Gap.s12),
                 Text(
-                  'Share this PIN with your crew to verify check-in',
+                  ref.t('share_pin_hint'),
                   textAlign: TextAlign.center,
                   style: AppText.caption(context),
                 ),
@@ -519,7 +536,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
         Row(
           children: [
             Expanded(
-              child: Text('Crew check-ins', style: AppText.headline(context)),
+              child: Text(
+                ref.t('crew_checkins'),
+                style: AppText.headline(context),
+              ),
             ),
             Container(
               width: 8,
@@ -530,7 +550,14 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               ),
             ),
             const SizedBox(width: Gap.s8),
-            Text('Live, updates every 5s', style: AppText.caption(context)),
+            Flexible(
+              child: Text(
+                ref.t('b_live_5s'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.caption(context),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: Gap.s12),
@@ -542,7 +569,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 Padding(
                   padding: const EdgeInsets.all(Gap.s16),
                   child: Text(
-                    'No crew members yet.',
+                    ref.t('no_crew_members'),
                     style: AppText.body(context).copyWith(color: M.secondary),
                   ),
                 ),
@@ -562,7 +589,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   /// "Kondapur → HITEC 8:30" → Kondapur / HITEC.
   String _routeEnd(int i) {
     final parts = (_crew?.name ?? '').split('→');
-    if (parts.length < 2) return i == 0 ? 'Pickup' : 'Drop';
+    if (parts.length < 2) return i == 0 ? ref.t('pickup') : ref.t('drop');
     final end = parts[i].trim();
     return i == 1 ? end.replaceFirst(RegExp(r'\s+\d{1,2}:\d{2}.*$'), '') : end;
   }
@@ -591,8 +618,8 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 Expanded(
                   child: Text(
                     alreadyCheckedIn
-                        ? 'You are checked in'
-                        : 'Enter the 4-digit ride PIN',
+                        ? ref.t('you_checked_in')
+                        : ref.t('b_enter_ride_pin'),
                     style: AppText.headline(context),
                   ),
                 ),
@@ -601,8 +628,11 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             const SizedBox(height: Gap.s8),
             Text(
               alreadyCheckedIn
-                  ? 'Enjoy your commute with Sai Teja. Wait for the driver to complete the ride.'
-                  : 'Ask your driver Sai Teja for today\'s ride PIN (demo PIN: ${_ride?.pin ?? '4829'}).',
+                  ? ref.t('b_enjoy_commute', {'driver': 'Sai Teja'})
+                  : ref.t('b_ask_driver_pin', {
+                      'driver': 'Sai Teja',
+                      'pin': _ride?.pin ?? '4829',
+                    }),
               style: AppText.body(context).copyWith(color: M.secondary),
             ),
             const SizedBox(height: Gap.s16),
@@ -678,7 +708,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               ],
               const SizedBox(height: Gap.s16),
               PrimaryButton(
-                label: _submitting ? 'Checking in...' : 'Check in',
+                label: _submitting ? ref.t('checking_in') : ref.t('b_check_in'),
                 icon: Icons.how_to_reg_rounded,
                 loading: _submitting,
                 onPressed: _checkIn,
@@ -693,12 +723,14 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                       _pinControllers[i].text = pin[i];
                     }
                   },
-                  child: Text('Fill demo PIN (${_ride?.pin ?? '4829'})'),
+                  child: Text(
+                    ref.t('fill_demo_pin', {'pin': _ride?.pin ?? '4829'}),
+                  ),
                 ),
               ),
             ] else if (useMock) ...[
               PrimaryButton(
-                label: 'Simulate ride completion',
+                label: ref.t('b_simulate_completion'),
                 icon: Icons.flag_rounded,
                 onPressed: () async {
                   final summaries = await ref
@@ -716,7 +748,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 onPressed: _submitting ? null : _cancelRide,
                 style: TextButton.styleFrom(foregroundColor: M.danger),
                 icon: const Icon(Icons.event_busy_rounded, size: 18),
-                label: const Text('Can\'t make it today?'),
+                label: Text(ref.t('cant_make_it')),
               ),
             ),
           ],
@@ -752,7 +784,7 @@ class _PinTile extends StatelessWidget {
 }
 
 /// Crew member as a station on a vertical line.
-class _MemberStation extends StatelessWidget {
+class _MemberStation extends ConsumerWidget {
   const _MemberStation({
     required this.member,
     required this.isFirst,
@@ -764,13 +796,14 @@ class _MemberStation extends StatelessWidget {
   final bool isLast;
 
   @override
-  Widget build(BuildContext context) {
-    final name = member.rider?.name ?? 'Rider ${member.riderId}';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name =
+        member.rider?.name ?? ref.t('rider_n', {'n': member.riderId});
     final (label, color) = switch (member.status) {
-      MemberStatus.checkedIn => ('Checked in', M.primaryInk),
-      MemberStatus.noShow => ('No-show', M.danger),
-      MemberStatus.cancelled => ('Cancelled', M.danger),
-      _ => ('Pending', M.streakOrange),
+      MemberStatus.checkedIn => (ref.t('checked_in'), M.primaryInk),
+      MemberStatus.noShow => (ref.t('no_show'), M.danger),
+      MemberStatus.cancelled => (ref.t('cancelled'), M.danger),
+      _ => (ref.t('pending'), M.streakOrange),
     };
     final filled = member.status == MemberStatus.checkedIn;
     return IntrinsicHeight(

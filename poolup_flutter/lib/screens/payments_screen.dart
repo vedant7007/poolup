@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
@@ -32,23 +33,24 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
   }
 
   Future<void> _respondDispute(Dispute d, bool accept) async {
+    final lang = ref.read(langProvider);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(accept ? 'Accept dispute?' : 'Reject dispute?'),
+        title: Text(
+          tr(accept ? 'e_accept_dispute_q' : 'e_reject_dispute_q', lang),
+        ),
         content: Text(
-          accept
-              ? 'The server will recalculate the ride split.'
-              : 'The dispute will be marked rejected.',
+          tr(accept ? 'e_accept_dispute_body' : 'e_reject_dispute_body', lang),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(tr('c_cancel', lang)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(accept ? 'Accept' : 'Reject'),
+            child: Text(tr(accept ? 'e_accept' : 'e_reject', lang)),
           ),
         ],
       ),
@@ -59,7 +61,12 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(accept ? 'Dispute accepted' : 'Dispute rejected'),
+          content: Text(
+            tr(
+              accept ? 'e_dispute_accepted' : 'e_dispute_rejected',
+              ref.read(langProvider),
+            ),
+          ),
         ),
       );
     }
@@ -74,13 +81,13 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Payments'),
+        title: Text(ref.t('payments')),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'To pay'),
-            Tab(text: 'To receive'),
-            Tab(text: 'Disputes'),
+          tabs: [
+            Tab(text: ref.t('e_to_pay')),
+            Tab(text: ref.t('e_to_receive')),
+            Tab(text: ref.t('e_disputes')),
           ],
         ),
       ),
@@ -90,16 +97,16 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
           splitsAsync.when(
             loading: () => const ListSkeleton(count: 3, itemHeight: 96),
             error: (_, _) => ErrorStateView(
-              title: 'Couldn\'t load payments',
+              title: ref.t('e_err_payments'),
               onRetry: () => ref.invalidate(mySplitsProvider),
             ),
             data: (splits) {
               final toPay = splits.where((s) => s.payerId == myId).toList();
               if (toPay.isEmpty) {
-                return const EmptyStateView(
+                return EmptyStateView(
                   icon: '✅',
-                  title: 'You\'re all settled up',
-                  subtitle: 'No pending ride splits to pay.',
+                  title: ref.t('e_all_settled'),
+                  subtitle: ref.t('e_no_to_pay'),
                 );
               }
               return _buildSplitList(context, toPay);
@@ -108,16 +115,16 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
           splitsAsync.when(
             loading: () => const ListSkeleton(count: 3, itemHeight: 96),
             error: (_, _) => ErrorStateView(
-              title: 'Couldn\'t load receivables',
+              title: ref.t('e_err_receivables'),
               onRetry: () => ref.invalidate(mySplitsProvider),
             ),
             data: (splits) {
               final toReceive = splits.where((s) => s.payeeId == myId).toList();
               if (toReceive.isEmpty) {
-                return const EmptyStateView(
+                return EmptyStateView(
                   icon: '💰',
-                  title: 'Nothing to receive',
-                  subtitle: 'Splits owed to you will appear here.',
+                  title: ref.t('e_nothing_receive'),
+                  subtitle: ref.t('e_nothing_receive_body'),
                 );
               }
               return _buildSplitList(context, toReceive);
@@ -126,15 +133,15 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
           disputesAsync.when(
             loading: () => const ListSkeleton(count: 2, itemHeight: 110),
             error: (_, _) => ErrorStateView(
-              title: 'Couldn\'t load disputes',
+              title: ref.t('e_err_disputes'),
               onRetry: () => ref.invalidate(myDisputesProvider),
             ),
             data: (disputes) {
               if (disputes.isEmpty) {
-                return const EmptyStateView(
+                return EmptyStateView(
                   icon: '✅',
-                  title: 'No disputes',
-                  subtitle: 'Transparent cost-sharing keeps everyone aligned.',
+                  title: ref.t('e_no_disputes'),
+                  subtitle: ref.t('e_no_disputes_body'),
                 );
               }
               return ListView.separated(
@@ -153,12 +160,12 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${d.raisedByName ?? 'Rider'} · ${d.reason}',
+                                  '${d.raisedByName ?? ref.t('e_rider')} · ${d.reason}',
                                   style: AppText.headline(context),
                                 ),
                               ),
                               const SizedBox(width: Gap.s8),
-                              _disputeChip(d.status),
+                              _disputeChip(ref, d.status),
                             ],
                           ),
                           if (d.note != null) ...[
@@ -176,14 +183,14 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                               children: [
                                 Expanded(
                                   child: SecondaryButton(
-                                    label: 'Reject',
+                                    label: ref.t('e_reject'),
                                     onPressed: () => _respondDispute(d, false),
                                   ),
                                 ),
                                 const SizedBox(width: Gap.s12),
                                 Expanded(
                                   child: PrimaryButton(
-                                    label: 'Accept',
+                                    label: ref.t('e_accept'),
                                     onPressed: () => _respondDispute(d, true),
                                   ),
                                 ),
@@ -235,14 +242,14 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        s.rideLabel ?? 'PoolUp ride #${s.rideId}',
+                        s.rideLabel ?? ref.t('e_ride_n', {'n': s.rideId}),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.headline(context),
                       ),
                       const SizedBox(height: Gap.s4),
                       Text(
-                        '${s.counterpartyName ?? 'Commuter'} · ₹${s.amount.toStringAsFixed(0)}',
+                        '${s.counterpartyName ?? ref.t('e_commuter')} · ₹${s.amount.toStringAsFixed(0)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.caption(context),
@@ -251,7 +258,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                   ),
                 ),
                 const SizedBox(width: Gap.s8),
-                _splitChip(s.status),
+                _splitChip(ref, s.status),
               ],
             ),
           ),
@@ -268,16 +275,22 @@ const _listPadding = EdgeInsets.fromLTRB(
   Gap.s32,
 );
 
-Widget _splitChip(SplitStatus s) => switch (s) {
-  SplitStatus.unpaid => StatusChip('Unpaid', color: M.streakOrange),
-  SplitStatus.paidClaimed => StatusChip('Awaiting driver', color: M.info),
-  SplitStatus.settled => StatusChip('Settled', color: M.primaryInk),
-  SplitStatus.disputed => StatusChip('Disputed', color: M.danger),
+Widget _splitChip(WidgetRef ref, SplitStatus s) => switch (s) {
+  SplitStatus.unpaid => StatusChip(ref.t('unpaid'), color: M.streakOrange),
+  SplitStatus.paidClaimed => StatusChip(
+    ref.t('awaiting_driver'),
+    color: M.info,
+  ),
+  SplitStatus.settled => StatusChip(ref.t('settled'), color: M.primaryInk),
+  SplitStatus.disputed => StatusChip(ref.t('disputed'), color: M.danger),
 };
 
-Widget _disputeChip(DisputeStatus s) => switch (s) {
-  DisputeStatus.open => StatusChip('Open', color: M.streakOrange),
-  DisputeStatus.accepted => StatusChip('Accepted', color: M.primaryInk),
-  DisputeStatus.rejected => StatusChip('Rejected', color: M.secondary),
-  DisputeStatus.escalated => StatusChip('Escalated', color: M.danger),
+Widget _disputeChip(WidgetRef ref, DisputeStatus s) => switch (s) {
+  DisputeStatus.open => StatusChip(ref.t('e_open'), color: M.streakOrange),
+  DisputeStatus.accepted => StatusChip(
+    ref.t('e_accepted'),
+    color: M.primaryInk,
+  ),
+  DisputeStatus.rejected => StatusChip(ref.t('e_rejected'), color: M.secondary),
+  DisputeStatus.escalated => StatusChip(ref.t('e_escalated'), color: M.danger),
 };

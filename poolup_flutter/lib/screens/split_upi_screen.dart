@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../design/metro.dart';
 import '../features/tour/tour_target.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -26,6 +27,10 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  /// For callbacks (outside build): reads, doesn't watch.
+  String _t(String k, [Map<String, Object> a = const {}]) =>
+      tr(k, ref.read(langProvider), a);
 
   @override
   void initState() {
@@ -49,7 +54,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Couldn\'t load fare split.';
+        _error = _t('err_split');
       });
     }
   }
@@ -61,7 +66,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Scan with any UPI app'),
+          title: Text(_t('scan_upi')),
           content: SizedBox(
             width: 240,
             child: Column(
@@ -70,7 +75,10 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                 _UpiQr(data: s.upiLink, size: 200),
                 const SizedBox(height: Gap.s12),
                 Text(
-                  '₹${s.amount.toStringAsFixed(2)} to ${s.counterpartyName ?? 'Driver'}',
+                  _t('amount_to', {
+                    'amount': s.amount.toStringAsFixed(2),
+                    'name': s.counterpartyName ?? _t('driver'),
+                  }),
                   style: AppText.label(ctx).copyWith(color: M.secondary),
                 ),
               ],
@@ -79,7 +87,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Close'),
+              child: Text(_t('close')),
             ),
           ],
         ),
@@ -92,7 +100,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No UPI app found on this device.')),
+        SnackBar(content: Text(_t('no_upi_app'))),
       );
     }
   }
@@ -112,9 +120,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
         _busy = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Marked as paid. Waiting for the driver to confirm.'),
-        ),
+        SnackBar(content: Text(_t('b_marked_paid'))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -139,7 +145,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       });
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Payment settled')));
+      ).showSnackBar(SnackBar(content: Text(_t('b_payment_settled'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -164,30 +170,30 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('What went wrong?', style: AppText.title(ctx)),
+              Text(_t('what_went_wrong'), style: AppText.title(ctx)),
               const SizedBox(height: Gap.s4),
               Text(
-                'Tell the driver what to fix. We review every dispute.',
+                _t('b_dispute_sub'),
                 style: AppText.caption(ctx),
               ),
               const SizedBox(height: Gap.s16),
               DropdownButtonFormField<String>(
                 initialValue: reason,
-                decoration: const InputDecoration(labelText: 'Reason'),
-                items: const [
+                decoration: InputDecoration(labelText: _t('reason')),
+                items: [
                   DropdownMenuItem(
                     value: 'wrongDistance',
-                    child: Text('Wrong distance'),
+                    child: Text(_t('wrong_distance')),
                   ),
                   DropdownMenuItem(
                     value: 'tollNotTaken',
-                    child: Text('Toll not taken'),
+                    child: Text(_t('toll_not_taken')),
                   ),
                   DropdownMenuItem(
                     value: 'didNotRide',
-                    child: Text('Did not ride'),
+                    child: Text(_t('did_not_ride')),
                   ),
-                  DropdownMenuItem(value: 'other', child: Text('Other')),
+                  DropdownMenuItem(value: 'other', child: Text(_t('other'))),
                 ],
                 onChanged: (v) =>
                     setModalState(() => reason = v ?? 'wrongDistance'),
@@ -196,14 +202,14 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
               TextField(
                 controller: noteCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Note',
-                  hintText: 'Add details for the driver...',
+                decoration: InputDecoration(
+                  labelText: _t('note'),
+                  hintText: _t('dispute_hint'),
                 ),
               ),
               const SizedBox(height: Gap.s24),
               PrimaryButton(
-                label: 'Submit dispute',
+                label: _t('submit_dispute'),
                 icon: Icons.flag_rounded,
                 color: M.danger,
                 onPressed: () => Navigator.of(ctx).pop(true),
@@ -230,7 +236,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Dispute submitted.')));
+      ).showSnackBar(SnackBar(content: Text(_t('dispute_submitted'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -241,9 +247,9 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Fare split'),
+        title: Text(ref.t('fare_split')),
         actions: [
-          TextLink('All payments', onTap: () => context.push('/payments')),
+          TextLink(ref.t('b_all_payments'), onTap: () => context.push('/payments')),
           const SizedBox(width: Gap.s8),
         ],
       ),
@@ -254,10 +260,10 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
             : _error != null
             ? ErrorStateView(title: _error!, onRetry: _load)
             : _split == null
-            ? const EmptyStateView(
+            ? EmptyStateView(
                 icon: '🧾',
-                title: 'Split not found',
-                subtitle: 'You\'re all settled up.',
+                title: ref.t('split_not_found'),
+                subtitle: ref.t('b_all_settled'),
               )
             : _buildContent(_split!),
       ),
@@ -294,27 +300,36 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                   split: s,
                   payee: payee,
                   rows: [
-                    _Row('Distance', '${dist.toStringAsFixed(1)} km'),
                     _Row(
-                      'Vehicle mileage',
-                      '${mileage.toStringAsFixed(0)} km/l',
+                      ref.t('distance'),
+                      '${dist.toStringAsFixed(1)} ${ref.t('km')}',
                     ),
-                    _Row('Petrol rate', '₹${petrol.toStringAsFixed(2)}/l'),
-                    _Row('Fuel cost', '₹${fuelCost.toStringAsFixed(2)}'),
-                    _Row('Toll', '₹${toll.toStringAsFixed(2)}'),
-                    _Row('Detour', '${detour.toStringAsFixed(1)} km'),
+                    _Row(
+                      ref.t('vehicle_mileage'),
+                      ref.t('b_km_per_l', {'n': mileage.toStringAsFixed(0)}),
+                    ),
+                    _Row(
+                      ref.t('petrol_rate'),
+                      ref.t('b_per_l', {'n': petrol.toStringAsFixed(2)}),
+                    ),
+                    _Row(ref.t('fuel_cost'), '₹${fuelCost.toStringAsFixed(2)}'),
+                    _Row(ref.t('toll'), '₹${toll.toStringAsFixed(2)}'),
+                    _Row(
+                      ref.t('detour'),
+                      '${detour.toStringAsFixed(1)} ${ref.t('km')}',
+                    ),
                     const _DashedDivider(),
                     _Row(
-                      'Total ride cost',
+                      ref.t('total_ride_cost'),
                       '₹${total.toStringAsFixed(2)}',
                       bold: true,
                     ),
                     _Row(
-                      'Shared among',
-                      '$people people (driver pays own share)',
+                      ref.t('shared_among'),
+                      ref.t('people_driver_share', {'n': people}),
                     ),
                     _Row(
-                      'Your share',
+                      ref.t('your_share'),
                       '₹${s.amount.toStringAsFixed(2)}',
                       bold: true,
                       accent: true,
@@ -334,12 +349,16 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                       _UpiQr(data: s.upiLink, size: 168),
                       const SizedBox(height: Gap.s16),
                       Text(
-                        'Scan with any UPI app',
+                        ref.t('scan_upi'),
+                        textAlign: TextAlign.center,
                         style: AppText.headline(context),
                       ),
                       const SizedBox(height: Gap.s4),
                       Text(
-                        '₹${s.amount.toStringAsFixed(2)} to $payee',
+                        ref.t('amount_to', {
+                          'amount': s.amount.toStringAsFixed(2),
+                          'name': payee,
+                        }),
                         textAlign: TextAlign.center,
                         style: AppText.caption(context),
                       ),
@@ -354,7 +373,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
               child: PrimaryButton(
                 onPressed: _payWithUpi,
                 icon: Icons.qr_code_2_rounded,
-                label: 'Pay with UPI',
+                label: ref.t('pay_upi'),
               ),
             ),
             if (s.status == SplitStatus.unpaid) ...[
@@ -364,7 +383,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                 child: SecondaryButton(
                   onPressed: _busy ? null : _markPaid,
                   icon: Icons.check_circle_outline_rounded,
-                  label: _busy ? 'Saving…' : 'I\'ve paid',
+                  label: _busy ? ref.t('b_saving') : ref.t('b_ive_paid'),
                 ),
               ),
             ] else if (s.status == SplitStatus.paidClaimed) ...[
@@ -374,7 +393,9 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                 child: SecondaryButton(
                   onPressed: _busy ? null : _confirmReceived,
                   icon: Icons.task_alt_rounded,
-                  label: _busy ? 'Saving…' : 'Confirm received (driver)',
+                  label: _busy
+                      ? ref.t('b_saving')
+                      : ref.t('b_confirm_received'),
                 ),
               ),
             ],
@@ -384,7 +405,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                 style: TextButton.styleFrom(foregroundColor: M.danger),
                 onPressed: _busy ? null : _openDisputeSheet,
                 icon: const Icon(Icons.flag_outlined, size: 18),
-                label: const Text('Raise dispute'),
+                label: Text(ref.t('raise_dispute')),
               ),
             ),
           ],
@@ -426,7 +447,7 @@ class _UpiQr extends StatelessWidget {
 }
 
 /// Receipt card: share header, then the transparent breakdown.
-class _Receipt extends StatelessWidget {
+class _Receipt extends ConsumerWidget {
   final Split split;
   final String payee;
   final List<Widget> rows;
@@ -437,16 +458,14 @@ class _Receipt extends StatelessWidget {
     required this.rows,
   });
 
-  (String, Color) get _status => switch (split.status) {
-    SplitStatus.unpaid => ('Unpaid', M.streakOrange),
-    SplitStatus.paidClaimed => ('Awaiting driver', M.info),
-    SplitStatus.settled => ('Settled', M.primaryInk),
-    SplitStatus.disputed => ('Disputed', M.danger),
-  };
-
   @override
-  Widget build(BuildContext context) {
-    final (label, color) = _status;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (label, color) = switch (split.status) {
+      SplitStatus.unpaid => (ref.t('unpaid'), M.streakOrange),
+      SplitStatus.paidClaimed => (ref.t('awaiting_driver'), M.info),
+      SplitStatus.settled => (ref.t('settled'), M.primaryInk),
+      SplitStatus.disputed => (ref.t('disputed'), M.danger),
+    };
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -463,7 +482,9 @@ class _Receipt extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Your share',
+                          ref.t('your_share'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppText.label(
                             context,
                           ).copyWith(color: M.secondary),
@@ -483,7 +504,7 @@ class _Receipt extends StatelessWidget {
                   ),
                   const SizedBox(height: Gap.s4),
                   Text(
-                    'Payable to $payee',
+                    ref.t('payable_to', {'name': payee}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(context),
@@ -506,7 +527,7 @@ class _Receipt extends StatelessWidget {
                         const SizedBox(width: Gap.s8),
                         Expanded(
                           child: Text(
-                            'Fair fuel cost-split, not a fare. Legal cost-sharing via UPI.',
+                            ref.t('b_fair_split_note'),
                             style: AppText.label(
                               context,
                             ).copyWith(color: M.ink),
@@ -525,7 +546,7 @@ class _Receipt extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Breakdown', style: AppText.headline(context)),
+                Text(ref.t('b_breakdown'), style: AppText.headline(context)),
                 const SizedBox(height: Gap.s8),
                 ...rows,
                 const SizedBox(height: Gap.s12),
@@ -539,7 +560,7 @@ class _Receipt extends StatelessWidget {
                     const SizedBox(width: Gap.s8),
                     Expanded(
                       child: Text(
-                        'Cost-sharing only. PoolUp never adds a profit fare.',
+                        ref.t('cost_sharing_note'),
                         style: AppText.caption(context),
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/metro.dart';
+import '../../l10n/locale_provider.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import 'tour_target.dart';
@@ -100,7 +101,7 @@ class TourReplayButton extends ConsumerWidget {
         onPressed: () => ref
             .read(tourProvider.notifier)
             .startTour(role ?? ref.read(tourProvider).role ?? TourRole.rider),
-        child: const Text('Replay tour'),
+        child: Text(ref.t('c_replay_tour')),
       );
 }
 
@@ -198,24 +199,30 @@ class _TourOverlayState extends ConsumerState<_TourOverlay> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('${s.step + 1} of ${s.steps.length}',
+              Text(ref.t('c_step_of', {'n': s.step + 1, 'm': s.steps.length}),
                   style: AppText.caption(context)),
               const SizedBox(height: Gap.s8),
-              Text(step.text, style: AppText.body(context)),
+              Text(ref.t('c_tour_${step.targetId}'), style: AppText.body(context)),
               const SizedBox(height: Gap.s12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
-                    onPressed: ref.read(tourProvider.notifier).end,
-                    child: const Text('Skip'),
+                  Flexible(
+                    child: TextButton(
+                      onPressed: ref.read(tourProvider.notifier).end,
+                      child: Text(ref.t('skip'),
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
                   ),
                   const SizedBox(width: Gap.s8),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(96, 44)),
-                    onPressed: ref.read(tourProvider.notifier).next,
-                    child: Text(last ? 'Finish' : 'Next'),
+                  Flexible(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size(96, 44)),
+                      onPressed: ref.read(tourProvider.notifier).next,
+                      child: Text(ref.t(last ? 'c_finish' : 'next'),
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
                   ),
                 ],
               ),

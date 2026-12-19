@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
 import '../features/tour/tour_target.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -48,20 +49,20 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Couldn\'t load leaderboard.';
+        _error = tr('c_err_leaderboard', ref.read(langProvider));
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    const tabs = [
-      ('orgs', 'Colleges & offices'),
-      ('myOrg', 'My org'),
-      ('crews', 'Crews'),
-      ('city', 'City'),
+    final tabs = [
+      ('orgs', ref.t('c_tab_orgs')),
+      ('myOrg', ref.t('c_tab_my_org')),
+      ('crews', ref.t('c_tab_crews')),
+      ('city', ref.t('c_tab_city')),
     ];
-    final unit = _scope == 'crews' ? 'd' : 'pts';
+    final unit = ref.t(_scope == 'crews' ? 'c_unit_days' : 'c_unit_pts');
     final entries = _entries ?? const <LeaderboardEntry>[];
     final podiumCount = entries.length < 3 ? entries.length : 3;
     final meEntry = entries.where((e) => e.isMe).firstOrNull;
@@ -84,10 +85,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('Leaderboard', style: AppText.title(context)),
+                    child: Text(
+                      ref.t('c_leaderboard'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.title(context),
+                    ),
                   ),
                   _Pill<bool>(
-                    options: const [(true, 'Weekly'), (false, 'All time')],
+                    options: [(true, ref.t('c_weekly')), (false, ref.t('c_all_time'))],
                     value: _weekly,
                     onChanged: (v) {
                       setState(() => _weekly = v);
@@ -227,11 +233,11 @@ class _Pill<T> extends StatelessWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
+class _Empty extends ConsumerWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context, WidgetRef ref) => Center(
     child: Padding(
       padding: const EdgeInsets.all(Gap.s32),
       child: Column(
@@ -239,10 +245,10 @@ class _Empty extends StatelessWidget {
         children: [
           Icon(Icons.military_tech_rounded, size: 48, color: M.muted),
           const SizedBox(height: Gap.s16),
-          Text('No rankings yet', style: AppText.title(context)),
+          Text(ref.t('c_no_rankings'), style: AppText.title(context)),
           const SizedBox(height: Gap.s8),
           Text(
-            'Complete your first pool to rank up.',
+            ref.t('c_no_rankings_body'),
             textAlign: TextAlign.center,
             style: AppText.body(context).copyWith(color: M.secondary),
           ),
@@ -346,14 +352,14 @@ class _PodiumCol extends StatelessWidget {
   }
 }
 
-class _RankTile extends StatelessWidget {
+class _RankTile extends ConsumerWidget {
   const _RankTile({required this.entry, required this.unit, this.onTap});
   final LeaderboardEntry entry;
   final String unit;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Gap.s12),
       child: AppCard(
@@ -400,7 +406,7 @@ class _RankTile extends StatelessWidget {
                       ),
                       if (entry.isMe) ...[
                         const SizedBox(width: Gap.s8),
-                        const StatusChip('You'),
+                        StatusChip(ref.t('c_you')),
                       ],
                     ],
                   ),

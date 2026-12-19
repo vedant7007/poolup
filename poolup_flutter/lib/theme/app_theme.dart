@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/locale_provider.dart' show scriptFallbacks;
 
 /// One set of colours. [PoolUpColors] reads whichever is active.
 class PoolUpPalette {
@@ -351,7 +352,7 @@ class PoolUpTheme {
       labelLarge: label,
       labelMedium: s(12, 16, FontWeight.w500, sec),
       labelSmall: s(11, 14, FontWeight.w600, sec, 0.6),
-    ).apply(fontFamilyFallback: [emoji]);
+    ).apply(fontFamilyFallback: [emoji, ...scriptFallbacks()]);
 
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Gap.buttonRadius),

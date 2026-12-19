@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../design/glyphs.dart';
 import '../design/metro.dart';
 import '../features/tour/tour_target.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart' as m;
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -52,6 +53,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  String _t(String k, [Map<String, Object> a = const {}]) =>
+      tr(k, ref.read(langProvider), a);
+
   void _snack(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
@@ -65,7 +69,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final email = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Verify org email'),
+        title: Text(_t('d_verify_org_email')),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.emailAddress,
@@ -74,11 +78,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(_t('d_cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-            child: const Text('Verify'),
+            child: Text(_t('d_verify')),
           ),
         ],
       ),
@@ -87,9 +91,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       await ref.read(repoProvider).verifyOrgEmail(rider.id, email);
       ref.invalidate(dashboardProvider);
-      if (mounted) _snack('Org email verified');
+      if (mounted) _snack(_t('d_org_email_verified'));
     } catch (_) {
-      if (mounted) _snack('Couldn\'t verify that email');
+      if (mounted) _snack(_t('d_err_verify_email'));
     }
   }
 
@@ -116,32 +120,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Profile settings', style: AppText.title(ctx)),
+                Text(_t('d_profile_settings'), style: AppText.title(ctx)),
                 const SizedBox(height: Gap.s16),
                 TextFormField(
                   controller: upiCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'UPI ID',
+                  decoration: InputDecoration(
+                    labelText: _t('d_upi_id'),
                     hintText: 'ravi.kumar@okaxis',
                   ),
                   validator: (v) {
                     if (v != null && v.trim().isNotEmpty && !v.contains('@')) {
-                      return 'Enter a valid UPI ID (e.g. name@bank)';
+                      return _t('d_err_upi');
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: Gap.s16),
-                Text('Vehicle', style: AppText.label(ctx)),
+                Text(_t('d_vehicle'), style: AppText.label(ctx)),
                 const SizedBox(height: Gap.s8),
                 Wrap(
                   spacing: Gap.s8,
                   runSpacing: Gap.s8,
                   children: m.VehicleType.values.map((v) {
                     return ChoiceChip(
-                      label: Text(
-                        '${v.name[0].toUpperCase()}${v.name.substring(1)}',
-                      ),
+                      label: Text(_t('d_vehicle_${v.name}')),
                       selected: vehicle == v,
                       showCheckmark: false,
                       selectedColor: M.primaryGreenSoft,
@@ -159,7 +161,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: Gap.s8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Women-only pooling', style: AppText.body(ctx)),
+                  title: Text(_t('d_women_only'), style: AppText.body(ctx)),
                   value: womenOnly,
                   activeThumbColor: M.onPrimary,
                   activeTrackColor: M.primary,
@@ -167,7 +169,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: Gap.s16),
                 PrimaryButton(
-                  label: 'Save settings',
+                  label: _t('d_save_settings'),
                   onPressed: () {
                     if (formKey.currentState?.validate() ?? false) {
                       Navigator.of(ctx).pop(true);
@@ -192,7 +194,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           );
       ref.invalidate(dashboardProvider);
-      if (mounted) _snack('Settings updated');
+      if (mounted) _snack(_t('d_settings_updated'));
     }
   }
 
@@ -203,13 +205,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         icon: GlyphBadge(b.icon, size: 56),
         title: Text(b.title),
         content: Text(
-          '${b.description}\n\nRequirement: ${b.requirement ?? 'Complete rides'}',
+          '${b.description}\n\n${_t('d_requirement', {'req': b.requirement ?? _t('d_complete_rides')})}',
           style: AppText.body(ctx).copyWith(color: M.secondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(_t('close')),
           ),
         ],
       ),
@@ -223,10 +225,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(ref.t('nav_profile')),
         actions: [
           IconButton(
-            tooltip: 'Admin metrics',
+            tooltip: ref.t('d_admin_metrics'),
             icon: Icon(Icons.analytics_outlined, color: M.secondary),
             onPressed: () => context.push('/admin'),
           ),
@@ -239,7 +241,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: dashAsync.when(
           loading: () => const DashboardSkeleton(),
           error: (_, _) => ErrorStateView(
-            title: 'Couldn\'t load profile',
+            title: ref.t('d_err_profile'),
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
           data: (dash) {
@@ -261,7 +263,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ?.where((o) => o.id == r.orgId)
                     .firstOrNull
                     ?.name ??
-                'Your organisation';
+                ref.t('d_your_org');
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -311,7 +313,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                       ),
                                       if (r.orgVerified)
                                         StatusChip(
-                                          'Verified',
+                                          ref.t('d_verified'),
                                           color: M.info,
                                           icon: Icons.verified_rounded,
                                         ),
@@ -328,7 +330,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             Flexible(child: StatusChip(dash.tier)),
                             const Spacer(),
                             Text(
-                              '${r.lifetimePoints} / ${dash.nextTierAt} pts',
+                              ref.t('d_pts_progress', {'a': r.lifetimePoints, 'b': dash.nextTierAt}),
                               style: AppText.caption(context).copyWith(
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
@@ -381,12 +383,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Reliability',
+                                  ref.t('d_reliability'),
                                   style: AppText.headline(context),
                                 ),
                                 const SizedBox(height: Gap.s4),
                                 Text(
-                                  'On-time check-ins (+2) build trust. Late cancels (−5) and no-shows (−10) reduce matching priority.',
+                                  ref.t('d_reliability_body'),
                                   style: AppText.caption(context),
                                 ),
                               ],
@@ -399,31 +401,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: Gap.s24),
                 // Impact
-                const SectionHeader('Impact'),
+                SectionHeader(ref.t('d_impact')),
                 Row(
                   children: [
                     _ImpactTile(
                       value: '₹${r.moneySaved.round()}',
-                      label: 'Saved',
+                      label: ref.t('d_saved'),
                       icon: Icons.savings_outlined,
                     ),
                     const SizedBox(width: Gap.s12),
                     _ImpactTile(
                       value: r.co2SavedKg.toStringAsFixed(1),
-                      label: 'kg CO₂ saved',
+                      label: ref.t('d_kg_co2_saved'),
                       icon: Icons.eco_outlined,
                     ),
                     const SizedBox(width: Gap.s12),
                     _ImpactTile(
                       value: '${r.kmPooled.round()}',
-                      label: 'km pooled',
+                      label: ref.t('d_km_pooled'),
                       icon: Icons.route_outlined,
                     ),
                   ],
                 ),
                 const SizedBox(height: Gap.s24),
                 // Badges
-                const SectionHeader('Badges'),
+                SectionHeader(ref.t('d_badges')),
                 if (_loadingExtras)
                   const SkeletonBox(height: 120)
                 else
@@ -484,10 +486,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Refer and earn', style: AppText.headline(context)),
+                      Text(ref.t('d_refer_earn'), style: AppText.headline(context)),
                       const SizedBox(height: Gap.s4),
                       Text(
-                        'You both get +100 points when eligible.',
+                        ref.t('d_refer_body'),
                         style: AppText.caption(context),
                       ),
                       const SizedBox(height: Gap.s12),
@@ -522,7 +524,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           const SizedBox(width: Gap.s8),
                           IconButton.outlined(
-                            tooltip: 'Copy',
+                            tooltip: ref.t('d_copy'),
                             style: IconButton.styleFrom(
                               minimumSize: const Size.square(Gap.minTap),
                               foregroundColor: M.ink,
@@ -532,21 +534,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Clipboard.setData(
                                 ClipboardData(text: r.referralCode),
                               );
-                              _snack('Referral code copied');
+                              _snack(_t('d_code_copied'));
                             },
                             icon: const Icon(Icons.copy_rounded, size: 20),
                           ),
                           const SizedBox(width: Gap.s4),
                           IconButton.filled(
-                            tooltip: 'Share',
+                            tooltip: ref.t('d_share'),
                             style: IconButton.styleFrom(
                               minimumSize: const Size.square(Gap.minTap),
                               backgroundColor: M.primary,
                               foregroundColor: M.onPrimary,
                             ),
                             onPressed: () async {
-                              final msg =
-                                  'Join me on PoolUp, code ${r.referralCode}. We both get +100 points when eligible.';
+                              final msg = _t('d_invite_msg', {
+                                'code': r.referralCode,
+                              });
                               try {
                                 await SharePlus.instance.share(
                                   ShareParams(text: msg),
@@ -556,7 +559,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   ClipboardData(text: msg),
                                 );
                                 if (context.mounted) {
-                                  _snack('Invite message copied to clipboard');
+                                  _snack(_t('d_invite_copied'));
                                 }
                               }
                             },
@@ -569,7 +572,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 if (_pointsHistory.isNotEmpty) ...[
                   const SizedBox(height: Gap.s24),
-                  const SectionHeader('Points history'),
+                  SectionHeader(ref.t('d_points_history')),
                   AppCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: Gap.s16,
@@ -617,14 +620,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
                 const SizedBox(height: Gap.s24),
                 // Settings
-                const SectionHeader('Settings'),
+                SectionHeader(ref.t('d_settings')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
                       _SettingRow(
                         icon: Icons.shield_moon_outlined,
-                        title: 'Women-only pooling',
+                        title: ref.t('d_women_only'),
                         trailing: Switch(
                           value: r.womenOnly,
                           activeThumbColor: M.onPrimary,
@@ -635,8 +638,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       _SettingRow(
                         icon: Icons.alternate_email_rounded,
                         title: r.orgVerified
-                            ? 'Org email verified'
-                            : 'Verify org email',
+                            ? ref.t('d_org_email_verified')
+                            : ref.t('d_verify_org_email'),
                         trailing: r.orgVerified
                             ? Icon(
                                 Icons.verified_rounded,
@@ -650,7 +653,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: M.isDark
                             ? Icons.dark_mode_outlined
                             : Icons.light_mode_outlined,
-                        title: 'Theme',
+                        title: ref.t('d_theme'),
                         trailing: DropdownButtonHideUnderline(
                           child: DropdownButton<ThemeMode>(
                             value: ref.watch(themeModeProvider),
@@ -668,18 +671,55 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ref.read(themeModeProvider.notifier).set(m);
                               }
                             },
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: ThemeMode.system,
-                                child: Text('System'),
+                                child: Text(ref.t('d_system')),
                               ),
                               DropdownMenuItem(
                                 value: ThemeMode.light,
-                                child: Text('Light'),
+                                child: Text(ref.t('d_light')),
                               ),
                               DropdownMenuItem(
                                 value: ThemeMode.dark,
-                                child: Text('Dark'),
+                                child: Text(ref.t('d_dark')),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _SettingRow(
+                        icon: Icons.translate_rounded,
+                        title: ref.t('d_language'),
+                        trailing: DropdownButtonHideUnderline(
+                          child: DropdownButton<AppLang>(
+                            value: ref.watch(langProvider),
+                            borderRadius: BorderRadius.circular(
+                              Gap.buttonRadius,
+                            ),
+                            dropdownColor: M.card,
+                            itemHeight: 48,
+                            style: AppText.body(
+                              context,
+                            ).copyWith(color: M.secondary),
+                            iconEnabledColor: M.muted,
+                            onChanged: (l) {
+                              if (l != null) {
+                                ref.read(langProvider.notifier).set(l);
+                              }
+                            },
+                            items: const [
+                              DropdownMenuItem(
+                                value: AppLang.en,
+                                child: Text('English'),
+                              ),
+                              DropdownMenuItem(
+                                value: AppLang.te,
+                                child: Text('తెలుగు'),
+                              ),
+                              DropdownMenuItem(
+                                value: AppLang.hi,
+                                child: Text('हिंदी'),
                               ),
                             ],
                           ),
@@ -687,17 +727,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _SettingRow(
                         icon: Icons.tune_rounded,
-                        title: 'UPI, vehicle and preferences',
+                        title: ref.t('d_upi_vehicle_prefs'),
                         onTap: () => _editSettings(r),
                       ),
                       _SettingRow(
                         icon: Icons.apartment_rounded,
-                        title: 'View organisation',
+                        title: ref.t('d_view_org'),
                         onTap: () => context.push('/org/${r.orgId ?? 1}'),
                       ),
                       _SettingRow(
                         icon: Icons.logout_rounded,
-                        title: 'Sign out',
+                        title: ref.t('d_sign_out'),
                         color: M.danger,
                         last: true,
                         onTap: () async {
@@ -795,6 +835,8 @@ class _SettingRow extends StatelessWidget {
           Expanded(
             child: Text(
               title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: AppText.body(context).copyWith(
                 color: color ?? M.ink,
                 fontWeight: FontWeight.w500,

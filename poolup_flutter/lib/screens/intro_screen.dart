@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/onboarding/intro_video.dart';
+import '../l10n/locale_provider.dart';
 
 // Logged-in users never land here: app_router redirects /intro → home.
-class IntroScreen extends StatelessWidget {
+class IntroScreen extends ConsumerWidget {
   const IntroScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final screenH = MediaQuery.of(context).size.height;
@@ -17,7 +19,8 @@ class IntroScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: Stack(children: [
+        Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
@@ -28,12 +31,12 @@ class IntroScreen extends StatelessWidget {
                   IntroVideo(height: (screenH * 0.48).clamp(280.0, 440.0)),
                   const SizedBox(height: 24),
                   Text(
-                    'Pool daily. Keep the streak.',
+                    ref.t('a_hero'),
                     style: tt.displaySmall?.copyWith(color: cs.onSurface),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Daily carpools for Hyderabad colleges and offices.',
+                    ref.t('a_hero_body'),
                     style: tt.bodyLarge
                         ?.copyWith(color: cs.onSurface.withAlpha(170)),
                   ),
@@ -45,7 +48,8 @@ class IntroScreen extends StatelessWidget {
                       textStyle: tt.labelLarge,
                     ),
                     onPressed: () => context.go('/signup'),
-                    child: const Text('Create account'),
+                    child: Text(ref.t('a_create_account'),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
@@ -55,25 +59,26 @@ class IntroScreen extends StatelessWidget {
                       textStyle: tt.labelLarge,
                     ),
                     onPressed: () => context.go('/login'),
-                    child: const Text('I have an account'),
+                    child: Text(ref.t('have_account'),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(height: 24),
-                  const Row(
+                  Row(
                     children: [
                       Expanded(
                         child: _DemoCard(
                           icon: Icons.person_pin_circle_rounded,
-                          title: 'Try rider demo',
-                          subtitle: 'Ravi · Rider',
+                          title: ref.t('a_try_rider'),
+                          subtitle: ref.t('demo_rider'),
                           route: '/login?demo=rider',
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: _DemoCard(
                           icon: Icons.directions_car_filled_rounded,
-                          title: 'Try driver demo',
-                          subtitle: 'Sai Teja · Driver',
+                          title: ref.t('a_try_driver'),
+                          subtitle: ref.t('demo_driver'),
                           route: '/login?demo=driver',
                         ),
                       ),
@@ -84,6 +89,8 @@ class IntroScreen extends StatelessWidget {
             ),
           ),
         ),
+        const Positioned(top: 4, right: 4, child: LangChip()),
+        ]),
       ),
     );
   }
@@ -132,6 +139,8 @@ class _DemoCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: tt.labelLarge?.copyWith(color: cs.onSurface)),
               const SizedBox(height: 2),
               Text(subtitle,

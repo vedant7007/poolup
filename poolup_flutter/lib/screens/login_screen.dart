@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../data/errors.dart';
 import '../design/metro.dart';
 import '../features/tour/tour.dart';
+import '../l10n/locale_provider.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 
@@ -79,7 +80,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = errorText(e, 'Could not send OTP. Please try again.');
+        _error = errorText(e, tr('err_send_otp', ref.read(langProvider)));
       });
     }
   }
@@ -87,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _verifyOtp() async {
     final otp = _otpControllers.map((c) => c.text.trim()).join();
     if (otp.length != 4) {
-      setState(() => _error = 'Enter the 4-digit OTP.');
+      setState(() => _error = tr('enter_otp', ref.read(langProvider)));
       return;
     }
     setState(() {
@@ -110,7 +111,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = errorText(e, 'Could not verify OTP');
+        _error = errorText(e, tr('err_verify_otp', ref.read(langProvider)));
       });
     }
   }
@@ -145,10 +146,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: ref.t('a_back'),
           icon: Icon(Icons.arrow_back_rounded, color: M.ink),
           onPressed: () => context.go('/intro'),
         ),
+        actions: const [LangChip(), SizedBox(width: Gap.s8)],
       ),
       body: SafeArea(
         top: false,
@@ -170,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Enter(
                     index: 1,
                     child: Text(
-                      _otpSent ? 'Enter the code' : 'Welcome back',
+                      _otpSent ? ref.t('a_enter_code') : ref.t('a_welcome_back'),
                       style: AppText.title(context).copyWith(color: M.ink),
                     ),
                   ),
@@ -179,8 +181,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     index: 1,
                     child: Text(
                       _otpSent
-                          ? 'We sent a 4-digit code to +91 ${_phoneController.text.trim()}'
-                          : 'Sign in with your mobile number to find your commute crew.',
+                          ? ref.t('a_code_sent', {'phone': _phoneController.text.trim()})
+                          : ref.t('a_signin_body'),
                       style: AppText.body(context).copyWith(color: M.secondary),
                     ),
                   ),
@@ -227,7 +229,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 2,
             child: Text(
-              'Mobile number',
+              ref.t('a_mobile_number'),
               style: AppText.label(context).copyWith(color: M.secondary),
             ),
           ),
@@ -259,7 +261,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               validator: (v) {
                 final cleaned = (v ?? '').trim();
                 if (cleaned.length != 10) {
-                  return 'Enter a valid 10-digit Indian mobile number';
+                  return tr('err_mobile', ref.read(langProvider));
                 }
                 return null;
               },
@@ -270,7 +272,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 3,
             child: PrimaryButton(
-              label: 'Continue',
+              label: ref.t('a_continue'),
               loading: _loading,
               onPressed: _sendOtp,
             ),
@@ -279,7 +281,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 4,
             child: Text(
-              'Try a demo account',
+              ref.t('a_try_demo'),
               style: AppText.headline(context).copyWith(color: M.ink),
             ),
           ),
@@ -287,7 +289,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 4,
             child: Text(
-              'One tap, no OTP needed.',
+              ref.t('a_one_tap'),
               style: AppText.caption(context),
             ),
           ),
@@ -295,8 +297,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 5,
             child: _DemoCard(
-              title: 'Rider demo · Ravi',
-              subtitle: 'Find a ride and join a crew',
+              title: ref.t('a_rider_demo'),
+              subtitle: ref.t('a_rider_demo_body'),
               icon: Icons.person_outline_rounded,
               onTap: _loading ? null : () => _useDemo('9000000001', TourRole.rider),
             ),
@@ -305,8 +307,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Enter(
             index: 6,
             child: _DemoCard(
-              title: 'Driver demo · Sai Teja',
-              subtitle: 'Offer seats on your daily route',
+              title: ref.t('a_driver_demo'),
+              subtitle: ref.t('a_driver_demo_body'),
               icon: Icons.two_wheeler_rounded,
               onTap: _loading ? null : () => _useDemo('9000000002', TourRole.driver),
             ),
@@ -314,11 +316,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: Gap.s24),
           Enter(
             index: 6,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('New here?', style: AppText.body(context).copyWith(color: M.secondary)),
-                TextLink('Create account', onTap: () => context.go('/signup')),
+                Text(ref.t('a_new_here'), style: AppText.body(context).copyWith(color: M.secondary)),
+                TextLink(ref.t('a_create_account'), onTap: () => context.go('/signup')),
               ],
             ),
           ),
@@ -332,10 +335,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       key: const ValueKey('otp-step'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Enter(
+        Enter(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: StatusChip('Demo code: 1234', icon: Icons.info_outline_rounded),
+            child: StatusChip(ref.t('a_demo_code'), icon: Icons.info_outline_rounded),
           ),
         ),
         const SizedBox(height: Gap.s16),
@@ -380,14 +383,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Enter(
           index: 2,
           child: PrimaryButton(
-            label: 'Continue',
+            label: ref.t('a_continue'),
             loading: _loading,
             onPressed: _verifyOtp,
           ),
         ),
         const SizedBox(height: Gap.s8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             TextButton(
               style: TextButton.styleFrom(
@@ -400,10 +404,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   _error = null;
                 });
               },
-              child: const Text('Change number'),
+              child: Text(ref.t('change_number')),
             ),
             TextLink(
-              'Fill demo code',
+              ref.t('a_fill_demo_code'),
               onTap: () {
                 _fillDemoOtp();
                 _verifyOtp();

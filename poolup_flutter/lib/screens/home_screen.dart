@@ -8,6 +8,7 @@ import '../data/errors.dart';
 import '../design/metro.dart';
 import '../features/tour/tour_target.dart';
 import '../features/voice/voice_reminder_card.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -27,10 +28,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return ref.t('good_morning');
+    if (hour < 17) return ref.t('good_afternoon');
+    return ref.t('good_evening');
   }
+
+  String _t(String key) => tr(key, ref.read(langProvider));
 
   Future<void> _confirmTomorrow(int riderId) async {
     setState(() => _confirming = true);
@@ -39,14 +42,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(dashboardProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Confirmed for tomorrow\'s pool')),
+          SnackBar(content: Text(_t('h_confirmed'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(errorText(e, 'Could not confirm. Please try again.')),
+            content: Text(errorText(e, _t('err_confirm'))),
           ),
         );
       }
@@ -68,7 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: ErrorStateView(
-            title: 'Couldn\'t load your dashboard',
+            title: ref.t('err_dashboard'),
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
         ),
@@ -130,7 +133,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${_greeting()}, $firstName',
+                ref.t('greeting_name', {
+                  'greeting': _greeting(),
+                  'name': firstName,
+                }),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.title(context),
@@ -143,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   StatusChip(dash.tier, icon: Icons.workspace_premium_rounded),
                   if (dash.rider.orgVerified)
                     StatusChip(
-                      'CMRTC verified',
+                      ref.t('cmrtc_verified'),
                       color: M.info,
                       icon: Icons.verified_rounded,
                     ),
@@ -152,8 +158,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+        const LangChip(),
         IconButton(
-          tooltip: M.isDark ? 'Switch to light theme' : 'Switch to dark theme',
+          tooltip: ref.t(M.isDark ? 'h_theme_light' : 'h_theme_dark'),
           constraints: const BoxConstraints(
             minWidth: Gap.minTap,
             minHeight: Gap.minTap,
@@ -169,7 +176,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const SizedBox(width: Gap.s4),
         Semantics(
           button: true,
-          label: 'Profile',
+          label: ref.t('nav_profile'),
           child: PressScale(
             onTap: () => context.go('/profile'),
             child: AvatarInitials(dash.rider.name, size: 40),
@@ -181,7 +188,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // Streak hero: count-up, Mon–Sun dots, crew/best/freezes.
   Widget _buildStreak(BuildContext context, Dashboard dash) {
-    const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final dayLabels = ref.t('a_weekdays').split(',');
     final todayIndex = DateTime.now().weekday - 1;
     final freezes = dash.rider.streakFreezes;
     return AppCard(
@@ -206,7 +213,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: Gap.s8),
                 child: Text(
-                  'day streak',
+                  ref.t('h_day_streak'),
                   style: AppText.headline(context).copyWith(
                     color: M.secondary,
                   ),
@@ -262,16 +269,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             runSpacing: Gap.s8,
             children: [
               StatusChip(
-                'Crew ${dash.crew?.streak ?? 0} days',
+                ref.t('h_crew_days', {'n': dash.crew?.streak ?? 0}),
                 color: M.streakOrange,
                 icon: Icons.groups_rounded,
               ),
               StatusChip(
-                'Best ${dash.rider.bestStreak} days',
+                ref.t('h_best_days', {'n': dash.rider.bestStreak}),
                 color: M.secondary,
               ),
               StatusChip(
-                '$freezes ${freezes == 1 ? 'freeze' : 'freezes'}',
+                ref.t(freezes == 1 ? 'freeze_one' : 'freeze_many', {
+                  'n': freezes,
+                }),
                 color: M.info,
                 icon: Icons.ac_unit_rounded,
               ),
@@ -304,15 +313,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('No crew yet', style: AppText.title(context)),
+            Text(ref.t('h_no_crew'), style: AppText.title(context)),
             const SizedBox(height: Gap.s4),
             Text(
-              'Find verified commuters on your Hyderabad route and start your streak.',
+              ref.t('no_line_body'),
               style: AppText.body(context).copyWith(color: M.secondary),
             ),
             const SizedBox(height: Gap.s16),
             PrimaryButton(
-              label: 'Find your crew',
+              label: ref.t('find_your_crew'),
               icon: Icons.search_rounded,
               onPressed: () => context.push('/plan/new'),
             ),
@@ -323,7 +332,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final line = _parseLine(crew.name);
     final notConfirmed = dash.myMemberStatus == MemberStatus.pending;
-    final (statusLabel, statusColor) = _rideStatus(ride, line.time);
+    final (statusLabel, statusColor) = _rideStatus(ride, line.time, ref);
     final lit = ride == null
         ? 0
         : ride.status == RideStatus.completed
@@ -337,7 +346,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('Your crew', style: AppText.headline(context)),
+                child: Text(
+                  ref.t('h_your_crew'),
+                  style: AppText.headline(context),
+                ),
               ),
               Flexible(child: StatusChip(statusLabel, color: statusColor)),
             ],
@@ -353,7 +365,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           MetroLine(
             stations: line.stations,
             lit: lit,
-            subtitles: const ['Pickup', 'Drop'],
+            subtitles: [ref.t('pickup'), ref.t('drop')],
           ),
           const SizedBox(height: Gap.s12),
           Row(
@@ -361,7 +373,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Icon(Icons.groups_rounded, size: 20, color: M.secondary),
               const SizedBox(width: Gap.s8),
               Text(
-                '${crew.memberIds.length} members',
+                ref.t(
+                  crew.memberIds.length == 1 ? 'h_member_one' : 'h_member_many',
+                  {'n': crew.memberIds.length},
+                ),
                 style: AppText.label(context),
               ),
             ],
@@ -386,7 +401,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: Gap.s8),
                   Expanded(
                     child: Text(
-                      'Shared streak: if one person skips, the whole crew\'s streak breaks.',
+                      ref.t('h_shared_streak'),
                       style: AppText.label(context).copyWith(color: M.ink),
                     ),
                   ),
@@ -397,7 +412,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: Gap.s16),
           if (notConfirmed)
             PrimaryButton(
-              label: 'I\'m in for tomorrow',
+              label: ref.t('im_in_tomorrow'),
               icon: Icons.check_circle_rounded,
               loading: _confirming,
               onPressed: _confirming
@@ -406,7 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else
             PrimaryButton(
-              label: 'Open ride',
+              label: ref.t('open_ride'),
               icon: Icons.navigation_rounded,
               onPressed: () => context.go('/ride/${ride?.id ?? 0}'),
             ),
@@ -415,12 +430,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             alignment: WrapAlignment.spaceBetween,
             children: [
               if (!notConfirmed)
-                TextLink('Find crew', onTap: () => context.push('/plan/new')),
+                TextLink(
+                  ref.t('find_crew'),
+                  onTap: () => context.push('/plan/new'),
+                ),
               TextLink(
-                'View crew',
+                ref.t('view_crew'),
                 onTap: () => context.push('/crew/${crew.id}'),
               ),
-              TextLink('Payments', onTap: () => context.push('/payments')),
+              TextLink(
+                ref.t('payments'),
+                onTap: () => context.push('/payments'),
+              ),
             ],
           ),
         ],
@@ -428,12 +449,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  static (String, Color) _rideStatus(Ride? ride, String? time) {
-    if (ride == null) return ('No ride scheduled', M.secondary);
+  static (String, Color) _rideStatus(Ride? ride, String? time, WidgetRef ref) {
+    if (ride == null) return (ref.t('no_ride_scheduled'), M.secondary);
     return switch (ride.status) {
-      RideStatus.completed => ('Completed', M.primaryInk),
-      RideStatus.inProgress => ('In progress', M.info),
-      _ => ('Ready at ${time ?? '8:30 AM'}', M.primaryInk),
+      RideStatus.completed => (ref.t('completed'), M.primaryInk),
+      RideStatus.inProgress => (ref.t('in_progress'), M.info),
+      _ => (ref.t('ready_at', {'time': time ?? '8:30 AM'}), M.primaryInk),
     };
   }
 
@@ -443,6 +464,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final (status, _) = _rideStatus(
       ride,
       _parseLine(dash.crew?.name ?? '').time,
+      ref,
     );
     final checkedIn = dash.myMemberStatus == MemberStatus.checkedIn;
     return TourTarget(
@@ -454,10 +476,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         child: ListRow(
           icon: Icons.directions_car_rounded,
-          title: 'Today\'s ride',
+          title: ref.t('b_todays_ride'),
           subtitle: ride == null
               ? status
-              : '$status · ${checkedIn ? 'Checked in' : 'PIN check-in'}',
+              : '$status · ${ref.t(checkedIn ? 'checked_in' : 'h_pin_checkin')}',
           onTap: () => context.go('/ride/${ride?.id ?? 0}'),
         ),
       ),
@@ -528,12 +550,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader('Your impact'),
+        SectionHeader(ref.t('h_your_impact')),
         Row(
           children: [
             Expanded(
               child: _MiniStat(
-                label: 'Saved',
+                label: ref.t('h_saved'),
                 value: AnimatedDoubleCounter(
                   value: rider.moneySaved,
                   prefix: '₹',
@@ -544,7 +566,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(width: Gap.s12),
             Expanded(
               child: _MiniStat(
-                label: 'kg CO₂ cut',
+                label: ref.t('h_kg_co2_cut'),
                 value: AnimatedDoubleCounter(
                   value: rider.co2SavedKg,
                   decimals: 1,
@@ -555,7 +577,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(width: Gap.s12),
             Expanded(
               child: _MiniStat(
-                label: 'km pooled',
+                label: ref.t('h_km_pooled'),
                 value: AnimatedDoubleCounter(
                   value: rider.kmPooled,
                   style: numStyle,
@@ -596,7 +618,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                   Text(
-                    'Rewards',
+                    ref.t('nav_rewards'),
                     style: AppText.label(context).copyWith(
                       color: M.primaryInk,
                     ),
@@ -610,7 +632,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: Gap.s12),
             Divider(height: 1, color: M.cardBorder),
             const SizedBox(height: Gap.s12),
-            Text('Weekly quests', style: AppText.headline(context)),
+            Text(ref.t('h_weekly_quests'), style: AppText.headline(context)),
             const SizedBox(height: Gap.s8),
             for (final qp in dash.weekQuests) _QuestRow(qp),
           ],
@@ -649,12 +671,12 @@ class _MiniStat extends StatelessWidget {
   );
 }
 
-class _QuestRow extends StatelessWidget {
+class _QuestRow extends ConsumerWidget {
   const _QuestRow(this.qp);
   final QuestProgress qp;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final target = qp.quest.target;
     final done = qp.progress >= target;
     final shown = done ? target : qp.progress;
@@ -675,7 +697,7 @@ class _QuestRow extends StatelessWidget {
               ),
               const SizedBox(width: Gap.s8),
               Text(
-                '+${qp.quest.rewardPoints} pts',
+                ref.t('plus_pts', {'n': qp.quest.rewardPoints}),
                 style: AppText.caption(context).copyWith(
                   color: M.primaryInk,
                   fontWeight: FontWeight.w600,
@@ -703,7 +725,7 @@ class _QuestRow extends StatelessWidget {
 }
 
 /// Static row of city-wide stats; hidden until loaded and on error.
-class _CityImpactRow extends StatelessWidget {
+class _CityImpactRow extends ConsumerWidget {
   const _CityImpactRow({required this.future});
   final Future<p.CityImpact> future;
 
@@ -713,7 +735,7 @@ class _CityImpactRow extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return FutureBuilder<p.CityImpact>(
       future: future,
       builder: (context, snap) {
@@ -745,13 +767,16 @@ class _CityImpactRow extends StatelessWidget {
                   const SizedBox(width: Gap.s8),
                   Expanded(
                     child: Text(
-                      'LIVE HYDERABAD IMPACT · SDG 11',
+                      ref.t('h_live_impact'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.sectionLabel(context),
                     ),
                   ),
-                  TextLink('See all', onTap: () => context.push('/impact')),
+                  TextLink(
+                    ref.t('h_see_all'),
+                    onTap: () => context.push('/impact'),
+                  ),
                 ],
               ),
             ),
@@ -759,21 +784,21 @@ class _CityImpactRow extends StatelessWidget {
               children: [
                 Expanded(
                   child: _MiniStat(
-                    label: 'Saved by pooling',
+                    label: ref.t('h_saved_pooling'),
                     value: value('₹${_group(c.moneySaved)}'),
                   ),
                 ),
                 const SizedBox(width: Gap.s12),
                 Expanded(
                   child: _MiniStat(
-                    label: 'kg CO₂ cut',
+                    label: ref.t('h_kg_co2_cut'),
                     value: value(_group(c.co2SavedKg)),
                   ),
                 ),
                 const SizedBox(width: Gap.s12),
                 Expanded(
                   child: _MiniStat(
-                    label: 'Cars off road today',
+                    label: ref.t('h_cars_off'),
                     value: value(c.carsOffRoadDaily.toStringAsFixed(1)),
                   ),
                 ),
@@ -781,7 +806,7 @@ class _CityImpactRow extends StatelessWidget {
             ),
             const SizedBox(height: Gap.s4),
             Text(
-              '${_group(c.rides)} rides pooled across Hyderabad',
+              ref.t('h_rides_pooled', {'n': _group(c.rides)}),
               style: AppText.caption(context),
             ),
           ],

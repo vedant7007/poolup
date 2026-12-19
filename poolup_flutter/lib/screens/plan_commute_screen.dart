@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../data/errors.dart';
 import '../data/hyderabad_places.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -30,12 +31,16 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
   final Set<int> _days = {1, 2, 3, 4, 5};
   bool _saving = false;
 
+  String _t(String k, [Map<String, Object> a = const {}]) =>
+      tr(k, ref.read(langProvider), a);
+
   Future<void> _pickPlace({required bool isPickup}) async {
     final chosen = await showModalBottomSheet<HyderabadPlace>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _PlacePickerSheet(
-        title: isPickup ? 'Pickup area' : 'Destination',
+        title: isPickup ? _t('d_pickup_area') : _t('d_destination'),
+        hint: _t('d_search_areas'),
       ),
     );
     if (chosen != null) {
@@ -62,14 +67,13 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
   Future<void> _saveAndFindMatches() async {
     if (_pickup.label == _drop.label) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Pickup and drop locations must be different.')),
+        SnackBar(content: Text(_t('d_err_same_place'))),
       );
       return;
     }
     if (_days.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one commute day.')),
+        SnackBar(content: Text(_t('d_err_no_days'))),
       );
       return;
     }
@@ -105,7 +109,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorText(e, 'Could not save plan. Please retry.'))),
+        SnackBar(content: Text(errorText(e, _t('d_err_save_plan')))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -162,11 +166,10 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const sectionGap = SizedBox(height: Gap.s24);
     const fieldGap = SizedBox(height: Gap.s16);
     return Scaffold(
-      appBar: AppBar(title: const Text('Plan commute')),
+      appBar: AppBar(title: Text(ref.t('plan_commute'))),
       body: SafeArea(
         top: false,
         bottom: false,
@@ -180,23 +183,25 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
           children: [
             SegmentedButton<PlanRole>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: PlanRole.seeking,
-                  label: Text('I need a ride'),
-                  icon: Icon(Icons.hail_rounded),
+                  label: Text(ref.t('d_need_ride'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  icon: const Icon(Icons.hail_rounded),
                 ),
                 ButtonSegment(
                   value: PlanRole.offering,
-                  label: Text('I\'m driving'),
-                  icon: Icon(Icons.directions_car_rounded),
+                  label: Text(ref.t('d_im_driving'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  icon: const Icon(Icons.directions_car_rounded),
                 ),
               ],
               selected: {_role},
               onSelectionChanged: (v) => setState(() => _role = v.first),
             ),
             sectionGap,
-            _label('Route'),
+            _label(ref.t('d_route')),
             AppCard(
               padding: const EdgeInsets.symmetric(
                 horizontal: Gap.s16,
@@ -207,7 +212,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                   _placeRow(
                     icon: Icons.trip_origin_rounded,
                     color: M.primaryInk,
-                    label: 'Pickup',
+                    label: ref.t('pickup'),
                     value: _pickup.label,
                     onTap: () => _pickPlace(isPickup: true),
                   ),
@@ -215,7 +220,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                   _placeRow(
                     icon: Icons.place_rounded,
                     color: M.streakOrange,
-                    label: 'Destination',
+                    label: ref.t('d_destination'),
                     value: _drop.label,
                     onTap: () => _pickPlace(isPickup: false),
                   ),
@@ -223,14 +228,14 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
               ),
             ),
             sectionGap,
-            _label('Schedule'),
+            _label(ref.t('d_schedule')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Expanded(child: _fieldTitle('Departure time')),
+                      Expanded(child: _fieldTitle(ref.t('d_departure_time'))),
                       ActionChip(
                         avatar: const Icon(Icons.schedule_rounded, size: 18),
                         label: Text(_departTime.format(context)),
@@ -239,20 +244,20 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                     ],
                   ),
                   fieldGap,
-                  _fieldTitle('Time flexibility'),
+                  _fieldTitle(ref.t('d_time_flex')),
                   const SizedBox(height: Gap.s8),
                   Wrap(
                     spacing: Gap.s8,
                     children: [15, 30, 45].map((m) {
                       return ChoiceChip(
-                        label: Text('±$m min'),
+                        label: Text(ref.t('d_flex_min', {'m': m})),
                         selected: _flexMinutes == m,
                         onSelected: (_) => setState(() => _flexMinutes = m),
                       );
                     }).toList(),
                   ),
                   fieldGap,
-                  _fieldTitle('Commute days'),
+                  _fieldTitle(ref.t('d_commute_days')),
                   const SizedBox(height: Gap.s8),
                   Wrap(
                     spacing: Gap.s8,
@@ -261,7 +266,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                       final day = i + 1;
                       return FilterChip(
                         showCheckmark: false,
-                        label: Text(dayLabels[i]),
+                        label: Text(ref.t('d_day_$day')),
                         selected: _days.contains(day),
                         onSelected: (selected) {
                           setState(() {
@@ -276,19 +281,19 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                     }),
                   ),
                   fieldGap,
-                  _fieldTitle('Repeat'),
+                  _fieldTitle(ref.t('d_repeat')),
                   const SizedBox(height: Gap.s8),
                   Wrap(
                     spacing: Gap.s8,
                     children: [
                       ChoiceChip(
-                        label: const Text('Daily'),
+                        label: Text(ref.t('d_daily')),
                         selected: _type == PlanType.daily,
                         onSelected: (_) =>
                             setState(() => _type = PlanType.daily),
                       ),
                       ChoiceChip(
-                        label: const Text('One time'),
+                        label: Text(ref.t('d_one_time')),
                         selected: _type == PlanType.oneTime,
                         onSelected: (_) =>
                             setState(() => _type = PlanType.oneTime),
@@ -308,23 +313,24 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         sectionGap,
-                        _label('Vehicle and seats'),
+                        _label(ref.t('d_vehicle_seats')),
                         AppCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               SegmentedButton<VehicleType>(
                                 showSelectedIcon: false,
-                                segments: const [
+                                segments: [
                                   ButtonSegment(
                                     value: VehicleType.bike,
-                                    label: Text('Bike'),
-                                    icon: Icon(Icons.two_wheeler_rounded),
+                                    label: Text(ref.t('d_vehicle_bike')),
+                                    icon: const Icon(Icons.two_wheeler_rounded),
                                   ),
                                   ButtonSegment(
                                     value: VehicleType.car,
-                                    label: Text('Car'),
-                                    icon: Icon(Icons.directions_car_rounded),
+                                    label: Text(ref.t('d_vehicle_car')),
+                                    icon: const Icon(
+                                        Icons.directions_car_rounded),
                                   ),
                                 ],
                                 selected: {
@@ -348,15 +354,15 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                                   Expanded(
                                     child: Text(
                                       _vehicle == VehicleType.bike
-                                          ? 'Bikes carry 1 passenger'
-                                          : 'Available seats',
+                                          ? ref.t('d_bike_one')
+                                          : ref.t('d_available_seats'),
                                       style: AppText.body(context)
                                           .copyWith(color: M.secondary),
                                     ),
                                   ),
                                   if (_vehicle == VehicleType.car) ...[
                                     IconButton(
-                                      tooltip: 'Fewer seats',
+                                      tooltip: ref.t('d_fewer_seats'),
                                       onPressed: _seats > 1
                                           ? () => setState(() => _seats--)
                                           : null,
@@ -369,7 +375,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                                           .copyWith(color: M.ink),
                                     ),
                                     IconButton(
-                                      tooltip: 'More seats',
+                                      tooltip: ref.t('d_more_seats'),
                                       onPressed: _seats < 4
                                           ? () => setState(() => _seats++)
                                           : null,
@@ -396,7 +402,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
           Gap.s16,
         ),
         child: PrimaryButton(
-          label: 'Find matches',
+          label: ref.t('d_find_matches'),
           loading: _saving,
           onPressed: _saveAndFindMatches,
         ),
@@ -407,8 +413,9 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
 
 class _PlacePickerSheet extends StatefulWidget {
   final String title;
+  final String hint;
 
-  const _PlacePickerSheet({required this.title});
+  const _PlacePickerSheet({required this.title, required this.hint});
 
   @override
   State<_PlacePickerSheet> createState() => _PlacePickerSheetState();
@@ -448,9 +455,9 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
               const SizedBox(height: Gap.s12),
               TextField(
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search Hyderabad areas',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: widget.hint,
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),

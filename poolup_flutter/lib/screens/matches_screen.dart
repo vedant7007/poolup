@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/errors.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -55,7 +56,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Couldn\'t load your matches.';
+        _error = 'e_err_matches';
       });
     }
   }
@@ -79,9 +80,11 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.role == PlanRole.seeking
-                ? 'Join request sent to ${m.rider.name}'
-                : 'Invite sent to ${m.rider.name}',
+            tr(
+              widget.role == PlanRole.seeking ? 'e_join_sent' : 'e_invite_sent',
+              ref.read(langProvider),
+              {'name': m.rider.name},
+            ),
           ),
         ),
       );
@@ -89,7 +92,11 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
       if (!mounted) return;
       setState(() => _submittingIds.remove(m.plan.id));
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorText(e, 'Action failed. Please try again.'))),
+        SnackBar(
+          content: Text(
+            errorText(e, tr('e_action_failed', ref.read(langProvider))),
+          ),
+        ),
       );
     }
   }
@@ -98,11 +105,11 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Best matches'),
+        title: Text(ref.t('e_best_matches')),
         actions: [
           TextButton(
             onPressed: () => context.go('/crew/1'),
-            child: const Text('Open crew'),
+            child: Text(ref.t('e_open_crew')),
           ),
           const SizedBox(width: Gap.s8),
         ],
@@ -112,30 +119,29 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         child: _loading
             ? const ListSkeleton(count: 4, itemHeight: 168)
             : _error != null
-                ? ErrorStateView(title: _error!, onRetry: _loadMatches)
-                : (_matches == null || _matches!.isEmpty)
-                    ? EmptyStateView(
-                        icon: Icons.search_rounded,
-                        title: 'No matches yet',
-                        subtitle: 'Widen your time window to see more riders.',
-                        actionLabel: 'Try ±45 minutes',
-                        onAction: () => _loadMatches(flexOverride: 45),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          Gap.screen,
-                          Gap.s8,
-                          Gap.screen,
-                          Gap.s32,
-                        ),
-                        itemCount: _matches!.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: Gap.s12),
-                        itemBuilder: (context, i) => Enter(
-                          index: i,
-                          child: _buildMatchCard(context, _matches![i]),
-                        ),
-                      ),
+            ? ErrorStateView(title: ref.t(_error!), onRetry: _loadMatches)
+            : (_matches == null || _matches!.isEmpty)
+            ? EmptyStateView(
+                icon: Icons.search_rounded,
+                title: ref.t('e_no_matches'),
+                subtitle: ref.t('e_no_matches_body'),
+                actionLabel: ref.t('e_try_45'),
+                onAction: () => _loadMatches(flexOverride: 45),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.screen,
+                  Gap.s8,
+                  Gap.screen,
+                  Gap.s32,
+                ),
+                itemCount: _matches!.length,
+                separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
+                itemBuilder: (context, i) => Enter(
+                  index: i,
+                  child: _buildMatchCard(context, _matches![i]),
+                ),
+              ),
       ),
     );
   }
@@ -169,19 +175,19 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                           child: Text(
                             m.rider.name,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.headline(context)
-                                .copyWith(color: M.ink),
+                            style: AppText.headline(
+                              context,
+                            ).copyWith(color: M.ink),
                           ),
                         ),
                         if (m.rider.orgVerified) ...[
                           const SizedBox(width: Gap.s4),
-                          Icon(Icons.verified_rounded,
-                              size: 16, color: M.info),
+                          Icon(Icons.verified_rounded, size: 16, color: M.info),
                         ],
                       ],
                     ),
                     Text(
-                      m.orgName ?? 'Verified commuter',
+                      m.orgName ?? ref.t('e_verified_commuter'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: caption,
@@ -201,9 +207,17 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                           color: M.secondary,
                         ),
                         const SizedBox(width: Gap.s4),
-                        Text(
-                          m.plan.vehicle == VehicleType.car ? 'Car' : 'Bike',
-                          style: caption,
+                        Flexible(
+                          child: Text(
+                            ref.t(
+                              m.plan.vehicle == VehicleType.car
+                                  ? 'd_vehicle_car'
+                                  : 'd_vehicle_bike',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: caption,
+                          ),
                         ),
                       ],
                     ),
@@ -221,7 +235,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  Text('per ride', style: caption),
+                  Text(ref.t('e_per_ride'), style: caption),
                 ],
               ),
             ],
@@ -231,11 +245,18 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
             spacing: Gap.s8,
             runSpacing: Gap.s8,
             children: [
-              _MetaPill(Icons.trip_origin_rounded,
-                  'Pickup ${m.pickupKm.toStringAsFixed(1)} km'),
-              _MetaPill(Icons.place_outlined,
-                  'Drop ${m.dropKm.toStringAsFixed(1)} km'),
-              _MetaPill(Icons.schedule_rounded, '±${m.timeDiffMin} min'),
+              _MetaPill(
+                Icons.trip_origin_rounded,
+                ref.t('e_pickup_km', {'km': m.pickupKm.toStringAsFixed(1)}),
+              ),
+              _MetaPill(
+                Icons.place_outlined,
+                ref.t('e_drop_km', {'km': m.dropKm.toStringAsFixed(1)}),
+              ),
+              _MetaPill(
+                Icons.schedule_rounded,
+                ref.t('e_pm_min', {'n': m.timeDiffMin}),
+              ),
               _MetaPill(Icons.calendar_today_rounded, _daysText(m.sharedDays)),
             ],
           ),
@@ -250,32 +271,40 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
           const SizedBox(height: Gap.s12),
           Row(
             children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: M.secondary,
-                  minimumSize: const Size(0, Gap.minTap),
+              Flexible(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: M.secondary,
+                    minimumSize: const Size(0, Gap.minTap),
+                  ),
+                  onPressed: () => _toggle(m.plan.id),
+                  icon: Icon(
+                    expanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                  ),
+                  label: Text(
+                    ref.t(expanded ? 'e_hide_details' : 'e_why_match'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                onPressed: () => _toggle(m.plan.id),
-                icon: Icon(
-                  expanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
-                ),
-                label: Text(expanded ? 'Hide details' : 'Why this match'),
               ),
-              const Spacer(),
+              const SizedBox(width: Gap.s8),
               SizedBox(
                 width: 156,
                 child: sent
                     ? SecondaryButton(
-                        label: 'Requested',
+                        label: ref.t('e_requested'),
                         icon: Icons.check_rounded,
                         onPressed: null,
                       )
                     : PrimaryButton(
-                        label: widget.role == PlanRole.seeking
-                            ? 'Request to join'
-                            : 'Invite',
+                        label: ref.t(
+                          widget.role == PlanRole.seeking
+                              ? 'e_request_join'
+                              : 'e_invite',
+                        ),
                         loading: sending,
                         onPressed: () => _onAction(m),
                       ),
@@ -289,31 +318,31 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
 
   String _daysText(List<int> days) {
     if (days.length == 5 && !days.contains(6) && !days.contains(7)) {
-      return 'Mon–Fri';
+      return ref.t('e_mon_fri');
     }
-    const map = {1: 'M', 2: 'T', 3: 'W', 4: 'T', 5: 'F', 6: 'S', 7: 'S'};
-    return days.map((d) => map[d] ?? '').join(' ');
+    final initials = ref.t('e_day_initials').split(',');
+    return days.map((d) => d >= 1 && d <= 7 ? initials[d - 1] : '').join(' ');
   }
 }
 
 Color _scoreColor(int score) => score >= 80
     ? M.primaryInk
     : score >= 65
-        ? M.warning
-        : M.muted;
+    ? M.warning
+    : M.muted;
 
 /// Thin ring with the score in the middle; draws in once (300 ms).
-class _ScoreRing extends StatelessWidget {
+class _ScoreRing extends ConsumerWidget {
   final int score;
 
   const _ScoreRing({required this.score});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final color = _scoreColor(score);
     final rm = reduceMotion(context);
     return Semantics(
-      label: 'Match score $score percent',
+      label: ref.t('e_score_sem', {'n': score}),
       excludeSemantics: true,
       child: SizedBox(
         width: 52,
@@ -358,20 +387,20 @@ class _ScoreRing extends StatelessWidget {
 }
 
 /// "Match DNA": the labelled reasons behind the score.
-class _MatchDnaPanel extends StatelessWidget {
+class _MatchDnaPanel extends ConsumerWidget {
   final MatchResult match;
 
   const _MatchDnaPanel({required this.match});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bars = [
-      ('Pickup distance', match.pickupPct ?? 90),
-      ('Drop distance', match.dropPct ?? 88),
-      ('Departure time', match.timePct ?? 85),
-      ('Shared days', match.daysPct ?? 100),
-      ('Same org', match.orgPct ?? (match.sameOrg ? 100 : 0)),
-      ('Reliability', match.reliabilityPct ?? match.rider.reliability),
+      (ref.t('e_pickup_distance'), match.pickupPct ?? 90),
+      (ref.t('e_drop_distance'), match.dropPct ?? 88),
+      (ref.t('e_departure_time'), match.timePct ?? 85),
+      (ref.t('e_shared_days'), match.daysPct ?? 100),
+      (ref.t('e_same_org'), match.orgPct ?? (match.sameOrg ? 100 : 0)),
+      (ref.t('e_reliability'), match.reliabilityPct ?? match.rider.reliability),
     ];
 
     return Container(
@@ -387,10 +416,13 @@ class _MatchDnaPanel extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('MATCH DNA', style: AppText.sectionLabel(context)),
+                child: Text(
+                  ref.t('e_match_dna'),
+                  style: AppText.sectionLabel(context),
+                ),
               ),
               Text(
-                '${match.score}% overall',
+                ref.t('e_overall', {'n': match.score}),
                 style: AppText.label(context).copyWith(color: M.ink),
               ),
             ],

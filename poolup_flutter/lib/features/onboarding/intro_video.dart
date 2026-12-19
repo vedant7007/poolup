@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/locale_provider.dart';
 
 const _green = Color(0xFF16A34A);
 const _lime = Color(0xFFC6FF3D);
@@ -11,15 +14,15 @@ const _total = 12.0; // seconds
 /// 12 s illustrated "intro video": route pickup → crew streak → fuel split.
 /// Plays once, rests on the final frame; static final frame when the OS asks
 /// for reduced motion.
-class IntroVideo extends StatefulWidget {
+class IntroVideo extends ConsumerStatefulWidget {
   const IntroVideo({super.key, required this.height});
   final double height;
 
   @override
-  State<IntroVideo> createState() => _IntroVideoState();
+  ConsumerState<IntroVideo> createState() => _IntroVideoState();
 }
 
-class _IntroVideoState extends State<IntroVideo>
+class _IntroVideoState extends ConsumerState<IntroVideo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
@@ -50,8 +53,7 @@ class _IntroVideoState extends State<IntroVideo>
     final cs = Theme.of(context).colorScheme;
     final bg = Color.alphaBlend(_green.withAlpha(18), cs.surface);
     return Semantics(
-      label: 'PoolUp intro: share a route, keep a daily streak, split fuel '
-          'fairly over UPI.',
+      label: ref.t('a_video_label'),
       child: Container(
         height: widget.height,
         clipBehavior: Clip.antiAlias,
@@ -97,7 +99,7 @@ class _IntroVideoState extends State<IntroVideo>
                     iconSize: 22,
                     constraints:
                         const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: 'Replay intro',
+                    tooltip: ref.t('a_replay'),
                     color: cs.onSurface,
                     icon: const Icon(Icons.replay_rounded),
                     onPressed: MediaQuery.of(context).disableAnimations
@@ -158,12 +160,12 @@ double _carProgress(double t) {
   return 1;
 }
 
-class _RouteScene extends StatelessWidget {
+class _RouteScene extends ConsumerWidget {
   const _RouteScene({required this.t});
   final double t;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final seats = _pickupAt.where((p) => t >= p).length;
     return Stack(
@@ -181,7 +183,11 @@ class _RouteScene extends StatelessWidget {
         Positioned(
           left: 16,
           top: 14,
-          child: Text('Pick up your crew', style: _caption(context)),
+          right: 16,
+          child: Text(ref.t('a_pick_up_crew'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _caption(context)),
         ),
         Positioned(
           left: 16,
@@ -206,7 +212,7 @@ class _RouteScene extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(width: 6),
-                Text('$seats/3 seats',
+                Text(ref.t('a_seats', {'n': seats}),
                     style: Theme.of(context).textTheme.labelLarge),
               ],
             ),
@@ -350,16 +356,16 @@ class _RoutePainter extends CustomPainter {
 
 // ───────────────────────── Scene 2: streak ─────────────────────────
 
-class _StreakScene extends StatelessWidget {
+class _StreakScene extends ConsumerWidget {
   const _StreakScene({required this.t});
   final double t;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final day = (1 + ((t - 5.4) / 2.4 * 6).floor()).clamp(1, 7);
-    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final days = ref.t('a_weekdays').split(',');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 44),
       child: Column(
@@ -385,7 +391,7 @@ class _StreakScene extends StatelessWidget {
                   Text('$day',
                       style: tt.displaySmall?.copyWith(
                           color: cs.onSurface, fontWeight: FontWeight.w800)),
-                  Text('day crew streak',
+                  Text(ref.t('a_day_crew_streak'),
                       style: tt.bodySmall
                           ?.copyWith(color: cs.onSurface.withAlpha(170))),
                 ],
@@ -430,7 +436,10 @@ class _StreakScene extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text('Ride together daily', style: _caption(context)),
+          Text(ref.t('a_ride_daily'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _caption(context)),
         ],
       ),
     );
@@ -439,12 +448,12 @@ class _StreakScene extends StatelessWidget {
 
 // ───────────────────────── Scene 3: fuel split ─────────────────────────
 
-class _SplitScene extends StatelessWidget {
+class _SplitScene extends ConsumerWidget {
   const _SplitScene({required this.t});
   final double t;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     const crew = ['R', 'S', 'A', 'M'];
@@ -463,13 +472,15 @@ class _SplitScene extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Row(
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(Icons.local_gas_station_rounded,
                         color: _orange, size: 22),
                     const SizedBox(width: 6),
-                    Text('Fuel ₹120', style: tt.titleMedium),
+                    Text(ref.t('a_fuel'), style: tt.titleMedium),
                     Opacity(
                       opacity: _ease(t, 9.0, 9.5),
                       child: Row(
@@ -480,13 +491,14 @@ class _SplitScene extends StatelessWidget {
                             child: Icon(Icons.arrow_forward_rounded,
                                 size: 18, color: cs.onSurface.withAlpha(150)),
                           ),
-                          Text('₹30 each',
+                          Text(ref.t('a_each'),
                               style: tt.titleMedium?.copyWith(
                                   color: _green, fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),
                   ],
+                ),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -515,7 +527,7 @@ class _SplitScene extends StatelessWidget {
                       const Icon(Icons.verified_rounded,
                           color: _green, size: 18),
                       const SizedBox(width: 6),
-                      Text('Settled via UPI',
+                      Text(ref.t('a_settled_upi'),
                           style: tt.labelLarge?.copyWith(color: _green)),
                     ],
                   ),
@@ -524,7 +536,10 @@ class _SplitScene extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text('Split fuel fairly', style: _caption(context)),
+          Text(ref.t('a_split_fairly'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _caption(context)),
         ],
       ),
     );

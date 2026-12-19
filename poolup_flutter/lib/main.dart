@@ -18,6 +18,8 @@ Future<void> main() async {
   GoogleFonts.spaceGrotesk();
   GoogleFonts.inter();
   GoogleFonts.notoColorEmoji();
+  GoogleFonts.notoSansTelugu();
+  GoogleFonts.notoSansDevanagari();
   try {
     await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 4));
   } catch (_) {}

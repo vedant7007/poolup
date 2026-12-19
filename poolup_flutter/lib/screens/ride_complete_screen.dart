@@ -2,24 +2,26 @@ import 'dart:math' as math;
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart' as m;
 import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 
-class RideCompleteScreen extends StatefulWidget {
+class RideCompleteScreen extends ConsumerStatefulWidget {
   final int rideId;
   final m.RideSummary? summary;
 
   const RideCompleteScreen({super.key, required this.rideId, this.summary});
 
   @override
-  State<RideCompleteScreen> createState() => _RideCompleteScreenState();
+  ConsumerState<RideCompleteScreen> createState() => _RideCompleteScreenState();
 }
 
-class _RideCompleteScreenState extends State<RideCompleteScreen> {
+class _RideCompleteScreenState extends ConsumerState<RideCompleteScreen> {
   late final ConfettiController _confetti;
   bool _streakBumped = false;
 
@@ -101,8 +103,8 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
           children: [
             PrimaryButton(
               label: s.split == null
-                  ? 'View payments'
-                  : 'Pay your share ₹${s.myShare.round()}',
+                  ? ref.t('view_payments')
+                  : ref.t('pay_your_share', {'amount': s.myShare.round()}),
               onPressed: () => s.split == null
                   ? context.go('/payments')
                   : context.go('/split/${s.split!.id}'),
@@ -111,7 +113,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
             TextButton(
               style: TextButton.styleFrom(foregroundColor: M.secondary),
               onPressed: () => context.go('/home'),
-              child: const Text('Back to home'),
+              child: Text(ref.t('b_back_home')),
             ),
           ],
         ),
@@ -132,12 +134,12 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                   child: Column(
                     children: [
                       StatusChip(
-                        'Ride completed',
+                        ref.t('b_ride_completed'),
                         icon: Icons.check_circle_rounded,
                       ),
                       const SizedBox(height: Gap.s12),
                       Text(
-                        'Great pool',
+                        ref.t('b_great_pool'),
                         textAlign: TextAlign.center,
                         style: AppText.display(context),
                       ),
@@ -145,7 +147,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                       _SpinCoin(points: s.pointsEarned),
                       const SizedBox(height: Gap.s12),
                       Text(
-                        'PoolPoints earned',
+                        ref.t('b_points_earned'),
                         style: AppText.label(context).copyWith(
                           color: M.secondary,
                         ),
@@ -160,7 +162,10 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Streak', style: AppText.headline(context)),
+                        Text(
+                          ref.t('b_streak'),
+                          style: AppText.headline(context),
+                        ),
                         const SizedBox(height: Gap.s12),
                         Row(
                           children: [
@@ -199,7 +204,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                         ),
                         const SizedBox(height: Gap.s12),
                         Text(
-                          'Personal and crew streak (${s.crewStreak} days)',
+                          ref.t('b_personal_crew_streak', {'n': s.crewStreak}),
                           style: AppText.caption(context),
                         ),
                       ],
@@ -213,14 +218,17 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Receipt', style: AppText.headline(context)),
+                        Text(
+                          ref.t('b_receipt'),
+                          style: AppText.headline(context),
+                        ),
                         const SizedBox(height: Gap.s12),
                         Row(
                           children: [
                             Expanded(
                               child: _Stat(
                                 value: '₹${s.moneySaved.round()}',
-                                label: 'Saved today',
+                                label: ref.t('saved_today'),
                                 color: M.primaryInk,
                               ),
                             ),
@@ -233,8 +241,8 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                             Expanded(
                               child: _Stat(
                                 value: s.co2SavedKg.toStringAsFixed(1),
-                                unit: 'kg',
-                                label: 'CO₂ avoided',
+                                unit: ref.t('kg'),
+                                label: ref.t('co2_avoided'),
                                 color: M.info,
                               ),
                             ),
@@ -244,7 +252,10 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                           const SizedBox(height: Gap.s16),
                           Divider(height: 1, color: M.cardBorder),
                           const SizedBox(height: Gap.s16),
-                          Text('New badges', style: AppText.label(context)),
+                          Text(
+                            ref.t('b_new_badges'),
+                            style: AppText.label(context),
+                          ),
                           const SizedBox(height: Gap.s8),
                           Wrap(
                             spacing: Gap.s8,
@@ -361,13 +372,13 @@ class _SpinCoinState extends State<_SpinCoin>
   }
 }
 
-class _StreakCard extends StatelessWidget {
+class _StreakCard extends ConsumerWidget {
   const _StreakCard({required this.value, required this.active});
   final int value;
   final bool active;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       height: 104,
       alignment: Alignment.center,
@@ -389,7 +400,7 @@ class _StreakCard extends StatelessWidget {
                     : AppText.display(context).copyWith(color: M.muted),
               ),
               const SizedBox(height: Gap.s4),
-              Text('days', style: AppText.caption(context)),
+              Text(ref.t('b_days'), style: AppText.caption(context)),
             ],
           ),
         ),
@@ -434,7 +445,12 @@ class _Stat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Gap.s4),
-        Text(label, style: AppText.caption(context)),
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.caption(context),
+        ),
       ],
     );
   }

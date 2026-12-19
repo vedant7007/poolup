@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 
 /// Phone-shaped app. Narrow screens: fills the screen. Wider: a centred
@@ -62,7 +64,7 @@ class ResponsiveMobileFrame extends StatelessWidget {
   }
 }
 
-class MainTabShell extends StatelessWidget {
+class MainTabShell extends ConsumerWidget {
   final Widget child;
 
   const MainTabShell({super.key, required this.child});
@@ -103,15 +105,15 @@ class MainTabShell extends StatelessWidget {
   }
 
   static const _tabs = [
-    (Icons.home_rounded, 'Home'),
-    (Icons.directions_transit_rounded, 'Rides'),
-    (Icons.leaderboard_rounded, 'Ranks'),
-    (Icons.redeem_rounded, 'Rewards'),
-    (Icons.person_rounded, 'Profile'),
+    (Icons.home_rounded, 'nav_home'),
+    (Icons.directions_transit_rounded, 'nav_rides'),
+    (Icons.leaderboard_rounded, 'nav_ranks'),
+    (Icons.redeem_rounded, 'nav_rewards'),
+    (Icons.person_rounded, 'nav_profile'),
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final index = _selectedIndex(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -125,7 +127,7 @@ class MainTabShell extends StatelessWidget {
           onDestinationSelected: (i) => _onTap(context, i),
           destinations: [
             for (final t in _tabs)
-              NavigationDestination(icon: Icon(t.$1), label: t.$2),
+              NavigationDestination(icon: Icon(t.$1), label: ref.t(t.$2)),
           ],
         ),
       ),

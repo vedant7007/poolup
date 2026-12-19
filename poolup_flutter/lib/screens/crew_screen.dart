@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -52,28 +53,27 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Couldn\'t load crew details.';
+        _error = 'e_err_crew';
       });
     }
   }
 
   Future<void> _leaveCrew() async {
+    final lang = ref.read(langProvider);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave crew?'),
-        content: const Text(
-          'Leaving your commute crew will end your shared crew streak.',
-        ),
+        title: Text(tr('e_leave_crew_q', lang)),
+        content: Text(tr('e_leave_crew_body', lang)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(tr('c_cancel', lang)),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: M.danger),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Leave crew'),
+            child: Text(tr('e_leave_crew', lang)),
           ),
         ],
       ),
@@ -92,7 +92,13 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(accept ? 'Rider accepted' : 'Request rejected')),
+          content: Text(
+            tr(
+              accept ? 'e_rider_accepted' : 'e_request_rejected',
+              ref.read(langProvider),
+            ),
+          ),
+        ),
       );
     }
   }
@@ -101,11 +107,11 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Commute crew'),
+        title: Text(ref.t('e_commute_crew')),
         actions: [
           TextButton(
             onPressed: () => context.push('/requests'),
-            child: const Text('Requests'),
+            child: Text(ref.t('e_requests')),
           ),
           const SizedBox(width: Gap.s8),
         ],
@@ -115,60 +121,58 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
         child: _loading
             ? const ListSkeleton(count: 3, itemHeight: 140)
             : _error != null
-                ? ErrorStateView(title: _error!, onRetry: _load)
-                : _crew == null
-                    ? EmptyStateView(
-                        icon: Icons.directions_car_rounded,
-                        title: 'No active crew',
-                        subtitle: 'Find a crew on your daily route.',
-                        actionLabel: 'Find matches',
-                        onAction: () => context.go('/plan/new'),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          Gap.screen,
-                          Gap.s8,
-                          Gap.screen,
-                          Gap.s32,
-                        ),
-                        children: [
-                          Enter(child: _crewCard(context)),
-                          const SizedBox(height: Gap.s24),
-                          const SectionHeader('Crew members'),
-                          AppCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Gap.s16,
-                              vertical: Gap.s4,
-                            ),
-                            child: Column(
-                              children: [
-                                for (final (i, m) in _members.indexed) ...[
-                                  if (i > 0)
-                                    Divider(height: 1, color: M.cardBorder),
-                                  _memberRow(context, m),
-                                ],
-                              ],
-                            ),
-                          ),
-                          if (_requests.isNotEmpty) ...[
-                            const SizedBox(height: Gap.s24),
-                            const SectionHeader('Pending requests'),
-                            for (final req in _requests)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(bottom: Gap.s12),
-                                child: _requestCard(context, req),
-                              ),
-                          ],
-                          const SizedBox(height: Gap.s24),
-                          SecondaryButton(
-                            label: 'Leave crew',
-                            icon: Icons.logout_rounded,
-                            color: M.danger,
-                            onPressed: _leaveCrew,
-                          ),
+            ? ErrorStateView(title: ref.t(_error!), onRetry: _load)
+            : _crew == null
+            ? EmptyStateView(
+                icon: Icons.directions_car_rounded,
+                title: ref.t('e_no_crew'),
+                subtitle: ref.t('e_no_crew_body'),
+                actionLabel: ref.t('e_find_matches'),
+                onAction: () => context.go('/plan/new'),
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.screen,
+                  Gap.s8,
+                  Gap.screen,
+                  Gap.s32,
+                ),
+                children: [
+                  Enter(child: _crewCard(context)),
+                  const SizedBox(height: Gap.s24),
+                  SectionHeader(ref.t('e_crew_members')),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Gap.s16,
+                      vertical: Gap.s4,
+                    ),
+                    child: Column(
+                      children: [
+                        for (final (i, m) in _members.indexed) ...[
+                          if (i > 0) Divider(height: 1, color: M.cardBorder),
+                          _memberRow(context, m),
                         ],
+                      ],
+                    ),
+                  ),
+                  if (_requests.isNotEmpty) ...[
+                    const SizedBox(height: Gap.s24),
+                    SectionHeader(ref.t('e_pending_requests')),
+                    for (final req in _requests)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Gap.s12),
+                        child: _requestCard(context, req),
                       ),
+                  ],
+                  const SizedBox(height: Gap.s24),
+                  SecondaryButton(
+                    label: ref.t('e_leave_crew'),
+                    icon: Icons.logout_rounded,
+                    color: M.danger,
+                    onPressed: _leaveCrew,
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -189,7 +193,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                 ),
               ),
               StatusChip(
-                '${crew.streak}-day streak',
+                ref.t('e_day_streak', {'n': crew.streak}),
                 color: M.streakOrange,
                 icon: Icons.local_fire_department_rounded,
               ),
@@ -197,7 +201,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
           ),
           const SizedBox(height: Gap.s4),
           Text(
-            '8:30 AM · Mon–Fri · Best streak ${crew.bestStreak} days',
+            ref.t('e_crew_schedule', {'n': crew.bestStreak}),
             style: AppText.caption(context),
           ),
           const SizedBox(height: Gap.s16),
@@ -207,7 +211,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
           ),
           const SizedBox(height: Gap.s16),
           PrimaryButton(
-            label: 'Open today\'s ride',
+            label: ref.t('e_open_todays_ride'),
             onPressed: () => context.go('/ride/0'),
           ),
         ],
@@ -234,13 +238,18 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                   style: AppText.headline(context).copyWith(color: M.ink),
                 ),
                 Text(
-                  'Reliability ${m.reliability}/100 · ${m.currentStreak}-day streak',
+                  ref.t('e_member_line', {
+                    'r': m.reliability,
+                    'n': m.currentStreak,
+                  }),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppText.caption(context),
                 ),
               ],
             ),
           ),
-          if (isDriver) StatusChip('Driver', color: M.primaryInk),
+          if (isDriver) StatusChip(ref.t('driver'), color: M.primaryInk),
         ],
       ),
     );
@@ -255,11 +264,16 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  req.rider?.name ?? 'Rider',
+                  req.rider?.name ?? ref.t('e_rider'),
                   style: AppText.headline(context).copyWith(color: M.ink),
                 ),
                 Text(
-                  '${req.orgName ?? 'CMRTC'} · Reliability ${req.rider?.reliability ?? 80}',
+                  ref.t('e_request_line', {
+                    'org': req.orgName ?? 'CMRTC',
+                    'r': req.rider?.reliability ?? 80,
+                  }),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppText.caption(context),
                 ),
               ],
@@ -271,7 +285,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
               minimumSize: const Size(Gap.minTap, Gap.minTap),
             ),
             onPressed: () => _respondRequest(req.id, false),
-            child: const Text('Decline'),
+            child: Text(ref.t('e_decline')),
           ),
           const SizedBox(width: Gap.s4),
           FilledButton(
@@ -279,7 +293,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
               minimumSize: const Size(Gap.minTap, Gap.minTap),
             ),
             onPressed: () => _respondRequest(req.id, true),
-            child: const Text('Accept'),
+            child: Text(ref.t('e_accept')),
           ),
         ],
       ),

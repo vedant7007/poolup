@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/glyphs.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -70,18 +71,18 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
               ),
               const SizedBox(height: Gap.s4),
               Text(
-                '${balance - reward.cost} left after redeeming.',
+                ref.t('c_left_after', {'n': balance - reward.cost}),
                 style: AppText.caption(ctx),
               ),
               const SizedBox(height: Gap.s24),
               PrimaryButton(
-                label: 'Redeem',
+                label: ref.t('c_redeem'),
                 icon: Icons.redeem_rounded,
                 onPressed: () => Navigator.of(ctx).pop(true),
               ),
               const SizedBox(height: Gap.s8),
               SecondaryButton(
-                label: 'Cancel',
+                label: ref.t('c_cancel'),
                 onPressed: () => Navigator.of(ctx).pop(false),
               ),
             ],
@@ -119,14 +120,14 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Rewards')),
+      appBar: AppBar(title: Text(ref.t('nav_rewards'))),
       body: SafeArea(
         top: false,
         bottom: false,
         child: dashAsync.when(
           loading: () => const ListSkeleton(count: 4, itemHeight: 110),
           error: (_, _) => ErrorStateView(
-            title: 'Couldn\'t load rewards',
+            title: ref.t('c_err_rewards'),
             onRetry: () {
               ref.invalidate(dashboardProvider);
               ref.invalidate(rewardsProvider);
@@ -135,15 +136,15 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
           data: (dash) => rewardsAsync.when(
             loading: () => const ListSkeleton(count: 4, itemHeight: 110),
             error: (_, _) => ErrorStateView(
-              title: 'Couldn\'t load rewards',
+              title: ref.t('c_err_rewards'),
               onRetry: () => ref.invalidate(rewardsProvider),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const EmptyStateView(
+                return EmptyStateView(
                   icon: '🎁',
-                  title: 'No rewards yet',
-                  subtitle: 'Your rewards journey starts with your first pool.',
+                  title: ref.t('c_no_rewards'),
+                  subtitle: ref.t('c_no_rewards_body'),
                 );
               }
               final balance = dash.rider.points;
@@ -166,7 +167,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PoolPoints balance',
+                            ref.t('c_balance'),
                             style: AppText.label(
                               context,
                             ).copyWith(color: M.secondary),
@@ -186,8 +187,11 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                           const SizedBox(height: Gap.s16),
                           Text(
                             next == null
-                                ? 'Every reward is unlocked'
-                                : '${next.cost - balance} more to ${next.title}',
+                                ? ref.t('c_all_unlocked')
+                                : ref.t('c_more_to', {
+                                    'n': next.cost - balance,
+                                    'title': next.title,
+                                  }),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.caption(context),
@@ -201,7 +205,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     ),
                   ),
                   const SizedBox(height: Gap.s24),
-                  const SectionHeader('Store'),
+                  SectionHeader(ref.t('c_store')),
                   const SizedBox(height: Gap.s4),
                   GridView.builder(
                     shrinkWrap: true,
@@ -241,7 +245,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
   }
 }
 
-class _RewardCard extends StatelessWidget {
+class _RewardCard extends ConsumerWidget {
   const _RewardCard({
     required this.reward,
     required this.canAfford,
@@ -255,7 +259,7 @@ class _RewardCard extends StatelessWidget {
   final VoidCallback? onRedeem;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final enabled = onRedeem != null;
     return AppCard(
       child: Column(
@@ -277,7 +281,7 @@ class _RewardCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            '${reward.cost} pts',
+            ref.t('c_pts_n', {'n': reward.cost}),
             style: AppText.label(context).copyWith(
               color: canAfford ? M.primaryInk : M.muted,
               fontWeight: FontWeight.w600,
@@ -295,7 +299,7 @@ class _RewardCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(Gap.s12),
               ),
               child: Text(
-                canAfford ? 'Redeem' : 'Need $needed more',
+                canAfford ? ref.t('c_redeem') : ref.t('c_need_more', {'n': needed}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.label(context).copyWith(
@@ -312,13 +316,13 @@ class _RewardCard extends StatelessWidget {
 }
 
 /// Voucher shown after a successful redemption.
-class _Voucher extends StatelessWidget {
+class _Voucher extends ConsumerWidget {
   const _Voucher({required this.reward, required this.code});
   final Reward reward;
   final String code;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return AppCard(
       padding: const EdgeInsets.all(Gap.s24),
       child: Column(
@@ -326,7 +330,7 @@ class _Voucher extends StatelessWidget {
         children: [
           GlyphBadge(reward.icon, size: 56),
           const SizedBox(height: Gap.s16),
-          Text('Voucher unlocked', style: AppText.title(context)),
+          Text(ref.t('c_voucher_unlocked'), style: AppText.title(context)),
           const SizedBox(height: Gap.s4),
           Text(
             reward.title,
@@ -347,7 +351,7 @@ class _Voucher extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Text('Your code', style: AppText.caption(context)),
+                Text(ref.t('c_your_code'), style: AppText.caption(context)),
                 const SizedBox(height: Gap.s4),
                 SelectableText(
                   code,
@@ -361,7 +365,7 @@ class _Voucher extends StatelessWidget {
           ),
           const SizedBox(height: Gap.s24),
           PrimaryButton(
-            label: 'Done',
+            label: ref.t('done'),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
