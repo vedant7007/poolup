@@ -9,6 +9,8 @@ import '../data/repo.dart' show useMock;
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../design/metro.dart';
+import '../features/map/demo_route.dart';
+import '../features/map/ride_map.dart';
 import '../features/tour/tour_target.dart';
 import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
@@ -390,6 +392,11 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                   const SizedBox(height: Gap.s12),
                   Enter(
                     index: 1,
+                    child: _buildRouteMap(context),
+                  ),
+                  const SizedBox(height: Gap.s12),
+                  Enter(
+                    index: 1,
                     child: AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,8 +427,41 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         ? _buildDriverView(context)
                         : _buildRiderView(context),
                   ),
+                  const SizedBox(height: Gap.s24),
+                  Enter(
+                    index: 3,
+                    child: TourTarget(
+                      id: _driverMode ? 'fuel_split' : 'split',
+                      child: _buildTicket(context),
+                    ),
+                  ),
                 ],
               ),
+      ),
+    );
+  }
+
+  /// Satellite map of today's route with the car at the ride's progress.
+  Widget _buildRouteMap(BuildContext context) {
+    final status = _ride!.status;
+    final moving = status == RideStatus.inProgress;
+    final progress = status == RideStatus.completed
+        ? 1.0
+        : moving
+        ? null
+        : 0.0;
+    return SizedBox(
+      height: 220,
+      child: RideMap(
+        route: kDemoRoute,
+        stops: kDemoStops,
+        progress: progress,
+        live: moving,
+        totalDuration: kDemoRouteDuration,
+        showStyleToggle: false,
+        interactive: false,
+        follow: true,
+        followZoom: 14.6,
       ),
     );
   }
@@ -483,8 +523,8 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        ref.t('b_ride_pin'),
-                        style: AppText.headline(context),
+                        ref.t('f_todays_pin'),
+                        style: AppText.sectionLabel(context),
                       ),
                     ),
                     IconButton(
@@ -504,29 +544,25 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: Gap.s8),
+                StationBoard(pin: ride.pin),
+                const SizedBox(height: Gap.s12),
                 Row(
                   children: [
-                    for (final d in ride.pin.split(''))
-                      Expanded(
-                        child: _PinTile(
-                          child: Text(
-                            d,
-                            style: AppText.display(context).copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
+                    Icon(
+                      Icons.verified_user_rounded,
+                      size: 18,
+                      color: M.primaryInk,
+                    ),
+                    const SizedBox(width: Gap.s8),
+                    Expanded(
+                      child: Text(
+                        ref.t('f_pin_rule'),
+                        style: AppText.label(context).copyWith(
+                          color: M.secondary,
                         ),
                       ),
+                    ),
                   ],
-                ),
-                const SizedBox(height: Gap.s12),
-                Text(
-                  ref.t('share_pin_hint'),
-                  textAlign: TextAlign.center,
-                  style: AppText.caption(context),
                 ),
               ],
             ),
@@ -582,6 +618,45 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  /// Fuel share preview: what each rider will pay at the drop.
+  Widget _buildTicket(BuildContext context) {
+    final ride = _ride!;
+    final crew = _crew;
+    final people = crew == null
+        ? (_members.length + 1).clamp(2, 9)
+        : crew.memberIds.length.clamp(2, 9);
+    const mileage = 45.0;
+    final fuel = ride.distanceKm / mileage * ride.petrolPrice;
+    final total = ride.totalCost > 0 ? ride.totalCost : fuel + ride.tollCost;
+    final share = ride.perHead > 0 ? ride.perHead : total / people;
+    final riders = crew == null
+        ? const <Rider>[]
+        : ref.watch(crewMembersProvider(crew.id)).value ?? const <Rider>[];
+    final driver = riders
+        .where((r) => r.id == crew?.driverId)
+        .firstOrNull
+        ?.name;
+    final to = _routeEnd(1);
+    return TicketStub(
+      share: share,
+      payee: _driverMode ? ref.t('f_you') : (driver ?? ref.t('f_your_driver')),
+      from: _routeEnd(0),
+      to: to.toLowerCase().contains('cmr technical') ? 'CMRTC' : to,
+      people: people,
+      state: ride.status == RideStatus.completed
+          ? TicketState.unpaid
+          : TicketState.preview,
+      shareLabel: _driverMode ? ref.t('f_each_pays_you') : null,
+      dateLabel: ref.t('f_today_estimate'),
+      rows: [
+        (ref.t('distance'), '${ride.distanceKm.toStringAsFixed(1)} ${ref.t('km')}'),
+        (ref.t('petrol_rate'), ref.t('b_per_l', {'n': ride.petrolPrice.toStringAsFixed(2)})),
+        (ref.t('toll'), '₹${ride.tollCost.toStringAsFixed(0)}'),
+        (ref.t('fuel_cost'), '₹${total.toStringAsFixed(2)}'),
       ],
     );
   }
@@ -651,34 +726,37 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 child: Row(
                   children: List.generate(4, (i) {
                     return Expanded(
-                      child: _PinTile(
-                        borderColor: _pinError != null ? M.danger : null,
-                        child: TextField(
-                          controller: _pinControllers[i],
-                          focusNode: _pinFocus[i],
-                          textAlign: TextAlign.center,
-                          maxLength: 1,
-                          keyboardType: TextInputType.number,
-                          cursorColor: M.primaryInk,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          style: AppText.display(context),
-                          decoration: const InputDecoration(
-                            counterText: '',
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            isCollapsed: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: BoardTile(
+                          outline: _pinError != null ? M.danger : null,
+                          child: TextField(
+                            controller: _pinControllers[i],
+                            focusNode: _pinFocus[i],
+                            textAlign: TextAlign.center,
+                            maxLength: 1,
+                            keyboardType: TextInputType.number,
+                            cursorColor: const Color(0xFFC6FF3D),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            style: BoardTile.digitStyle(72),
+                            decoration: const InputDecoration(
+                              counterText: '',
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              isCollapsed: true,
+                            ),
+                            onChanged: (v) {
+                              if (v.isNotEmpty && i < 3) {
+                                _pinFocus[i + 1].requestFocus();
+                              } else if (v.isEmpty && i > 0) {
+                                _pinFocus[i - 1].requestFocus();
+                              }
+                            },
                           ),
-                          onChanged: (v) {
-                            if (v.isNotEmpty && i < 3) {
-                              _pinFocus[i + 1].requestFocus();
-                            } else if (v.isEmpty && i > 0) {
-                              _pinFocus[i - 1].requestFocus();
-                            }
-                          },
                         ),
                       ),
                     );
@@ -754,31 +832,6 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
           ],
         ),
       ),
-    );
-  }
-}
-
-/// PIN digit tile: inset fill with a hairline border.
-class _PinTile extends StatelessWidget {
-  const _PinTile({required this.child, this.borderColor});
-
-  final Widget child;
-  final Color? borderColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: Motion.medium,
-      curve: Motion.curve,
-      height: 64,
-      margin: const EdgeInsets.symmetric(horizontal: Gap.s4),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: M.raised,
-        borderRadius: BorderRadius.circular(Gap.buttonRadius),
-        border: Border.all(color: borderColor ?? M.cardBorder),
-      ),
-      child: child,
     );
   }
 }

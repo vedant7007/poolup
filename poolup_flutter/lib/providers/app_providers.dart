@@ -136,3 +136,19 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
+
+/// Crew members (driver included) for the crew line.
+final crewMembersProvider = FutureProvider.family<List<Rider>, int>((
+  ref,
+  crewId,
+) async {
+  return ref.watch(repoProvider).crewMembers(crewId);
+});
+
+/// Today's ride members with their confirm / check-in status.
+final rideMembersProvider = FutureProvider.family<List<RideMember>, int>((
+  ref,
+  rideId,
+) async {
+  return ref.watch(repoProvider).rideMembers(rideId);
+});

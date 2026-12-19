@@ -219,7 +219,7 @@ class _RideCompleteScreenState extends ConsumerState<RideCompleteScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          ref.t('b_receipt'),
+                          ref.t('f_todays_impact'),
                           style: AppText.headline(context),
                         ),
                         const SizedBox(height: Gap.s12),
@@ -274,6 +274,39 @@ class _RideCompleteScreenState extends ConsumerState<RideCompleteScreen> {
                     ),
                   ),
                 ),
+                if (s.split != null) ...[
+                  const SizedBox(height: Gap.s12),
+                  Enter(
+                    index: 3,
+                    child: TicketStub(
+                      share: s.myShare,
+                      payee: s.split!.counterpartyName ?? 'your driver',
+                      from: 'Kompally',
+                      to: 'CMRTC',
+                      people: s.split!.participantCount ?? 2,
+                      upiLink: s.split!.upiLink,
+                      dateLabel: s.split!.rideLabel,
+                      state: s.split!.status == m.SplitStatus.settled
+                          ? TicketState.settled
+                          : TicketState.unpaid,
+                      rows: [
+                        (
+                          ref.t('distance'),
+                          '${s.ride.distanceKm.toStringAsFixed(1)} ${ref.t('km')}',
+                        ),
+                        (
+                          ref.t('petrol_rate'),
+                          ref.t('b_per_l', {'n': s.ride.petrolPrice.toStringAsFixed(2)}),
+                        ),
+                        (ref.t('toll'), '₹${s.ride.tollCost.toStringAsFixed(0)}'),
+                        (
+                          ref.t('total_ride_cost'),
+                          '₹${s.ride.totalCost.toStringAsFixed(2)}',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

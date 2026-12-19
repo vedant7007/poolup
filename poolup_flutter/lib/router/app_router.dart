@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/impact/city_impact_screen.dart';
+import '../features/map/map_demo_screen.dart';
 import '../features/invite/invite_screen.dart';
 import '../features/live/live_screen.dart';
 import '../features/safety/safety_screen.dart';
@@ -45,7 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!session.initialized) return null;
       final loc = state.uri.path;
       final isAuthRoute =
-          loc == '/intro' || loc == '/login' || loc == '/signup';
+          loc == '/intro' || loc == '/login' || loc == '/signup' || loc == '/map-demo';
       if (session.isLoggedIn && loc == '/intro') {
         return '/home';
       }
@@ -99,6 +100,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          GoRoute(path: '/map-demo', builder: (_, _) => const MapDemoScreen()),
           GoRoute(
             path: '/impact',
             builder: (_, _) => const CityImpactScreen(),

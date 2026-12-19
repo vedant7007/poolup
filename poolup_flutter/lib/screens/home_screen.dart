@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,8 @@ import 'package:poolup_client/poolup_client.dart' as p;
 import '../client.dart';
 import '../data/errors.dart';
 import '../design/metro.dart';
+import '../features/map/demo_route.dart';
+import '../features/map/ride_map.dart';
 import '../features/tour/tour_target.dart';
 import '../features/voice/voice_reminder_card.dart';
 import '../l10n/locale_provider.dart';
@@ -81,24 +85,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final sections = <(Widget, double)>[
           (_buildHeader(context, dash), 0),
           (
-            TourTarget(id: 'streak', child: _buildStreak(context, dash)),
+            TourTarget(id: 'streak', child: _buildCrewLine(context, dash)),
             Gap.s16,
           ),
-          (_buildCrew(context, dash), Gap.s12),
+          if (dash.crew != null) (_buildRouteCard(context, dash), Gap.s12),
+          (_buildQuickActions(context), Gap.s12),
           if (dash.crew != null) (_buildTodayRide(context, dash), Gap.s12),
           if (dash.crew != null)
             (
               const TourTarget(id: 'voice', child: VoiceReminderCard()),
-              Gap.s24,
+              Gap.s12,
             ),
-          if (dash.nudges.isNotEmpty)
-            (_buildNudgesCarousel(context, dash.nudges), Gap.s24),
           (
             TourTarget(
               id: 'impact',
-              child: _CityImpactRow(future: _city),
+              child: _CityImpact(future: _city),
             ),
-            Gap.s24,
+            Gap.s12,
           ),
           (
             TourTarget(
@@ -107,10 +110,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             Gap.s24,
           ),
-          (_buildPointsAndQuests(context, dash), Gap.s24),
+          (_buildPointsAndQuests(context, dash), Gap.s12),
         ];
         return AppScaffold(
-          onRefresh: () async => ref.invalidate(dashboardProvider),
+          onRefresh: () async {
+            ref.invalidate(dashboardProvider);
+            final c = dash.crew;
+            if (c != null) ref.invalidate(crewMembersProvider(c.id));
+            final r = dash.todayRide;
+            if (r != null) ref.invalidate(rideMembersProvider(r.id));
+          },
           children: [
             for (final (i, (w, gap)) in sections.indexed)
               Padding(
@@ -123,7 +132,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Greeting + theme toggle + avatar.
+  bool _isDriver(Dashboard dash) => dash.crew?.driverId == dash.rider.id;
+
+  // Greeting, verified badge, theme toggle, avatar.
   Widget _buildHeader(BuildContext context, Dashboard dash) {
     final firstName = dash.rider.name.split(' ').first;
     return Row(
@@ -146,13 +157,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 spacing: Gap.s8,
                 runSpacing: Gap.s8,
                 children: [
-                  StatusChip(dash.tier, icon: Icons.workspace_premium_rounded),
                   if (dash.rider.orgVerified)
                     StatusChip(
                       ref.t('cmrtc_verified'),
                       color: M.info,
                       icon: Icons.verified_rounded,
                     ),
+                  StatusChip(
+                    dash.rider.womenOnly
+                        ? ref.t('f_women_crew')
+                        : ref.t('f_verified_crew'),
+                    color: M.secondary,
+                    icon: Icons.shield_outlined,
+                  ),
                 ],
               ),
             ],
@@ -186,111 +203,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Streak hero: count-up, Mon–Sun dots, crew/best/freezes.
-  Widget _buildStreak(BuildContext context, Dashboard dash) {
-    final dayLabels = ref.t('a_weekdays').split(',');
-    final todayIndex = DateTime.now().weekday - 1;
-    final freezes = dash.rider.streakFreezes;
-    return AppCard(
-      highlight: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                color: M.streakOrange,
-                size: 32,
-              ),
-              const SizedBox(width: Gap.s8),
-              AnimatedIntCounter(
-                value: dash.rider.currentStreak,
-                style: AppText.heroNumber(size: 48, color: M.streakOrange),
-              ),
-              const SizedBox(width: Gap.s8),
-              Padding(
-                padding: const EdgeInsets.only(bottom: Gap.s8),
-                child: Text(
-                  ref.t('h_day_streak'),
-                  style: AppText.headline(context).copyWith(
-                    color: M.secondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Gap.s16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(7, (i) {
-              final rode =
-                  i < dash.weekDaysRidden.length && dash.weekDaysRidden[i];
-              final isToday = i == todayIndex;
-              return Column(
-                children: [
-                  AnimatedContainer(
-                    duration: Motion.slow,
-                    curve: Motion.curve,
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: rode ? M.primary : M.raised,
-                      shape: BoxShape.circle,
-                      border: isToday
-                          ? Border.all(color: M.primaryInk, width: 2)
-                          : null,
-                    ),
-                    child: rode
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: M.onPrimary,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(height: Gap.s4),
-                  Text(
-                    dayLabels[i],
-                    style: AppText.caption(context).copyWith(
-                      color: isToday ? M.ink : M.muted,
-                      fontWeight: isToday ? FontWeight.w600 : null,
-                    ),
-                  ),
-                ],
-              );
-            }),
-          ),
-          const SizedBox(height: Gap.s16),
-          Wrap(
-            spacing: Gap.s8,
-            runSpacing: Gap.s8,
-            children: [
-              StatusChip(
-                ref.t('h_crew_days', {'n': dash.crew?.streak ?? 0}),
-                color: M.streakOrange,
-                icon: Icons.groups_rounded,
-              ),
-              StatusChip(
-                ref.t('h_best_days', {'n': dash.rider.bestStreak}),
-                color: M.secondary,
-              ),
-              StatusChip(
-                ref.t(freezes == 1 ? 'freeze_one' : 'freeze_many', {
-                  'n': freezes,
-                }),
-                color: M.info,
-                icon: Icons.ac_unit_rounded,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Parses "Kompally → CMR Technical Campus 8:30 AM" into stations + time.
   static ({List<String> stations, String? time}) _parseLine(String name) {
     final time = RegExp(r'\d{1,2}:\d{2}\s*[AaPp][Mm]').firstMatch(name)?[0];
@@ -303,8 +215,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return (stations: [clean(parts.first), clean(parts.last)], time: time);
   }
 
-  // Crew card: route, members, status, shared streak, primary action.
-  Widget _buildCrew(BuildContext context, Dashboard dash) {
+  /// Station-board short name: "CMR Technical Campus" -> "CMRTC".
+  static String _short(String place) {
+    if (place.toLowerCase().contains('cmr technical')) return 'CMRTC';
+    final words = place.split(RegExp(r'\s+'));
+    return words.length > 2 ? words.take(2).join(' ') : place;
+  }
+
+  static StationState _stateOf(MemberStatus? s) => switch (s) {
+    MemberStatus.confirmed => StationState.confirmed,
+    MemberStatus.checkedIn => StationState.checkedIn,
+    MemberStatus.noShow || MemberStatus.cancelled => StationState.missed,
+    _ => StationState.waiting,
+  };
+
+  // Hero: the crew as a metro line with the shared streak.
+  Widget _buildCrewLine(BuildContext context, Dashboard dash) {
     final crew = dash.crew;
     final ride = dash.todayRide;
 
@@ -313,10 +239,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(ref.t('h_no_crew'), style: AppText.title(context)),
+            Text(ref.t('f_no_crew_line'), style: AppText.title(context)),
             const SizedBox(height: Gap.s4),
             Text(
-              ref.t('no_line_body'),
+              ref.t('f_no_crew_body'),
               style: AppText.body(context).copyWith(color: M.secondary),
             ),
             const SizedBox(height: Gap.s16),
@@ -331,86 +257,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final line = _parseLine(crew.name);
-    final notConfirmed = dash.myMemberStatus == MemberStatus.pending;
-    final (statusLabel, statusColor) = _rideStatus(ride, line.time, ref);
-    final lit = ride == null
-        ? 0
-        : ride.status == RideStatus.completed
-        ? 2
-        : 1;
+    final members = ref.watch(crewMembersProvider(crew.id)).value ?? const [];
+    final rideMembers = ride == null
+        ? const <RideMember>[]
+        : ref.watch(rideMembersProvider(ride.id)).value ?? const [];
+    final statusOf = {for (final m in rideMembers) m.riderId: m.status};
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final driver = members.where((r) => r.id == crew.driverId).firstOrNull;
+    final riders = members.where((r) => r.id != crew.driverId).toList();
+    final stations = <CrewStation>[
+      CrewStation(
+        name: driver?.name ?? line.stations.first,
+        state: StationState.confirmed,
+        isDriver: true,
+      ),
+      for (final r in riders)
+        CrewStation(
+          name: r.name,
+          state: _stateOf(
+            statusOf[r.id] ??
+                (r.id == dash.rider.id ? dash.myMemberStatus : null),
+          ),
+        ),
+    ];
+    if (members.isEmpty) {
+      // Members still loading: draw the line from the crew size.
+      for (var i = 1; i < crew.memberIds.length; i++) {
+        stations.add(const CrewStation(name: ' '));
+      }
+    }
+
+    final notConfirmed = dash.myMemberStatus == MemberStatus.pending;
+    final driverView = _isDriver(dash);
+
+    return CrewLine(
+      streak: crew.streak,
+      bestStreak: math.max(crew.bestStreak, crew.streak),
+      stations: stations,
+      destination: _short(line.stations.last),
+      arrived: ride?.status == RideStatus.completed,
+      time: ref.t('f_daily_time', {'time': line.time ?? '8:30 AM'}),
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  ref.t('h_your_crew'),
-                  style: AppText.headline(context),
-                ),
-              ),
-              Flexible(child: StatusChip(statusLabel, color: statusColor)),
-            ],
-          ),
-          const SizedBox(height: Gap.s4),
-          Text(
-            crew.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.caption(context),
-          ),
-          const SizedBox(height: Gap.s12),
-          MetroLine(
-            stations: line.stations,
-            lit: lit,
-            subtitles: [ref.t('pickup'), ref.t('drop')],
-          ),
-          const SizedBox(height: Gap.s12),
-          Row(
-            children: [
-              Icon(Icons.groups_rounded, size: 20, color: M.secondary),
-              const SizedBox(width: Gap.s8),
-              Text(
-                ref.t(
-                  crew.memberIds.length == 1 ? 'h_member_one' : 'h_member_many',
-                  {'n': crew.memberIds.length},
-                ),
-                style: AppText.label(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: Gap.s12),
-          TourTarget(
-            id: 'crew_streak',
-            child: Container(
-              padding: const EdgeInsets.all(Gap.s12),
-              decoration: BoxDecoration(
-                color: M.streakOrangeSoft,
-                borderRadius: BorderRadius.circular(Gap.s12),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.local_fire_department_rounded,
-                    size: 18,
-                    color: M.streakOrange,
-                  ),
-                  const SizedBox(width: Gap.s8),
-                  Expanded(
-                    child: Text(
-                      ref.t('h_shared_streak'),
-                      style: AppText.label(context).copyWith(color: M.ink),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: Gap.s16),
-          if (notConfirmed)
+          if (notConfirmed && !driverView)
             PrimaryButton(
               label: ref.t('im_in_tomorrow'),
               icon: Icons.check_circle_rounded,
@@ -421,19 +311,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else
             PrimaryButton(
-              label: ref.t('open_ride'),
-              icon: Icons.navigation_rounded,
+              label: ref.t('f_open_todays_ride'),
+              icon: Icons.arrow_forward_rounded,
               onPressed: () => context.go('/ride/${ride?.id ?? 0}'),
             ),
           const SizedBox(height: Gap.s4),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (!notConfirmed)
-                TextLink(
-                  ref.t('find_crew'),
-                  onTap: () => context.push('/plan/new'),
-                ),
               TextLink(
                 ref.t('view_crew'),
                 onTap: () => context.push('/crew/${crew.id}'),
@@ -449,97 +334,177 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  static (String, Color) _rideStatus(Ride? ride, String? time, WidgetRef ref) {
-    if (ride == null) return (ref.t('no_ride_scheduled'), M.secondary);
-    return switch (ride.status) {
-      RideStatus.completed => (ref.t('completed'), M.primaryInk),
-      RideStatus.inProgress => (ref.t('in_progress'), M.info),
-      _ => (ref.t('ready_at', {'time': time ?? '8:30 AM'}), M.primaryInk),
-    };
+  // Ride now (missed the bus) and Safety, one tap from Home.
+  Widget _buildQuickActions(BuildContext context) {
+    Widget tile(IconData icon, String title, String sub, String route, Color tint) {
+      return Expanded(
+        child: AppCard(
+          onTap: () => context.push(route),
+          padding: const EdgeInsets.all(Gap.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: tint),
+              ),
+              const SizedBox(height: Gap.s12),
+              Text(title, style: AppText.headline(context)),
+              const SizedBox(height: 2),
+              Text(sub, style: AppText.caption(context)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        tile(Icons.bolt_rounded, ref.t('f_ride_now'), ref.t('h_missed_bus'), '/live', M.primaryInk),
+        const SizedBox(width: Gap.s12),
+        tile(Icons.shield_outlined, ref.t('f_safety'), ref.t('h_sos_share'), '/safety', M.danger),
+      ],
+    );
   }
 
-  // Today's ride summary.
-  Widget _buildTodayRide(BuildContext context, Dashboard dash) {
+  // Compact satellite map of the crew's route.
+  Widget _buildRouteCard(BuildContext context, Dashboard dash) {
     final ride = dash.todayRide;
-    final (status, _) = _rideStatus(
-      ride,
-      _parseLine(dash.crew?.name ?? '').time,
-      ref,
-    );
-    final checkedIn = dash.myMemberStatus == MemberStatus.checkedIn;
-    return TourTarget(
-      id: 'today_ride',
-      child: AppCard(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Gap.s16,
-          vertical: Gap.s4,
-        ),
-        child: ListRow(
-          icon: Icons.directions_car_rounded,
-          title: ref.t('b_todays_ride'),
-          subtitle: ride == null
-              ? status
-              : '$status · ${ref.t(checkedIn ? 'checked_in' : 'h_pin_checkin')}',
-          onTap: () => context.go('/ride/${ride?.id ?? 0}'),
-        ),
+    final status = ride?.status;
+    final moving = status == RideStatus.inProgress;
+    return AppCard(
+      onTap: () => context.go('/ride/${ride?.id ?? 0}'),
+      padding: const EdgeInsets.all(Gap.s12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, Gap.s8),
+            child: Row(
+              children: [
+                Icon(Icons.map_outlined, size: 18, color: M.primaryInk),
+                const SizedBox(width: Gap.s8),
+                Expanded(
+                  child: Text(
+                    ref.t('f_your_route'),
+                    style: AppText.headline(context),
+                  ),
+                ),
+                Text(
+                  ref.t('f_live_route_caps'),
+                  style: AppText.sectionLabel(context),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 170,
+            child: RideMap(
+              route: kDemoRoute,
+              stops: kDemoStops,
+              progress: status == RideStatus.completed
+                  ? 1.0
+                  : moving
+                  ? null
+                  : 0.0,
+              live: moving,
+              totalDuration: kDemoRouteDuration,
+              showStyleToggle: false,
+              interactive: false,
+              borderRadius: 14,
+              follow: true,
+              followZoom: 14.2,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // Nudges.
-  Widget _buildNudgesCarousel(BuildContext context, List<Nudge> nudges) {
-    final tints = [M.primaryInk, M.info, M.streakOrange];
-    const icons = [
-      Icons.tips_and_updates_rounded,
-      Icons.notifications_active_rounded,
-      Icons.bolt_rounded,
-    ];
-    return SizedBox(
-      height: 120,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: nudges.length,
-        separatorBuilder: (_, _) => const SizedBox(width: Gap.s12),
-        itemBuilder: (context, index) {
-          final n = nudges[index];
-          final tint = tints[index % tints.length];
-          return SizedBox(
-            width: 264,
-            child: AppCard(
-              onTap: n.action != null ? () => context.go(n.action!) : null,
-              child: Row(
+  // Today's ride: time, route, PIN badge.
+  Widget _buildTodayRide(BuildContext context, Dashboard dash) {
+    final ride = dash.todayRide;
+    final line = _parseLine(dash.crew?.name ?? '');
+    final time = line.time ?? '8:30 AM';
+    final tParts = time.split(' ');
+    final checkedIn = dash.myMemberStatus == MemberStatus.checkedIn;
+    final driverView = _isDriver(dash);
+    final status = switch (ride?.status) {
+      null => ref.t('no_ride_scheduled'),
+      RideStatus.completed => ref.t('f_completed_counted'),
+      RideStatus.inProgress => ref.t('on_the_way'),
+      RideStatus.cancelled => ref.t('cancelled'),
+      _ =>
+        driverView
+            ? ref.t('f_show_pin_pickup')
+            : checkedIn
+            ? ref.t('f_checked_in_pin')
+            : ref.t('f_checkin_driver_pin'),
+    };
+    return TourTarget(
+      id: 'today_ride',
+      child: AppCard(
+        onTap: () => context.go('/ride/${ride?.id ?? 0}'),
+        padding: const EdgeInsets.all(Gap.s16),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 58,
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icons[index % icons.length], color: tint, size: 20),
-                  const SizedBox(width: Gap.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _noEmoji(n.title),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.label(
-                            context,
-                          ).copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: Gap.s4),
-                        Text(
-                          _noEmoji(n.body),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.caption(context),
-                        ),
-                      ],
+                  Text(ref.t('f_today_caps'), style: AppText.sectionLabel(context)),
+                  Text(
+                    tParts.first,
+                    style: AppText.title(context).copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
+                  ),
+                  if (tParts.length > 1)
+                    Text(tParts.last, style: AppText.caption(context)),
+                ],
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 44,
+              margin: const EdgeInsets.only(right: Gap.s12),
+              color: M.cardBorder,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${line.stations.first} to ${_short(line.stations.last)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline(context),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    status,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption(context),
                   ),
                 ],
               ),
             ),
-          );
-        },
+            const SizedBox(width: Gap.s8),
+            _PinBadge(
+              verifiedLabel: ref.t('f_verified'),
+              pin: driverView ? ride?.pin : null,
+              checkedIn: checkedIn,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -724,15 +689,10 @@ class _QuestRow extends ConsumerWidget {
   }
 }
 
-/// Static row of city-wide stats; hidden until loaded and on error.
-class _CityImpactRow extends ConsumerWidget {
-  const _CityImpactRow({required this.future});
+/// Live city-wide impact strip; hidden until loaded and on error.
+class _CityImpact extends ConsumerWidget {
+  const _CityImpact({required this.future});
   final Future<p.CityImpact> future;
-
-  static String _group(num n) => n.round().toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => ',',
-  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -741,85 +701,85 @@ class _CityImpactRow extends ConsumerWidget {
       builder: (context, snap) {
         final c = snap.data;
         if (c == null) return const SizedBox.shrink();
-        final style = AppText.title(context);
-        Widget value(String s) => Text(
-          s,
-          maxLines: 1,
-          style: style.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: Gap.minTap,
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: M.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: Gap.s8),
-                  Expanded(
-                    child: Text(
-                      ref.t('h_live_impact'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.sectionLabel(context),
-                    ),
-                  ),
-                  TextLink(
-                    ref.t('h_see_all'),
-                    onTap: () => context.push('/impact'),
-                  ),
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: _MiniStat(
-                    label: ref.t('h_saved_pooling'),
-                    value: value('₹${_group(c.moneySaved)}'),
-                  ),
-                ),
-                const SizedBox(width: Gap.s12),
-                Expanded(
-                  child: _MiniStat(
-                    label: ref.t('h_kg_co2_cut'),
-                    value: value(_group(c.co2SavedKg)),
-                  ),
-                ),
-                const SizedBox(width: Gap.s12),
-                Expanded(
-                  child: _MiniStat(
-                    label: ref.t('h_cars_off'),
-                    value: value(c.carsOffRoadDaily.toStringAsFixed(1)),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Gap.s4),
-            Text(
-              ref.t('h_rides_pooled', {'n': _group(c.rides)}),
-              style: AppText.caption(context),
-            ),
-          ],
+        return ImpactStrip(
+          rupees: c.moneySaved.toDouble(),
+          co2Kg: c.co2SavedKg.toDouble(),
+          carsOff: c.carsOffRoadDaily.toDouble(),
+          onTap: () => context.push('/impact'),
         );
       },
     );
   }
 }
 
-/// Server nudges may carry emoji; show text only.
-final _emoji = RegExp(
-  r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]',
-  unicode: true,
-);
-String _noEmoji(String s) =>
-    s.replaceAll(_emoji, '').replaceAll(RegExp(r'\s{2,}'), ' ').trim();
+/// Small PIN badge on the ride row. Driver: today's digits on mini board
+/// tiles. Rider: four empty tiles, or a check once checked in.
+class _PinBadge extends StatelessWidget {
+  const _PinBadge({this.pin, this.checkedIn = false, this.verifiedLabel = 'Verified'});
+  final String verifiedLabel;
+  final String? pin;
+  final bool checkedIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = (pin ?? '    ').padRight(4).split('').take(4);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text('PIN', style: AppText.sectionLabel(context)),
+        const SizedBox(height: Gap.s4),
+        if (checkedIn && pin == null)
+          Container(
+            height: 26,
+            padding: const EdgeInsets.symmetric(horizontal: Gap.s8),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: M.primaryGreenSoft,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.check_rounded, size: 14, color: M.primaryInk),
+                const SizedBox(width: 2),
+                Text(
+                  verifiedLabel,
+                  style: AppText.caption(context).copyWith(
+                    color: M.primaryInk,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final d in digits)
+                Container(
+                  width: 18,
+                  height: 26,
+                  margin: const EdgeInsets.only(left: 2),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: M.isDark
+                        ? const Color(0xFF0A0D14)
+                        : const Color(0xFF1C2029),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    d.trim().isEmpty ? '' : d,
+                    style: AppText.label(context).copyWith(
+                      color: const Color(0xFFF4F1EA),
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}

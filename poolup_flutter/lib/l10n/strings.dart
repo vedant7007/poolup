@@ -116,11 +116,12 @@ import 'strings_c.dart';
 import 'strings_d.dart';
 import 'strings_e.dart';
 import 'strings_f.dart';
+import 'strings_g.dart';
 
 enum AppLang { en, te, hi }
 
 String tr(String key, AppLang lang, [Map<String, Object> args = const {}]) {
-  final m = _s[key] ?? extraA[key] ?? extraB[key] ?? extraC[key] ?? extraD[key] ?? extraE[key] ?? extraF[key];
+  final m = _s[key] ?? extraA[key] ?? extraB[key] ?? extraC[key] ?? extraD[key] ?? extraE[key] ?? extraF[key] ?? extraG[key];
   var out = m?[lang] ?? m?[AppLang.en] ?? key;
   args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
   return out;
@@ -373,5 +374,27 @@ const Map<String, Map<AppLang, String>> _s = {
   'next': {_en: 'Next', _te: 'తదుపరి', _hi: 'आगे'},
   'get_started': {_en: 'Get started', _te: 'మొదలుపెట్టండి', _hi: 'शुरू करें'},
   'have_account': {_en: 'I have an account', _te: 'నాకు ఖాతా ఉంది', _hi: 'मेरा अकाउंट है'},
+  // ── signature components (lib/design/signature.dart) ──
+  'crew_line_caps': {_en: 'YOUR CREW LINE', _te: 'మీ క్రూ లైన్', _hi: 'आपकी क्रू लाइन'},
+  'day_crew_streak_l': {_en: 'day crew streak', _te: 'రోజుల క్రూ స్ట్రీక్', _hi: 'दिन की क्रू स्ट्रीक'},
+  'best_shared': {_en: 'Best {best} days. One streak, shared by {n}.', _te: 'ఉత్తమం {best} రోజులు. {n} మందికి ఒకే స్ట్రీక్.', _hi: 'बेस्ट {best} दिन। {n} लोगों की एक स्ट्रीक।'},
+  'line_rule': {_en: 'Miss one day and the line breaks for all {n} of you.', _te: 'ఒక్క రోజు మిస్ అయితే {n} మందికీ లైన్ తెగిపోతుంది.', _hi: 'एक दिन छूटा तो {n} लोगों की लाइन टूट जाएगी।'},
+  'st_driver': {_en: 'Pickup', _te: 'పికప్', _hi: 'पिकअप'},
+  'st_in': {_en: 'Confirmed', _te: 'కన్ఫర్మ్', _hi: 'कन्फर्म'},
+  'st_checked': {_en: 'Checked in', _te: 'చెక్-ఇన్', _hi: 'चेक-इन'},
+  'st_waiting': {_en: 'Waiting', _te: 'వేచి ఉంది', _hi: 'इंतज़ार'},
+  'st_missed': {_en: 'Missed', _te: 'మిస్', _hi: 'छूटा'},
+  'st_drop': {_en: 'Drop', _te: 'డ్రాప్', _hi: 'ड्रॉप'},
+  'fuel_share_caps': {_en: 'FUEL SHARE TICKET', _te: 'ఇంధన వాటా టికెట్', _hi: 'फ़्यूल शेयर टिकट'},
+  'your_fuel_share': {_en: 'Your fuel share', _te: 'మీ ఇంధన వాటా', _hi: 'आपका फ़्यूल शेयर'},
+  'split_ways': {_en: 'Split {n} ways to the rupee. Cost-sharing, never a fare.', _te: '{n} మందికి సమానంగా. ఖర్చు పంపకం, ఛార్జీ కాదు.', _hi: '{n} लोगों में बराबर। खर्च बांटना, किराया नहीं।'},
+  'settled_upi': {_en: 'Settled via UPI', _te: 'UPI ద్వారా చెల్లించారు', _hi: 'UPI से चुकाया'},
+  'qr_at_drop': {_en: 'UPI QR at the drop', _te: 'డ్రాప్ దగ్గర UPI QR', _hi: 'ड्रॉप पर UPI QR'},
+  'tonight_caps': {_en: 'TONIGHT, 9:00 PM', _te: 'ఈ రాత్రి 9 గంటలకు', _hi: 'आज रात 9 बजे'},
+  'poolup_calls': {_en: 'PoolUp calls you', _te: 'PoolUp మీకు కాల్ చేస్తుంది', _hi: 'PoolUp आपको कॉल करेगा'},
+  'call_body': {_en: "A spoken reminder for tomorrow's ride, in your language. Tap the green button to hear it.", _te: 'రేపటి రైడ్ గురించి మీ భాషలో గుర్తు చేస్తుంది.', _hi: 'कल की राइड की याद, आपकी भाषा में।'},
+  'live_impact_caps': {_en: 'LIVE HYDERABAD IMPACT', _te: 'హైదరాబాద్ లైవ్ ప్రభావం', _hi: 'हैदराबाद लाइव असर'},
+  'imp_saved': {_en: 'saved by pooling', _te: 'పూలింగ్‌తో ఆదా', _hi: 'पूलिंग से बचत'},
+  'imp_co2': {_en: 'kg CO₂ cut', _te: 'kg CO₂ తగ్గింది', _hi: 'kg CO₂ कम'},
+  'imp_cars': {_en: 'cars off road today', _te: 'ఈరోజు తగ్గిన కార్లు', _hi: 'आज कम कारें'},
 };
-

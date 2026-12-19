@@ -187,7 +187,7 @@ class ApiRepo implements Repo {
     paidAt: s.paidAt,
     rideLabel: ride == null
         ? null
-        : 'Ride on ${ride.date.day}/${ride.date.month} Â· ${ride.distanceKm.toStringAsFixed(1)} km',
+        : 'Ride on ${ride.date.day}/${ride.date.month} · ${ride.distanceKm.toStringAsFixed(1)} km',
     counterpartyName: counterpartyName,
     ride: ride,
     participantCount: participantCount,

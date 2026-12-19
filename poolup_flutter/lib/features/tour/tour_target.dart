@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 /// Marks a widget so the guided demo tour can highlight it by [id].
-/// Ids: rider → streak, crew_streak, today_ride, pin_checkin, split, voice,
-/// impact. Driver → driver_ride, driver_pin, ride_actions, fuel_split,
+/// Ids: rider → streak (CrewLine), today_ride, pin_checkin, split
+/// (TicketStub), voice (TonightCall), impact (ImpactStrip). Driver → streak,
+/// driver_ride, driver_pin (StationBoard), ride_actions, fuel_split,
 /// reliability, leaderboard.
 class TourTarget extends StatefulWidget {
   const TourTarget({super.key, required this.id, required this.child});

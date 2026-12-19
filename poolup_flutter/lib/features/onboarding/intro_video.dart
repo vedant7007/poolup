@@ -1,19 +1,20 @@
 import 'dart:math' as math;
-import 'dart:ui' show PathMetric;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import '../../design/metro.dart';
 import '../../l10n/locale_provider.dart';
+import '../../theme/app_theme.dart';
 
-const _green = Color(0xFF16A34A);
-const _lime = Color(0xFFC6FF3D);
-const _orange = Color(0xFFF97316);
-const _total = 12.0; // seconds
+const _total = 10.0; // seconds
 
-/// 12 s illustrated "intro video": route pickup → crew streak → fuel split.
-/// Plays once, rests on the final frame; static final frame when the OS asks
-/// for reduced motion.
+/// 10 s illustrated intro that tells the metro-line story:
+/// four cars drive the same road alone, one line picks up the whole crew,
+/// and the shared streak lights. Plays once, rests on the final frame;
+/// shows the final frame straight away when the OS asks for reduced motion.
 class IntroVideo extends ConsumerStatefulWidget {
   const IntroVideo({super.key, required this.height});
   final double height;
@@ -26,7 +27,7 @@ class _IntroVideoState extends ConsumerState<IntroVideo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 12),
+    duration: const Duration(seconds: 10),
   );
   bool _started = false;
 
@@ -48,59 +49,111 @@ class _IntroVideoState extends ConsumerState<IntroVideo>
     super.dispose();
   }
 
+  List<(String, String)> get _captions => [
+    ('01', ref.t('f_vid_1')),
+    ('02', ref.t('f_vid_2')),
+    ('03', ref.t('f_vid_3')),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final bg = Color.alphaBlend(_green.withAlpha(18), cs.surface);
     return Semantics(
-      label: ref.t('a_video_label'),
+      label: ref.t('f_vid_label'),
       child: Container(
         height: widget.height,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: bg,
+          color: M.card,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: cs.outline.withAlpha(60)),
+          border: Border.all(color: M.cardBorder),
         ),
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
             final t = _c.value * _total;
+            final scene = t < 3.6
+                ? 0
+                : t < 7.4
+                ? 1
+                : 2;
+            final (step, text) = _captions[scene];
             return Stack(
               children: [
                 Positioned.fill(
-                  child: Opacity(
-                    opacity: _fade(t, -1, 0, 4.7, 5.1),
-                    child: _RouteScene(t: t),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: _fade(t, 4.9, 5.3, 8.2, 8.6),
-                    child: _StreakScene(t: t),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: _fade(t, 8.4, 8.8, 99, 100),
-                    child: _SplitScene(t: t),
+                  child: CustomPaint(
+                    painter: _StoryPainter(
+                      t: t,
+                      block: M.isDark ? M.raised : const Color(0xFFF3F3EF),
+                      road: M.isDark ? M.border : const Color(0xFFE6E6DF),
+                      solo: M.muted,
+                      line: M.primary,
+                      ink: M.ink,
+                      card: M.card,
+                      onLine: M.onPrimary,
+                      streak: M.streakOrange,
+                      streakSoft: M.streakOrangeSoft,
+                    ),
                   ),
                 ),
                 Positioned(
-                  left: 16,
+                  left: 20,
+                  right: 20,
+                  top: 18,
+                  child: AnimatedSwitcher(
+                    duration: Motion.slow,
+                    switchInCurve: Motion.curve,
+                    transitionBuilder: (c, a) => FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0, 0.15),
+                          end: Offset.zero,
+                        ).animate(a),
+                        child: c,
+                      ),
+                    ),
+                    layoutBuilder: (cur, prev) => Stack(
+                      alignment: Alignment.topLeft,
+                      children: [...prev, ?cur],
+                    ),
+                    child: Row(
+                      key: ValueKey(scene),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          step,
+                          style: AppText.sectionLabel(
+                            context,
+                          ).copyWith(color: M.primaryInk, height: 1.9),
+                        ),
+                        const SizedBox(width: Gap.s12),
+                        Expanded(
+                          child: Text(
+                            text,
+                            style: AppText.headline(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 20,
                   right: 64,
-                  bottom: 20,
+                  bottom: 22,
                   child: _Progress(t: t),
                 ),
                 Positioned(
                   right: 4,
                   bottom: 4,
                   child: IconButton(
-                    iconSize: 22,
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    iconSize: 20,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                     tooltip: ref.t('a_replay'),
-                    color: cs.onSurface,
+                    color: M.secondary,
                     icon: const Icon(Icons.replay_rounded),
                     onPressed: MediaQuery.of(context).disableAnimations
                         ? null
@@ -116,472 +169,351 @@ class _IntroVideoState extends ConsumerState<IntroVideo>
   }
 }
 
-/// Opacity ramp: 0 before [a], up to 1 at [b], back to 0 between [c] and [d].
-double _fade(double t, double a, double b, double c, double d) {
-  final i = ((t - a) / (b - a)).clamp(0.0, 1.0);
-  final o = 1 - ((t - c) / (d - c)).clamp(0.0, 1.0);
-  return Curves.easeOutCubic.transform(math.min(i, o));
-}
-
 /// 0→1 ease-out between seconds [a] and [b].
 double _ease(double t, double a, double b) =>
     Curves.easeOutCubic.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
 
-TextStyle? _caption(BuildContext context) => Theme.of(context)
-    .textTheme
-    .titleMedium
-    ?.copyWith(color: Theme.of(context).colorScheme.onSurface);
+double _inOut(double t, double a, double b) =>
+    Curves.easeInOutCubic.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
 
-// ───────────────────────── Scene 1: route ─────────────────────────
-
-// (time s, progress along route). Car stops at each pin for 0.5 s.
-const _keys = <(double, double)>[
-  (0.0, 0.0),
-  (0.9, 0.15),
-  (1.4, 0.15),
-  (2.4, 0.5),
-  (2.9, 0.5),
-  (3.9, 0.85),
-  (4.4, 0.85),
-  (5.0, 1.0),
-];
-const _pins = [0.15, 0.5, 0.85];
-const _pickupAt = [0.9, 2.4, 3.9];
-
-double _carProgress(double t) {
-  for (var i = 0; i < _keys.length - 1; i++) {
-    final (t0, p0) = _keys[i];
-    final (t1, p1) = _keys[i + 1];
-    if (t <= t1) {
-      final k = ((t - t0) / (t1 - t0)).clamp(0.0, 1.0);
-      return p0 + (p1 - p0) * Curves.easeInOutCubic.transform(k);
-    }
-  }
-  return 1;
-}
-
-class _RouteScene extends ConsumerWidget {
-  const _RouteScene({required this.t});
-  final double t;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final seats = _pickupAt.where((p) => t >= p).length;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _RoutePainter(
-              t: t,
-              ink: cs.onSurface,
-              surface: cs.surface,
-              outline: cs.outline,
-            ),
-          ),
-        ),
-        Positioned(
-          left: 16,
-          top: 14,
-          right: 16,
-          child: Text(ref.t('a_pick_up_crew'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _caption(context)),
-        ),
-        Positioned(
-          left: 16,
-          top: 44,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: cs.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.outline.withAlpha(60)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 2),
-                    child: Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: i < seats ? _green : cs.outline.withAlpha(110),
-                    ),
-                  ),
-                const SizedBox(width: 6),
-                Text(ref.t('a_seats', {'n': seats}),
-                    style: Theme.of(context).textTheme.labelLarge),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RoutePainter extends CustomPainter {
-  _RoutePainter({
+class _StoryPainter extends CustomPainter {
+  _StoryPainter({
     required this.t,
+    required this.block,
+    required this.road,
+    required this.solo,
+    required this.line,
     required this.ink,
-    required this.surface,
-    required this.outline,
+    required this.card,
+    required this.onLine,
+    required this.streak,
+    required this.streakSoft,
   });
+
   final double t;
-  final Color ink, surface, outline;
+  final Color block, road, solo, line, ink, card, onLine, streak, streakSoft;
+
+  // Homes (stations) and the campus, in map units (0..1).
+  static const _homes = [
+    Offset(0.10, 0.86),
+    Offset(0.32, 0.86),
+    Offset(0.50, 0.56),
+    Offset(0.70, 0.56),
+  ];
+  static const _dest = Offset(0.90, 0.20);
+  static const _names = ['ST', 'RK', 'AM', 'PS'];
+  // Line: homes in order, two 45-degree style bends, then the campus.
+  static const _route = [
+    Offset(0.10, 0.86),
+    Offset(0.32, 0.86),
+    Offset(0.42, 0.56),
+    Offset(0.50, 0.56),
+    Offset(0.70, 0.56),
+    Offset(0.80, 0.20),
+    Offset(0.90, 0.20),
+  ];
+  static const _stationIdx = [0, 1, 3, 4, 6]; // route index of each station
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
+    // Map area below the caption, above the progress bar.
+    final map = Rect.fromLTRB(16, 86, size.width - 16, size.height - 48);
+    Offset at(Offset u) =>
+        Offset(map.left + u.dx * map.width, map.top + u.dy * map.height);
 
-    // Soft map: city blocks + a lake.
-    final block = Paint()..color = outline.withAlpha(28);
-    for (final r in [
-      Rect.fromLTWH(w * .06, h * .3, w * .22, h * .16),
-      Rect.fromLTWH(w * .62, h * .5, w * .26, h * .14),
-      Rect.fromLTWH(w * .4, h * .7, w * .2, h * .1),
-      Rect.fromLTWH(w * .7, h * .72, w * .2, h * .08),
-    ]) {
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(r, const Radius.circular(10)), block);
+    _paintCity(canvas, size, map);
+
+    // Scene A: four solo cars, each on its own grey road to the campus.
+    final soloFade = 1 - _ease(t, 3.4, 4.2);
+    if (soloFade > 0) {
+      final dash = Paint()
+        ..color = solo.withValues(alpha: 0.55 * soloFade)
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 4; i++) {
+        final a = at(_homes[i]), b = at(_dest);
+        _dashed(canvas, a, b, dash);
+        final p = _inOut(t, 0.5 + i * 0.25, 3.0 + i * 0.12);
+        final pos = Offset.lerp(a, b, p)!;
+        _car(canvas, pos, math.atan2(b.dy - a.dy, b.dx - a.dx), solo, soloFade);
+      }
+      _counter(canvas, map, soloFade);
     }
-    canvas.drawOval(Rect.fromLTWH(w * .12, h * .55, w * .2, h * .12),
-        Paint()..color = const Color(0xFF38BDF8).withAlpha(40));
 
-    // Route.
-    final path = Path()
-      ..moveTo(w * .1, h * .8)
-      ..cubicTo(w * .5, h * .98, w * .25, h * .24, w * .88, h * .3);
+    // Scene B: the line draws in, then a train picks everyone up.
+    final pts = [for (final u in _route) at(u)];
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (final p in pts.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
     final metric = path.computeMetrics().first;
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = surface
+    final len = metric.length;
+    final cum = <double>[0];
+    for (var i = 1; i < pts.length; i++) {
+      cum.add(cum.last + (pts[i] - pts[i - 1]).distance);
+    }
+    final draw = _ease(t, 3.7, 4.9);
+    final trainP = _inOut(t, 5.0, 7.3);
+    final trainD = len * trainP;
+    if (draw > 0) {
+      final track = Paint()
+        ..color = road
         ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
         ..strokeCap = StrokeCap.round
-        ..strokeWidth = 16,
-    );
-    final p = _carProgress(t);
-    canvas.drawPath(
-      metric.extractPath(0, metric.length * p),
-      Paint()
-        ..color = _green.withAlpha(150)
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 6,
-    );
-
-    // Destination.
-    final end = metric.getTangentForOffset(metric.length)!.position;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          Rect.fromCenter(center: end + const Offset(0, -16), width: 22, height: 22),
-          const Radius.circular(6)),
-      Paint()..color = _green,
-    );
-    canvas.drawCircle(end + const Offset(0, -16), 4, Paint()..color = _lime);
-
-    // Pins + waiting riders.
-    for (var i = 0; i < _pins.length; i++) {
-      final at = _pos(metric, _pins[i]);
-      final picked = t >= _pickupAt[i];
-      _pin(canvas, at, picked ? _green : _orange);
-      final riderAlpha = 1 - _ease(t, _pickupAt[i] - 0.1, _pickupAt[i] + 0.3);
-      if (riderAlpha > 0) {
-        final c = at + const Offset(16, -26);
-        canvas.drawCircle(
-            c, 9, Paint()..color = _orange.withAlpha((riderAlpha * 255).round()));
-        canvas.drawCircle(c + const Offset(0, -2), 3,
-            Paint()..color = surface.withAlpha((riderAlpha * 255).round()));
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(metric.extractPath(0, len * draw), track);
+      if (trainD > 0) {
+        canvas.drawPath(
+          metric.extractPath(0, trainD),
+          track..color = line,
+        );
       }
     }
 
-    // Car, oriented along the route.
-    final tan = metric.getTangentForOffset(metric.length * p)!;
+    // Stations (homes before the line exists).
+    for (var s = 0; s < 5; s++) {
+      final c = pts[_stationIdx[s]];
+      final isDest = s == 4;
+      final lit = draw > 0 && trainD >= cum[_stationIdx[s]] - 1;
+      if (isDest) {
+        _terminal(canvas, c, lit, t);
+        continue;
+      }
+      final r = 13.0;
+      final asStation = _ease(t, 3.9 + s * 0.15, 4.4 + s * 0.15);
+      canvas.drawCircle(c, r + 2, Paint()..color = card);
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()..color = lit ? line : Color.lerp(block, card, asStation)!,
+      );
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..color = lit ? line : Color.lerp(solo, road, asStation)!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+      {
+        _text(
+          canvas,
+          _names[s],
+          c,
+          11,
+          lit ? onLine : ink,
+          FontWeight.w700,
+        );
+      }
+    }
+
+    // Train.
+    if (t > 4.9 && t < 7.6) {
+      final tan = metric.getTangentForOffset(math.max(0.1, trainD));
+      if (tan != null) {
+        canvas.save();
+        canvas.translate(tan.position.dx, tan.position.dy);
+        canvas.rotate(-tan.angle);
+        final body = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: 26, height: 12),
+          const Radius.circular(6),
+        );
+        canvas.drawRRect(body.inflate(2), Paint()..color = card);
+        canvas.drawRRect(body, Paint()..color = ink);
+        for (final dx in [-6.0, 0.0, 6.0]) {
+          canvas.drawRect(
+            Rect.fromCenter(center: Offset(dx, 0), width: 3, height: 4),
+            Paint()..color = card,
+          );
+        }
+        canvas.restore();
+      }
+    }
+
+    // Scene C: the shared streak lights.
+    final s = _ease(t, 7.5, 8.3);
+    if (s > 0) _streakBadge(canvas, map, s);
+  }
+
+  void _paintCity(Canvas canvas, Size size, Rect map) {
+    final p = Paint()..color = block;
+    final rnd = math.Random(7);
+    for (var gy = 0; gy < 5; gy++) {
+      for (var gx = 0; gx < 6; gx++) {
+        if (rnd.nextDouble() < 0.35) continue;
+        final cw = map.width / 6, ch = map.height / 5;
+        final r = Rect.fromLTWH(
+          map.left + gx * cw + 6,
+          map.top + gy * ch + 6,
+          cw - 12 - rnd.nextDouble() * 14,
+          ch - 12 - rnd.nextDouble() * 10,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(r, const Radius.circular(6)),
+          p,
+        );
+      }
+    }
+  }
+
+  void _dashed(Canvas canvas, Offset a, Offset b, Paint p) {
+    final d = (b - a).distance;
+    final dir = (b - a) / d;
+    for (double x = 0; x < d; x += 9) {
+      canvas.drawLine(a + dir * x, a + dir * math.min(x + 4, d), p);
+    }
+  }
+
+  void _car(Canvas canvas, Offset c, double angle, Color color, double a) {
     canvas.save();
-    canvas.translate(tan.position.dx, tan.position.dy);
-    canvas.rotate(-tan.angle);
-    _car(canvas);
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(angle);
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: 16, height: 9),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(
+      r.inflate(1.5),
+      Paint()..color = card.withValues(alpha: a),
+    );
+    canvas.drawRRect(
+      r,
+      Paint()..color = Color.lerp(color, ink, 0.4)!.withValues(alpha: a),
+    );
     canvas.restore();
   }
 
-  Offset _pos(PathMetric m, double f) =>
-      m.getTangentForOffset(m.length * f)!.position;
-
-  void _pin(Canvas canvas, Offset at, Color color) {
-    final head = at + const Offset(0, -14);
-    final tail = Path()
-      ..moveTo(head.dx - 7, head.dy + 3)
-      ..lineTo(at.dx, at.dy)
-      ..lineTo(head.dx + 7, head.dy + 3)
-      ..close();
-    final paint = Paint()..color = color;
-    canvas.drawPath(tail, paint);
-    canvas.drawCircle(head, 9, paint);
-    canvas.drawCircle(head, 3.5, Paint()..color = surface);
-  }
-
-  void _car(Canvas canvas) {
-    final wheel = Paint()..color = ink;
-    for (final dx in [-9.0, 9.0]) {
-      for (final dy in [-10.0, 10.0]) {
-        canvas.drawRRect(
-            RRect.fromRectAndRadius(
-                Rect.fromCenter(center: Offset(dx, dy), width: 8, height: 4),
-                const Radius.circular(2)),
-            wheel);
-      }
-    }
+  void _carGlyph(Canvas canvas, Offset c, Color color) {
+    final p = Paint()..color = color;
     canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset.zero, width: 34, height: 20),
-            const Radius.circular(7)),
-        Paint()..color = _green);
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c + const Offset(0, 1), width: 13, height: 6),
+        const Radius.circular(2),
+      ),
+      p,
+    );
     canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromCenter(center: const Offset(-1, 0), width: 16, height: 14),
-            const Radius.circular(4)),
-        Paint()..color = const Color(0xFFDCFCE7));
-    canvas.drawCircle(const Offset(15, -6), 2, Paint()..color = _lime);
-    canvas.drawCircle(const Offset(15, 6), 2, Paint()..color = _lime);
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c + const Offset(0, -3), width: 8, height: 5),
+        const Radius.circular(2),
+      ),
+      p,
+    );
   }
 
-  @override
-  bool shouldRepaint(_RoutePainter old) =>
-      old.t != t || old.ink != ink || old.surface != surface;
-}
+  void _terminal(Canvas canvas, Offset c, bool lit, double t) {
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: 30, height: 30),
+      const Radius.circular(8),
+    );
+    canvas.drawRRect(r.inflate(2), Paint()..color = card);
+    canvas.drawRRect(r, Paint()..color = lit ? line : ink);
+    final flag = Paint()..color = lit ? onLine : card;
+    canvas.drawRect(
+      Rect.fromLTWH(c.dx - 5, c.dy - 7, 2, 14),
+      flag,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - 3, c.dy - 7)
+        ..lineTo(c.dx + 7, c.dy - 3.5)
+        ..lineTo(c.dx - 3, c.dy)
+        ..close(),
+      flag,
+    );
+    _text(canvas, 'CMRTC', c + const Offset(0, 26), 11, ink, FontWeight.w600);
+  }
 
-// ───────────────────────── Scene 2: streak ─────────────────────────
+  void _counter(Canvas canvas, Rect map, double a) {
+    final c = Offset(map.right - 52, map.bottom - 8);
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: 92, height: 26),
+      const Radius.circular(13),
+    );
+    canvas.drawRRect(r, Paint()..color = card.withValues(alpha: a));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..color = road.withValues(alpha: a)
+        ..style = PaintingStyle.stroke,
+    );
+    _text(
+      canvas,
+      '4 cars, 4 drivers',
+      c,
+      11,
+      ink.withValues(alpha: a),
+      FontWeight.w600,
+    );
+  }
 
-class _StreakScene extends ConsumerWidget {
-  const _StreakScene({required this.t});
-  final double t;
+  void _streakBadge(Canvas canvas, Rect map, double s) {
+    final c = Offset(map.left + map.width * 0.24, map.top + map.height * 0.30);
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: 128, height: 64),
+      const Radius.circular(14),
+    );
+    canvas.save();
+    canvas.translate(0, (1 - s) * 8);
+    canvas.drawRRect(r, Paint()..color = streakSoft.withValues(alpha: s));
+    final n = (s * 6).round().clamp(1, 6);
+    _text(
+      canvas,
+      '$n',
+      Offset(r.left + 28, c.dy),
+      34,
+      streak.withValues(alpha: s),
+      FontWeight.w800,
+    );
+    _text(
+      canvas,
+      'day crew',
+      Offset(r.left + 84, c.dy - 8),
+      12,
+      ink.withValues(alpha: s),
+      FontWeight.w600,
+    );
+    _text(
+      canvas,
+      'streak',
+      Offset(r.left + 84, c.dy + 8),
+      12,
+      ink.withValues(alpha: s),
+      FontWeight.w600,
+    );
+    canvas.restore();
+  }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final day = (1 + ((t - 5.4) / 2.4 * 6).floor()).clamp(1, 7);
-    final days = ref.t('a_weekdays').split(',');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 44),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: _orange.withAlpha(30),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.local_fire_department_rounded,
-                    color: _orange, size: 40),
+  void _text(
+    Canvas canvas,
+    String s,
+    Offset center,
+    double size,
+    Color color,
+    FontWeight w,
+  ) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: s,
+        style: size >= 30
+            ? AppText.heroNumber(size: size, color: color).copyWith(height: 1)
+            : GoogleFonts.inter(
+                fontSize: size,
+                fontWeight: w,
+                color: color,
+                height: 1,
               ),
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$day',
-                      style: tt.displaySmall?.copyWith(
-                          color: cs.onSurface, fontWeight: FontWeight.w800)),
-                  Text(ref.t('a_day_crew_streak'),
-                      style: tt.bodySmall
-                          ?.copyWith(color: cs.onSurface.withAlpha(170))),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 7; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i < day ? _green : Colors.transparent,
-                          border: Border.all(
-                              color: i < day
-                                  ? _green
-                                  : cs.outline.withAlpha(120),
-                              width: 2),
-                        ),
-                        child: i < day
-                            ? const Icon(Icons.check_rounded,
-                                size: 16, color: Colors.white)
-                            : null,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(days[i],
-                          style: tt.bodySmall
-                              ?.copyWith(color: cs.onSurface.withAlpha(150))),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(ref.t('a_ride_daily'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _caption(context)),
-        ],
       ),
-    );
+      textDirection: ui.TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
-}
-
-// ───────────────────────── Scene 3: fuel split ─────────────────────────
-
-class _SplitScene extends ConsumerWidget {
-  const _SplitScene({required this.t});
-  final double t;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    const crew = ['R', 'S', 'A', 'M'];
-    final paid = _ease(t, 10.4, 10.9);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 44),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cs.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: cs.outline.withAlpha(60)),
-            ),
-            child: Column(
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.local_gas_station_rounded,
-                        color: _orange, size: 22),
-                    const SizedBox(width: 6),
-                    Text(ref.t('a_fuel'), style: tt.titleMedium),
-                    Opacity(
-                      opacity: _ease(t, 9.0, 9.5),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Icon(Icons.arrow_forward_rounded,
-                                size: 18, color: cs.onSurface.withAlpha(150)),
-                          ),
-                          Text(ref.t('a_each'),
-                              style: tt.titleMedium?.copyWith(
-                                  color: _green, fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < crew.length; i++)
-                      Opacity(
-                        opacity: _ease(t, 9.3 + i * .2, 9.7 + i * .2),
-                        child: Transform.translate(
-                          offset: Offset(
-                              0, 8 * (1 - _ease(t, 9.3 + i * .2, 9.7 + i * .2))),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: _Chip(initial: crew[i], paid: paid),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Opacity(
-                  opacity: paid,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.verified_rounded,
-                          color: _green, size: 18),
-                      const SizedBox(width: 6),
-                      Text(ref.t('a_settled_upi'),
-                          style: tt.labelLarge?.copyWith(color: _green)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(ref.t('a_split_fairly'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _caption(context)),
-        ],
-      ),
-    );
-  }
+  bool shouldRepaint(_StoryPainter o) =>
+      o.t != t || o.line != line || o.ink != ink;
 }
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.initial, required this.paid});
-  final String initial;
-  final double paid;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
-      decoration: BoxDecoration(
-        color: Color.lerp(cs.surface, _green.withAlpha(30), paid),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cs.outline.withAlpha(70)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            radius: 11,
-            backgroundColor: _green,
-            child: Text(initial,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(width: 4),
-          Text('₹30', style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    );
-  }
-}
-
-// ───────────────────────── progress ─────────────────────────
 
 class _Progress extends StatelessWidget {
   const _Progress({required this.t});
@@ -589,25 +521,30 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    const bounds = [(0.0, 5.0), (5.0, 8.5), (8.5, 12.0)];
+    // Three segments, one per scene.
+    const bounds = [(0.0, 3.6), (3.6, 7.4), (7.4, 9.0)];
     return Row(
       children: [
-        for (final (a, b) in bounds)
+        for (final (i, (a, b)) in bounds.indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: ((t - a) / (b - a)).clamp(0.0, 1.0),
-                  minHeight: 4,
-                  color: _green,
-                  backgroundColor: cs.outline.withAlpha(50),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: SizedBox(
+                height: 3,
+                child: Stack(
+                  children: [
+                    Container(color: M.isDark ? M.raised : M.cardBorder),
+                    FractionallySizedBox(
+                      widthFactor: ((t - a) / (b - a)).clamp(0.0, 1.0),
+                      child: Container(color: M.ink),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
+        ],
       ],
     );
   }

@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import 'components.dart';
 
 export 'components.dart';
+export 'signature.dart';
 
 /// Legacy Metro kit. New code: use components.dart + AppText/Gap; these
 /// delegate to the same scale so old screens match.

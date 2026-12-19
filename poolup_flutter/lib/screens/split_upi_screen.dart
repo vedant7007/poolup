@@ -247,7 +247,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(ref.t('fare_split')),
+        title: Text(ref.t('f_fuel_share')),
         actions: [
           TextLink(ref.t('b_all_payments'), onTap: () => context.push('/payments')),
           const SizedBox(width: Gap.s8),
@@ -281,6 +281,15 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     final people = s.participantCount ?? 2;
     final fuelCost = (total - toll).clamp(0.0, 9999.0);
     final payee = s.counterpartyName ?? 'Sai Teja';
+    final route = ref.watch(myCrewProvider).value?.name ?? 'Kompally → CMRTC';
+    final ends = route.split(RegExp(r'→|->'));
+    String clip(String x) {
+      final t = x.replaceFirst(RegExp(r'\s+\d{1,2}:\d{2}.*$'), '').trim();
+      return t.toLowerCase().contains('cmr technical') ? 'CMRTC' : t;
+    }
+
+    final from = ends.length > 1 ? clip(ends.first) : 'Kompally';
+    final to = ends.length > 1 ? clip(ends.last) : 'CMRTC';
 
     return Center(
       child: ConstrainedBox(
@@ -296,86 +305,43 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
             Enter(
               child: TourTarget(
                 id: 'split',
-                child: _Receipt(
-                  split: s,
+                child: TicketStub(
+                  share: s.amount,
                   payee: payee,
+                  from: from,
+                  to: to,
+                  people: people,
+                  upiLink: kIsWeb ? s.upiLink : null,
+                  dateLabel: s.rideLabel,
+                  state: switch (s.status) {
+                    SplitStatus.unpaid => TicketState.unpaid,
+                    SplitStatus.paidClaimed => TicketState.pending,
+                    SplitStatus.settled => TicketState.settled,
+                    SplitStatus.disputed => TicketState.disputed,
+                  },
+                  topTarget: (c) => TourTarget(id: 'fuel_split', child: c),
                   rows: [
-                    _Row(
-                      ref.t('distance'),
-                      '${dist.toStringAsFixed(1)} ${ref.t('km')}',
-                    ),
-                    _Row(
-                      ref.t('vehicle_mileage'),
-                      ref.t('b_km_per_l', {'n': mileage.toStringAsFixed(0)}),
-                    ),
-                    _Row(
-                      ref.t('petrol_rate'),
-                      ref.t('b_per_l', {'n': petrol.toStringAsFixed(2)}),
-                    ),
-                    _Row(ref.t('fuel_cost'), '₹${fuelCost.toStringAsFixed(2)}'),
-                    _Row(ref.t('toll'), '₹${toll.toStringAsFixed(2)}'),
-                    _Row(
-                      ref.t('detour'),
-                      '${detour.toStringAsFixed(1)} ${ref.t('km')}',
-                    ),
-                    const _DashedDivider(),
-                    _Row(
-                      ref.t('total_ride_cost'),
-                      '₹${total.toStringAsFixed(2)}',
-                      bold: true,
-                    ),
-                    _Row(
-                      ref.t('shared_among'),
-                      ref.t('people_driver_share', {'n': people}),
-                    ),
-                    _Row(
-                      ref.t('your_share'),
-                      '₹${s.amount.toStringAsFixed(2)}',
-                      bold: true,
-                      accent: true,
-                    ),
+                    (ref.t('distance'), '${dist.toStringAsFixed(1)} ${ref.t('km')}'),
+                    (ref.t('vehicle_mileage'), ref.t('b_km_per_l', {'n': mileage.toStringAsFixed(0)})),
+                    (ref.t('petrol_rate'), ref.t('b_per_l', {'n': petrol.toStringAsFixed(2)})),
+                    (ref.t('fuel_cost'), '₹${fuelCost.toStringAsFixed(2)}'),
+                    (ref.t('toll'), '₹${toll.toStringAsFixed(2)}'),
+                    (ref.t('detour'), '${detour.toStringAsFixed(1)} ${ref.t('km')}'),
+                    (ref.t('total_ride_cost'), '₹${total.toStringAsFixed(2)}'),
                   ],
                 ),
               ),
             ),
-            if (kIsWeb) ...[
-              const SizedBox(height: Gap.s12),
+            const SizedBox(height: Gap.s24),
+            if (s.status != SplitStatus.settled)
               Enter(
-                index: 1,
-                child: AppCard(
-                  padding: const EdgeInsets.all(Gap.s24),
-                  child: Column(
-                    children: [
-                      _UpiQr(data: s.upiLink, size: 168),
-                      const SizedBox(height: Gap.s16),
-                      Text(
-                        ref.t('scan_upi'),
-                        textAlign: TextAlign.center,
-                        style: AppText.headline(context),
-                      ),
-                      const SizedBox(height: Gap.s4),
-                      Text(
-                        ref.t('amount_to', {
-                          'amount': s.amount.toStringAsFixed(2),
-                          'name': payee,
-                        }),
-                        textAlign: TextAlign.center,
-                        style: AppText.caption(context),
-                      ),
-                    ],
-                  ),
+                index: 2,
+                child: PrimaryButton(
+                  onPressed: _payWithUpi,
+                  icon: Icons.qr_code_2_rounded,
+                  label: ref.t('f_pay_upi_amt', {'amount': s.amount.round()}),
                 ),
               ),
-            ],
-            const SizedBox(height: Gap.s24),
-            Enter(
-              index: 2,
-              child: PrimaryButton(
-                onPressed: _payWithUpi,
-                icon: Icons.qr_code_2_rounded,
-                label: ref.t('pay_upi'),
-              ),
-            ),
             if (s.status == SplitStatus.unpaid) ...[
               const SizedBox(height: Gap.s12),
               Enter(
@@ -444,186 +410,4 @@ class _UpiQr extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Receipt card: share header, then the transparent breakdown.
-class _Receipt extends ConsumerWidget {
-  final Split split;
-  final String payee;
-  final List<Widget> rows;
-
-  const _Receipt({
-    required this.split,
-    required this.payee,
-    required this.rows,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (label, color) = switch (split.status) {
-      SplitStatus.unpaid => (ref.t('unpaid'), M.streakOrange),
-      SplitStatus.paidClaimed => (ref.t('awaiting_driver'), M.info),
-      SplitStatus.settled => (ref.t('settled'), M.primaryInk),
-      SplitStatus.disputed => (ref.t('disputed'), M.danger),
-    };
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TourTarget(
-            id: 'fuel_split',
-            child: Padding(
-              padding: const EdgeInsets.all(Gap.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          ref.t('your_share'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.label(
-                            context,
-                          ).copyWith(color: M.secondary),
-                        ),
-                      ),
-                      StatusChip(label, color: color),
-                    ],
-                  ),
-                  const SizedBox(height: Gap.s8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '₹${split.amount.toStringAsFixed(0)}',
-                      style: AppText.heroNumber(size: 48, color: M.ink),
-                    ),
-                  ),
-                  const SizedBox(height: Gap.s4),
-                  Text(
-                    ref.t('payable_to', {'name': payee}),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(context),
-                  ),
-                  const SizedBox(height: Gap.s12),
-                  Container(
-                    padding: const EdgeInsets.all(Gap.s12),
-                    decoration: BoxDecoration(
-                      color: M.primaryGreenSoft,
-                      borderRadius: BorderRadius.circular(Gap.s12),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.balance_rounded,
-                          size: 18,
-                          color: M.primaryInk,
-                        ),
-                        const SizedBox(width: Gap.s8),
-                        Expanded(
-                          child: Text(
-                            ref.t('b_fair_split_note'),
-                            style: AppText.label(
-                              context,
-                            ).copyWith(color: M.ink),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Divider(height: 1, thickness: 1, color: M.cardBorder),
-          Padding(
-            padding: const EdgeInsets.all(Gap.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ref.t('b_breakdown'), style: AppText.headline(context)),
-                const SizedBox(height: Gap.s8),
-                ...rows,
-                const SizedBox(height: Gap.s12),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.verified_user_outlined,
-                      size: 16,
-                      color: M.muted,
-                    ),
-                    const SizedBox(width: Gap.s8),
-                    Expanded(
-                      child: Text(
-                        ref.t('cost_sharing_note'),
-                        style: AppText.caption(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DashedDivider extends StatelessWidget {
-  const _DashedDivider();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Gap.s8),
-    child: Divider(height: 1, thickness: 1, color: M.cardBorder),
-  );
-}
-
-class _Row extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool bold;
-  final bool accent;
-
-  const _Row(this.label, this.value, {this.bold = false, this.accent = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final base = AppText.body(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.s4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: base.copyWith(
-                color: bold ? M.ink : M.secondary,
-                fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ),
-          const SizedBox(width: Gap.s12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: (accent ? AppText.headline(context) : base).copyWith(
-                color: accent ? M.primaryInk : M.ink,
-                fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

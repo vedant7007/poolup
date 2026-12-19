@@ -5,9 +5,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../../client.dart';
 import '../../data/errors.dart';
 import '../../providers/app_providers.dart';
-import '../../design/components.dart';
+import '../../design/signature.dart';
 import '../../l10n/locale_provider.dart';
-import '../../theme/app_theme.dart';
 
 /// In-app voice reminder: the server writes tomorrow's reminder in
 /// English, Hindi or Telugu and the phone/browser speaks it.
@@ -50,56 +49,14 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    ref.watch(langProvider);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.record_voice_over_rounded,
-                size: 20,
-                color: PoolUpColors.primaryInk,
-              ),
-              const SizedBox(width: Gap.s8),
-              Expanded(
-                child: Text(ref.t('voice_reminder'), style: AppText.headline(context)),
-              ),
-            ],
-          ),
-          const SizedBox(height: Gap.s4),
-          Text(
-            '${ref.t('voice_reminder_body')} ${ref.t('c_powered_gnani')}',
-            style: AppText.caption(context),
-          ),
-          const SizedBox(height: Gap.s12),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 'te', label: Text('తెలుగు')),
-                ButtonSegment(value: 'hi', label: Text('हिंदी')),
-                ButtonSegment(value: 'en', label: Text('English')),
-              ],
-              selected: {_lang},
-              onSelectionChanged: (v) => setState(() => _picked = v.first),
-            ),
-          ),
-          const SizedBox(height: Gap.s12),
-          SecondaryButton(
-            label: _busy ? ref.t('loading') : ref.t('play_reminder'),
-            icon: Icons.volume_up_rounded,
-            onPressed: _busy ? null : _play,
-          ),
-          if (_text != null) ...[
-            const SizedBox(height: Gap.s12),
-            Text(_text!, style: AppText.body(context)),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TonightCall(
+    lang: _lang,
+    onLang: (v) => setState(() {
+      _picked = v;
+      _text = null;
+    }),
+    onPlay: _busy ? null : _play,
+    busy: _busy,
+    transcript: _text,
+  );
 }
