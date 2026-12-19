@@ -43,6 +43,7 @@ docs/             PRD, API contract, frontend requirements, team workflow
 - [API contract](docs/API_CONTRACT.md): models and endpoints. Frontend and backend both build to this.
 - [Frontend requirements](docs/FRONTEND_REQUIREMENTS.md): every screen and its states
 - [Team workflow](docs/TEAM_WORKFLOW.md): branches, commits, AI prompts, timeline
+- [Study guide](docs/study/README.md): how it works, algorithms, why Serverpod, jury Q&A, demo script
 
 ## Live (Serverpod Cloud)
 - API: https://poolup.api.serverpod.space
