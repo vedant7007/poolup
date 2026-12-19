@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:serverpod/serverpod.dart';
 
-import '../core/game_quests.dart';
+import '../core/quests.dart';
 import '../core/geo.dart';
 import '../core/leaderboards.dart';
 import '../core/rewards_engine.dart';
@@ -37,7 +37,7 @@ class GameEndpoint extends Endpoint {
   }
 
   Future<List<QuestProgress>> quests(Session session, int riderId) {
-    return GameQuests.progressFor(session, riderId);
+    return Quests.progressFor(session, riderId);
   }
 
   /// scope: orgs | myOrg | crews | city. Unknown scopes throw.

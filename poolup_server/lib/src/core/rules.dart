@@ -94,8 +94,9 @@ class Rules {
     required DateTime today,
   }) {
     final t = dateOnly(today);
-    if (lastRide == null)
+    if (lastRide == null) {
       return (streak: 1, freezes: freezes, usedFreeze: false);
+    }
     final l = dateOnly(lastRide);
     if (l == t) return (streak: current, freezes: freezes, usedFreeze: false);
     final prev = previousWorkingDay(t);

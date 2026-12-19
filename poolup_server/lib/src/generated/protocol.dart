@@ -12,12 +12,19 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:poolup_server/src/generated/badge.dart' as _id6k7sjm;
+import 'package:poolup_server/src/generated/commute_plan.dart' as _ihcx7epa;
 import 'package:poolup_server/src/generated/dispute.dart' as _ip69cb0k;
+import 'package:poolup_server/src/generated/join_request.dart' as _iaet8gx5;
 import 'package:poolup_server/src/generated/leaderboard_entry.dart'
     as _itkd9ibf;
+import 'package:poolup_server/src/generated/match_result.dart' as _i8vot6v4;
+import 'package:poolup_server/src/generated/org.dart' as _ipyy4s7z;
 import 'package:poolup_server/src/generated/points_entry.dart' as _i74is5yo;
 import 'package:poolup_server/src/generated/quest_progress.dart' as _is8j8273;
 import 'package:poolup_server/src/generated/reward.dart' as _iuooi4n2;
+import 'package:poolup_server/src/generated/ride.dart' as _i5f0dm2j;
+import 'package:poolup_server/src/generated/ride_member.dart' as _ihwbe0zi;
+import 'package:poolup_server/src/generated/ride_summary.dart' as _i8gyabhw;
 import 'package:poolup_server/src/generated/rider.dart' as _idpqt5tx;
 import 'package:poolup_server/src/generated/rider_badge.dart' as _ikzj8arw;
 import 'package:poolup_server/src/generated/split.dart' as _ibnp59p5;
@@ -157,6 +164,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ii805qkz.Nudge>>,
           _is.getType<List<_ipwrhial.QuestProgress>>,
           _is.getType<List<_i55tj3uz.Badge>>,
+          _is.getType<Map<String, double>>,
+          _is.getType<List<_ipyy4s7z.Org>>,
+          _is.getType<List<_iaet8gx5.JoinRequest>>,
+          _is.getType<List<_idpqt5tx.Rider>>,
           _is.getType<List<_i74is5yo.PointsEntry>>,
           _is.getType<List<_ikzj8arw.RiderBadge>>,
           _is.getType<List<_id6k7sjm.Badge>>,
@@ -165,7 +176,11 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iuooi4n2.Reward>>,
           _is.getType<List<_ibnp59p5.Split>>,
           _is.getType<List<_ip69cb0k.Dispute>>,
-          _is.getType<List<_idpqt5tx.Rider>>,
+          _is.getType<List<_ihcx7epa.CommutePlan>>,
+          _is.getType<List<_i8vot6v4.MatchResult>>,
+          _is.getType<List<_i8gyabhw.RideSummary>>,
+          _is.getType<List<_i5f0dm2j.Ride>>,
+          _is.getType<List<_ihwbe0zi.RideMember>>,
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
@@ -1553,6 +1568,26 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
           as T;
     }
+    if (t == Map<String, double>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<double>(v)),
+          )
+          as T;
+    }
+    if (t == List<_ipyy4s7z.Org>) {
+      return (data as List).map((e) => deserialize<_ipyy4s7z.Org>(e)).toList()
+          as T;
+    }
+    if (t == List<_iaet8gx5.JoinRequest>) {
+      return (data as List)
+              .map((e) => deserialize<_iaet8gx5.JoinRequest>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idpqt5tx.Rider>) {
+      return (data as List).map((e) => deserialize<_idpqt5tx.Rider>(e)).toList()
+          as T;
+    }
     if (t == List<_i74is5yo.PointsEntry>) {
       return (data as List)
               .map((e) => deserialize<_i74is5yo.PointsEntry>(e))
@@ -1597,8 +1632,32 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
-    if (t == List<_idpqt5tx.Rider>) {
-      return (data as List).map((e) => deserialize<_idpqt5tx.Rider>(e)).toList()
+    if (t == List<_ihcx7epa.CommutePlan>) {
+      return (data as List)
+              .map((e) => deserialize<_ihcx7epa.CommutePlan>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i8vot6v4.MatchResult>) {
+      return (data as List)
+              .map((e) => deserialize<_i8vot6v4.MatchResult>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i8gyabhw.RideSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_i8gyabhw.RideSummary>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i5f0dm2j.Ride>) {
+      return (data as List).map((e) => deserialize<_i5f0dm2j.Ride>(e)).toList()
+          as T;
+    }
+    if (t == List<_ihwbe0zi.RideMember>) {
+      return (data as List)
+              .map((e) => deserialize<_ihwbe0zi.RideMember>(e))
+              .toList()
           as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(

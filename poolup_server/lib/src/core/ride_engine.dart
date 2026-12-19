@@ -620,4 +620,86 @@ class RideEngine {
       excludeRiderIds: {crew.driverId},
     );
   }
+
+  /// "I'm in for tomorrow" (or not), from the app or the voice agent.
+  static Future<RideMember> confirmTomorrow(
+    Session session,
+    int riderId,
+    bool coming,
+    String via,
+  ) async {
+    final crew = await activeCrewFor(session, riderId);
+    if (crew == null) throw Exception('You are not in a crew');
+    final tomorrow = Rules.todayIst().add(const Duration(days: 1));
+
+    return session.db.transaction((tx) async {
+      final ride = await ensureRide(
+        session,
+        crew,
+        tomorrow,
+        transaction: tx,
+      );
+
+      if (crew.driverId == riderId) {
+        // The driver has no member row: "not coming" cancels the ride.
+        if (!coming && ride.status != RideStatus.cancelled) {
+          await Ride.db.updateRow(
+            session,
+            ride.copyWith(status: RideStatus.cancelled),
+            transaction: tx,
+          );
+          await adjustReliability(
+            session,
+            riderId,
+            Rules.reliabilityEarlyCancel,
+            transaction: tx,
+          );
+        }
+        return RideMember(
+          rideId: ride.id!,
+          riderId: riderId,
+          status: coming ? MemberStatus.confirmed : MemberStatus.cancelled,
+          confirmedVia: via,
+        );
+      }
+
+      var member = await memberRow(
+        session,
+        ride.id!,
+        riderId,
+        transaction: tx,
+      );
+      member ??= await RideMember.db.insertRow(
+        session,
+        RideMember(
+          rideId: ride.id!,
+          riderId: riderId,
+          status: MemberStatus.pending,
+        ),
+        transaction: tx,
+      );
+      if (member.status == MemberStatus.checkedIn ||
+          member.status == MemberStatus.noShow) {
+        return member;
+      }
+      final wasCancelled = member.status == MemberStatus.cancelled;
+      member = await RideMember.db.updateRow(
+        session,
+        member.copyWith(
+          status: coming ? MemberStatus.confirmed : MemberStatus.cancelled,
+          confirmedVia: via,
+        ),
+        transaction: tx,
+      );
+      if (!coming && !wasCancelled) {
+        await adjustReliability(
+          session,
+          riderId,
+          Rules.reliabilityEarlyCancel,
+          transaction: tx,
+        );
+      }
+      return member;
+    });
+  }
 }

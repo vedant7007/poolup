@@ -1,8 +1,7 @@
-import 'dart:math';
-
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import 'ride_engine.dart';
 import 'rules.dart';
 
 /// One person Gnani should call tonight.
@@ -11,8 +10,6 @@ typedef VoiceReminder = ({Rider rider, Crew crew, CommutePlan plan});
 /// Gnani.ai voice confirmation logic (PRD 6.11), shared by VoiceEndpoint
 /// and the plain HTTP webhook at POST /voice/confirm.
 class Voice {
-  static final _rng = Random.secure();
-
   static const yesWords = {
     'yes',
     'yeah',
@@ -135,81 +132,13 @@ class Voice {
     if (coming == null) return false;
     final rider = await findRiderByPhone(session, phone);
     if (rider == null) return false;
-    final crew = await activeCrewFor(session, rider.id!);
-    if (crew == null) return false;
-
-    final date = tomorrowIst(now);
-    final isDriver = crew.driverId == rider.id;
-
-    await session.db.transaction((tx) async {
-      var ride = await Ride.db.findFirstRow(
-        session,
-        where: (t) => t.crewId.equals(crew.id!) & t.date.equals(date),
-        transaction: tx,
-      );
-      if (ride == null) {
-        final plan = await CommutePlan.db.findById(
-          session,
-          crew.planId,
-          transaction: tx,
-        );
-        ride = await Ride.db.insertRow(
-          session,
-          Ride(
-            crewId: crew.id!,
-            date: date,
-            status: RideStatus.scheduled,
-            pin: (1000 + _rng.nextInt(9000)).toString(),
-            distanceKm: plan?.distanceKm ?? 0,
-          ),
-          transaction: tx,
-        );
-      }
-
-      if (isDriver) {
-        if (!coming && ride.status == RideStatus.scheduled) {
-          await Ride.db.updateRow(
-            session,
-            ride.copyWith(status: RideStatus.cancelled),
-            transaction: tx,
-          );
-        } else if (coming && ride.status == RideStatus.cancelled) {
-          // The driver changed their mind: bring the ride back.
-          await Ride.db.updateRow(
-            session,
-            ride.copyWith(status: RideStatus.scheduled),
-            transaction: tx,
-          );
-        }
-        return;
-      }
-
-      final status = coming ? MemberStatus.confirmed : MemberStatus.cancelled;
-      final rideId = ride.id!;
-      final member = await RideMember.db.findFirstRow(
-        session,
-        where: (t) => t.rideId.equals(rideId) & t.riderId.equals(rider.id!),
-        transaction: tx,
-      );
-      if (member == null) {
-        await RideMember.db.insertRow(
-          session,
-          RideMember(
-            rideId: rideId,
-            riderId: rider.id!,
-            status: status,
-            confirmedVia: 'voice',
-          ),
-          transaction: tx,
-        );
-      } else {
-        await RideMember.db.updateRow(
-          session,
-          member.copyWith(status: status, confirmedVia: 'voice'),
-          transaction: tx,
-        );
-      }
-    });
+    // Same rules as the app: reliability penalty on "no", driver "no"
+    // cancels tomorrow's ride.
+    try {
+      await RideEngine.confirmTomorrow(session, rider.id!, coming, 'voice');
+    } catch (_) {
+      return false; // not in a crew
+    }
     return true;
   }
 
