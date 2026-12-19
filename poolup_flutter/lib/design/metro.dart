@@ -558,3 +558,62 @@ class Enter extends StatelessWidget {
     );
   }
 }
+
+/// PoolUp mark: a lime metro line bending through two station dots.
+class PoolUpMark extends StatelessWidget {
+  const PoolUpMark({super.key, this.size = 44});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _MarkPainter()),
+  );
+}
+
+class _MarkPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = RRect.fromRectAndRadius(
+      Offset.zero & s,
+      Radius.circular(s.width * 0.28),
+    );
+    canvas.drawRRect(r, Paint()..color = M.raised);
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..color = M.border
+        ..style = PaintingStyle.stroke,
+    );
+    final a = Offset(s.width * 0.26, s.height * 0.72);
+    final b = Offset(s.width * 0.74, s.height * 0.28);
+    final path = Path()
+      ..moveTo(a.dx, a.dy)
+      ..lineTo(s.width * 0.5, a.dy)
+      ..lineTo(b.dx, b.dy);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = M.primaryGreen
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s.width * 0.1
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    for (final p in [a, b]) {
+      canvas.drawCircle(p, s.width * 0.1, Paint()..color = M.background);
+      canvas.drawCircle(
+        p,
+        s.width * 0.09,
+        Paint()
+          ..color = M.primaryGreen
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * 0.05,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}

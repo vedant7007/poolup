@@ -124,7 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   SignalChip(dash.tier),
                   if (dash.rider.orgVerified)
-                    const SignalChip('CMRTC ✓', color: M.info),
+                    const SignalChip('CMRTC verified', color: M.info),
                 ],
               ),
             ],
@@ -220,7 +220,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SignalChip('Crew ${dash.crew?.streak ?? 0}d',
                 color: M.streakOrange),
             SignalChip('Best ${dash.rider.bestStreak}d', color: M.textMuted),
-            SignalChip('${dash.rider.streakFreezes} freezes', color: M.info),
+            SignalChip(
+              '${dash.rider.streakFreezes} ${dash.rider.streakFreezes == 1 ? 'freeze' : 'freezes'}',
+              color: M.info,
+            ),
           ],
         ),
       ],
@@ -379,14 +382,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          n.title,
+                          _noEmoji(n.title),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: heading(14),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          n.body,
+                          _noEmoji(n.body),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: heading(12, color: M.textMuted).copyWith(
@@ -541,8 +544,11 @@ class _QuestStation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pct = (qp.progress / qp.quest.target).clamp(0.0, 1.0).toDouble();
-    final done = pct >= 1;
+    final target = qp.quest.target;
+    final done = qp.progress >= target;
+    final shown = done ? target : qp.progress;
+    final pct =
+        done ? 1.0 : (qp.progress / target).clamp(0.0, 1.0).toDouble();
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Row(
@@ -571,6 +577,10 @@ class _QuestStation extends StatelessWidget {
                       child: Text(qp.quest.title, style: heading(14)),
                     ),
                     const SizedBox(width: 8),
+                    if (done) ...[
+                      const SignalChip('Done'),
+                      const SizedBox(width: 6),
+                    ],
                     SignalChip('+${qp.quest.rewardPoints} pts'),
                   ],
                 ),
@@ -603,7 +613,7 @@ class _QuestStation extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${qp.progress}/${qp.quest.target}',
+                      '$shown/$target',
                       style: overline(color: M.textPrimary),
                     ),
                   ],
@@ -706,3 +716,11 @@ class _CityTickerState extends State<_CityTicker>
     );
   }
 }
+
+/// Server nudges may carry emoji; Metro Night shows text only.
+final _emoji = RegExp(
+  r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]',
+  unicode: true,
+);
+String _noEmoji(String s) =>
+    s.replaceAll(_emoji, '').replaceAll(RegExp(r'\s{2,}'), ' ').trim();

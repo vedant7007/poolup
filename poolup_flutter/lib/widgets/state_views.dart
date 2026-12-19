@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../design/glyphs.dart';
 import '../theme/app_theme.dart';
 
 class SkeletonBox extends StatelessWidget {
@@ -103,7 +104,7 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(icon, style: const TextStyle(fontSize: 48)),
+            GlyphBadge(icon, size: 72),
             const SizedBox(height: 14),
             Text(
               title,

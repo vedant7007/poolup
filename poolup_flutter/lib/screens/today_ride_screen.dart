@@ -132,7 +132,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
       if (!mounted) return;
       setState(() => _submitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Checked in ✓ +5 PoolPoints!')),
+        const SnackBar(content: Text('Checked in · +5 PoolPoints')),
       );
     } catch (e) {
       if (!mounted) return;
