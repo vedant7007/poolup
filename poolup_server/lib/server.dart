@@ -5,6 +5,7 @@ import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
+import 'src/web/routes/site_route.dart';
 import 'src/web/routes/voice_webhook_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -31,6 +32,12 @@ void run(List<String> args) async {
   // Gnani.ai voice agent webhooks (plain JSON, see PRD 6.11).
   pod.webServer.addRoute(VoiceConfirmRoute(), '/voice/confirm');
   pod.webServer.addRoute(VoiceRemindersRoute(), '/voice/reminders');
+
+  // PoolUp product website (static pages in web/site), served at /site.
+  final siteDir = Directory(Uri(path: 'web/site').toFilePath());
+  if (siteDir.existsSync()) {
+    pod.webServer.addRoute(SiteRoute(siteDir), '/site');
+  }
 
   // Checks if the flutter web app has been built and serves it if it has.
   final appDir = Directory(Uri(path: 'web/app').toFilePath());
