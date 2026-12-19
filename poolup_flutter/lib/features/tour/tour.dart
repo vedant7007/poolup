@@ -133,8 +133,8 @@ class _TourOverlayState extends ConsumerState<_TourOverlay> {
       if (router.routerDelegate.currentConfiguration.uri.path != step.route) {
         router.go(step.route);
       }
-      // Poll up to ~1.5 s for the target to mount.
-      for (var i = 0; i < 30 && _targetBox(step.targetId) == null; i++) {
+      // Poll up to ~6 s: screens load their data from the API first.
+      for (var i = 0; i < 120 && _targetBox(step.targetId) == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
         if (!mounted || seq != _seq) return;
       }
@@ -212,6 +212,8 @@ class _TourOverlayState extends ConsumerState<_TourOverlay> {
                   ),
                   const SizedBox(width: Gap.s8),
                   FilledButton(
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size(96, 44)),
                     onPressed: ref.read(tourProvider.notifier).next,
                     child: Text(last ? 'Finish' : 'Next'),
                   ),
