@@ -1,11 +1,21 @@
-ride:
-  - dashboard:
-  - todayRide:
-  - confirmTomorrow:
-  - startRide:
-  - checkIn:
-  - completeRide:
-  - cancel:
-  - markNoShow:
-  - history:
-  - members:
+game:
+  - points:
+  - badges:
+  - allBadges:
+  - quests:
+  - leaderboard:
+  - rewards:
+  - redeem:
+  - impact:
+  - orgImpact:
+  - referralStats:
+payment:
+  - mySplits:
+  - markPaid:
+  - confirmReceived:
+  - raiseDispute:
+  - respondDispute:
+  - myDisputes:
+voice:
+  - remindersForTomorrow:
+  - confirm:

@@ -11,7 +11,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
-import '../endpoints/ride_endpoint.dart' as _irslfrr6;
+import '../endpoints/game_endpoint.dart' as _iqgqz3a4;
+import '../endpoints/payment_endpoint.dart' as _i529mnhp;
+import '../endpoints/voice_endpoint.dart' as _iq0gswfc;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -22,19 +24,192 @@ class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
-      'ride': _irslfrr6.RideEndpoint()
+      'game': _iqgqz3a4.GameEndpoint()
         ..initialize(
           server,
-          'ride',
+          'game',
+          null,
+        ),
+      'payment': _i529mnhp.PaymentEndpoint()
+        ..initialize(
+          server,
+          'payment',
+          null,
+        ),
+      'voice': _iq0gswfc.VoiceEndpoint()
+        ..initialize(
+          server,
+          'voice',
           null,
         ),
     };
-    connectors['ride'] = _is.EndpointConnector(
-      name: 'ride',
-      endpoint: endpoints['ride']!,
+    connectors['game'] = _is.EndpointConnector(
+      name: 'game',
+      endpoint: endpoints['game']!,
       methodConnectors: {
-        'dashboard': _is.MethodConnector(
-          name: 'dashboard',
+        'points': _is.MethodConnector(
+          name: 'points',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).points(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'badges': _is.MethodConnector(
+          name: 'badges',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).badges(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'allBadges': _is.MethodConnector(
+          name: 'allBadges',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint)
+                  .allBadges(session),
+        ),
+        'quests': _is.MethodConnector(
+          name: 'quests',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).quests(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'leaderboard': _is.MethodConnector(
+          name: 'leaderboard',
+          params: {
+            'scope': _is.ParameterDescription(
+              name: 'scope',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['game'] as _iqgqz3a4.GameEndpoint).leaderboard(
+                    session,
+                    params['scope'],
+                    params['riderId'],
+                  ),
+        ),
+        'rewards': _is.MethodConnector(
+          name: 'rewards',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).rewards(
+                session,
+              ),
+        ),
+        'redeem': _is.MethodConnector(
+          name: 'redeem',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'rewardId': _is.ParameterDescription(
+              name: 'rewardId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).redeem(
+                session,
+                params['riderId'],
+                params['rewardId'],
+              ),
+        ),
+        'impact': _is.MethodConnector(
+          name: 'impact',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint).impact(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'orgImpact': _is.MethodConnector(
+          name: 'orgImpact',
+          params: {
+            'orgId': _is.ParameterDescription(
+              name: 'orgId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['game'] as _iqgqz3a4.GameEndpoint).orgImpact(
+                    session,
+                    params['orgId'],
+                  ),
+        ),
+        'referralStats': _is.MethodConnector(
+          name: 'referralStats',
           params: {
             'riderId': _is.ParameterDescription(
               name: 'riderId',
@@ -47,16 +222,22 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).dashboard(
+                  (endpoints['game'] as _iqgqz3a4.GameEndpoint).referralStats(
                     session,
                     params['riderId'],
                   ),
         ),
-        'todayRide': _is.MethodConnector(
-          name: 'todayRide',
+      },
+    );
+    connectors['payment'] = _is.EndpointConnector(
+      name: 'payment',
+      endpoint: endpoints['payment']!,
+      methodConnectors: {
+        'mySplits': _is.MethodConnector(
+          name: 'mySplits',
           params: {
-            'crewId': _is.ParameterDescription(
-              name: 'crewId',
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
               type: _is.getType<int>(),
               nullable: false,
             ),
@@ -66,26 +247,174 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).todayRide(
+                  (endpoints['payment'] as _i529mnhp.PaymentEndpoint).mySplits(
                     session,
-                    params['crewId'],
+                    params['riderId'],
                   ),
         ),
-        'confirmTomorrow': _is.MethodConnector(
-          name: 'confirmTomorrow',
+        'markPaid': _is.MethodConnector(
+          name: 'markPaid',
           params: {
+            'splitId': _is.ParameterDescription(
+              name: 'splitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
             'riderId': _is.ParameterDescription(
               name: 'riderId',
               type: _is.getType<int>(),
               nullable: false,
             ),
-            'coming': _is.ParameterDescription(
-              name: 'coming',
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['payment'] as _i529mnhp.PaymentEndpoint).markPaid(
+                    session,
+                    params['splitId'],
+                    params['riderId'],
+                  ),
+        ),
+        'confirmReceived': _is.MethodConnector(
+          name: 'confirmReceived',
+          params: {
+            'splitId': _is.ParameterDescription(
+              name: 'splitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['payment'] as _i529mnhp.PaymentEndpoint)
+                  .confirmReceived(
+                    session,
+                    params['splitId'],
+                    params['driverId'],
+                  ),
+        ),
+        'raiseDispute': _is.MethodConnector(
+          name: 'raiseDispute',
+          params: {
+            'splitId': _is.ParameterDescription(
+              name: 'splitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['payment'] as _i529mnhp.PaymentEndpoint)
+                  .raiseDispute(
+                    session,
+                    params['splitId'],
+                    params['riderId'],
+                    params['reason'],
+                    params['note'],
+                  ),
+        ),
+        'respondDispute': _is.MethodConnector(
+          name: 'respondDispute',
+          params: {
+            'disputeId': _is.ParameterDescription(
+              name: 'disputeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'accept': _is.ParameterDescription(
+              name: 'accept',
               type: _is.getType<bool>(),
               nullable: false,
             ),
-            'via': _is.ParameterDescription(
-              name: 'via',
+            'resolution': _is.ParameterDescription(
+              name: 'resolution',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['payment'] as _i529mnhp.PaymentEndpoint)
+                  .respondDispute(
+                    session,
+                    params['disputeId'],
+                    params['accept'],
+                    params['resolution'],
+                  ),
+        ),
+        'myDisputes': _is.MethodConnector(
+          name: 'myDisputes',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['payment'] as _i529mnhp.PaymentEndpoint)
+                  .myDisputes(
+                    session,
+                    params['riderId'],
+                  ),
+        ),
+      },
+    );
+    connectors['voice'] = _is.EndpointConnector(
+      name: 'voice',
+      endpoint: endpoints['voice']!,
+      methodConnectors: {
+        'remindersForTomorrow': _is.MethodConnector(
+          name: 'remindersForTomorrow',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['voice'] as _iq0gswfc.VoiceEndpoint)
+                  .remindersForTomorrow(session),
+        ),
+        'confirm': _is.MethodConnector(
+          name: 'confirm',
+          params: {
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'answer': _is.ParameterDescription(
+              name: 'answer',
               type: _is.getType<String>(),
               nullable: false,
             ),
@@ -95,195 +424,11 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).confirmTomorrow(
+                  (endpoints['voice'] as _iq0gswfc.VoiceEndpoint).confirm(
                     session,
-                    params['riderId'],
-                    params['coming'],
-                    params['via'],
+                    params['phone'],
+                    params['answer'],
                   ),
-        ),
-        'startRide': _is.MethodConnector(
-          name: 'startRide',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'driverId': _is.ParameterDescription(
-              name: 'driverId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).startRide(
-                    session,
-                    params['rideId'],
-                    params['driverId'],
-                  ),
-        ),
-        'checkIn': _is.MethodConnector(
-          name: 'checkIn',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'riderId': _is.ParameterDescription(
-              name: 'riderId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'pin': _is.ParameterDescription(
-              name: 'pin',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).checkIn(
-                session,
-                params['rideId'],
-                params['riderId'],
-                params['pin'],
-              ),
-        ),
-        'completeRide': _is.MethodConnector(
-          name: 'completeRide',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'driverId': _is.ParameterDescription(
-              name: 'driverId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'tollCost': _is.ParameterDescription(
-              name: 'tollCost',
-              type: _is.getType<double>(),
-              nullable: false,
-            ),
-            'detourKm': _is.ParameterDescription(
-              name: 'detourKm',
-              type: _is.getType<double>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).completeRide(
-                    session,
-                    params['rideId'],
-                    params['driverId'],
-                    params['tollCost'],
-                    params['detourKm'],
-                  ),
-        ),
-        'cancel': _is.MethodConnector(
-          name: 'cancel',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'riderId': _is.ParameterDescription(
-              name: 'riderId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).cancel(
-                session,
-                params['rideId'],
-                params['riderId'],
-              ),
-        ),
-        'markNoShow': _is.MethodConnector(
-          name: 'markNoShow',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'riderId': _is.ParameterDescription(
-              name: 'riderId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'driverId': _is.ParameterDescription(
-              name: 'driverId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['ride'] as _irslfrr6.RideEndpoint).markNoShow(
-                    session,
-                    params['rideId'],
-                    params['riderId'],
-                    params['driverId'],
-                  ),
-        ),
-        'history': _is.MethodConnector(
-          name: 'history',
-          params: {
-            'riderId': _is.ParameterDescription(
-              name: 'riderId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).history(
-                session,
-                params['riderId'],
-              ),
-        ),
-        'members': _is.MethodConnector(
-          name: 'members',
-          params: {
-            'rideId': _is.ParameterDescription(
-              name: 'rideId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).members(
-                session,
-                params['rideId'],
-              ),
         ),
       },
     );
