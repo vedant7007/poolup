@@ -14,6 +14,11 @@ const Map<String, Map<AppLang, String>> extraJ = {
     _te: 'మీరు ఈ రైడ్ అంగీకరించారు. రైడర్ మీ కార్డ్, ETA చూడగలరు.',
     _hi: 'आपने यह राइड स्वीकार की। राइडर आपका कार्ड और ETA देख सकता है।',
   },
+  'j_rider_waiting': {
+    _en: 'Rider waiting for you',
+    _te: 'రైడర్ మీ కోసం ఎదురుచూస్తున్నారు',
+    _hi: 'राइडर आपका इंतज़ार कर रहा है',
+  },
   'j_complete': {
     _en: 'Trip complete',
     _te: 'ట్రిప్ పూర్తయింది',

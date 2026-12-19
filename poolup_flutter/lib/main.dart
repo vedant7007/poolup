@@ -65,6 +65,7 @@ class PoolUpApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final mode = ref.watch(themeModeProvider);
+    final ready = ref.watch(sessionProvider.select((s) => s.initialized));
     final platform = MediaQuery.platformBrightnessOf(context);
     final dark =
         mode == ThemeMode.dark ||
@@ -81,8 +82,14 @@ class PoolUpApp extends ConsumerWidget {
       themeAnimationDuration: Duration.zero,
       routerConfig: router,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      builder: (context, child) =>
-          KeyedSubtree(key: ValueKey(dark), child: child ?? const SizedBox()),
+      // Hold every screen until the saved session is read, so a deep link
+      // (for example /#/live) never runs with no rider id.
+      builder: (context, child) => KeyedSubtree(
+        key: ValueKey(dark),
+        child: ready
+            ? (child ?? const SizedBox())
+            : const Center(child: CircularProgressIndicator()),
+      ),
     );
   }
 }

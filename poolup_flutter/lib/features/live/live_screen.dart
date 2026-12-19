@@ -242,7 +242,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StatusChip(ref.t('f_accepted'), icon: Icons.check_rounded),
+            StatusChip(ref.t('j_rider_waiting'), icon: Icons.check_rounded),
             const SizedBox(height: Gap.s12),
             Text(
               ref.t('j_pickup_title', {'n': name}),

@@ -63,6 +63,7 @@ final tourProvider = NotifierProvider<TourNotifier, TourState>(TourNotifier.new)
 
 class TourNotifier extends Notifier<TourState> {
   OverlayEntry? _entry;
+  VoidCallback? _routeListener;
 
   @override
   TourState build() => const TourState();
@@ -78,6 +79,18 @@ class TourNotifier extends Notifier<TourState> {
     if (overlay == null) return;
     _entry = OverlayEntry(builder: (_) => const _TourOverlay());
     overlay.insert(_entry!);
+    // If the user leaves the tour's screens (Ride now, Voice, Safety...),
+    // end the tour instead of leaving its card over an unrelated screen.
+    final delegate = ref.read(routerProvider).routerDelegate;
+    _routeListener = () {
+      if (!state.active) return;
+      final path = delegate.currentConfiguration.uri.path;
+      final ok = state.steps.any(
+        (st) => st.route == path || path.startsWith('/ride/'),
+      );
+      if (!ok) end();
+    };
+    delegate.addListener(_routeListener!);
   }
 
   void next() {
@@ -89,6 +102,10 @@ class TourNotifier extends Notifier<TourState> {
     state = TourState(role: state.role);
     _entry?.remove();
     _entry = null;
+    if (_routeListener != null) {
+      ref.read(routerProvider).routerDelegate.removeListener(_routeListener!);
+      _routeListener = null;
+    }
   }
 }
 
