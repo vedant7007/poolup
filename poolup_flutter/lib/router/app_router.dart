@@ -78,7 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/ride/:id',
                 builder: (_, state) => TodayRideScreen(
-                  rideId: int.tryParse(state.pathParameters['id'] ?? '101') ?? 101,
+                  rideId: int.tryParse(state.pathParameters['id'] ?? '0') ?? 0,
                 ),
               ),
               GoRoute(
@@ -115,14 +115,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/ride/:id/done',
             builder: (_, state) => RideCompleteScreen(
-              rideId: int.tryParse(state.pathParameters['id'] ?? '101') ?? 101,
+              rideId: int.tryParse(state.pathParameters['id'] ?? '0') ?? 0,
               summary: state.extra as RideSummary?,
             ),
           ),
           GoRoute(
             path: '/ride/:id/backup',
             builder: (_, state) => BackupMatchesScreen(
-              rideId: int.tryParse(state.pathParameters['id'] ?? '101') ?? 101,
+              rideId: int.tryParse(state.pathParameters['id'] ?? '0') ?? 0,
               initialResult: state.extra as BackupCancelResult?,
             ),
           ),

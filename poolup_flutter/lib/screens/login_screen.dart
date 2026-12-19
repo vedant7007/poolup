@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/errors.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 
@@ -15,9 +16,11 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phoneFormKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController(text: '9876543210');
-  final List<TextEditingController> _otpControllers =
-      List.generate(4, (_) => TextEditingController());
+  final _phoneController = TextEditingController();
+  final List<TextEditingController> _otpControllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _otpFocusNodes = List.generate(4, (_) => FocusNode());
 
   bool _otpSent = false;
@@ -54,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not send OTP. Please try again.';
+        _error = errorText(e, 'Could not send OTP. Please try again.');
       });
     }
   }
@@ -85,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = errorText(e, 'Could not verify OTP');
       });
     }
   }
@@ -153,7 +156,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               labelText: 'Mobile number',
               prefixText: '+91 ',
               counterText: '',
-              hintText: '9876543210',
+              hintText: '9000000001',
             ),
             validator: (v) {
               final cleaned = (v ?? '').trim();
@@ -188,10 +191,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Center(
             child: TextButton(
               onPressed: () {
-                _phoneController.text = '9876543210';
+                _phoneController.text = '9000000001';
                 _sendOtp();
               },
-              child: const Text('Quick demo login (Ravi Kumar)'),
+              child: const Text('Demo: Ravi (rider)'),
+            ),
+          ),
+          Center(
+            child: TextButton(
+              onPressed: () {
+                _phoneController.text = '9000000002';
+                _sendOtp();
+              },
+              child: const Text('Demo: Sai Teja (driver)'),
             ),
           ),
         ],
@@ -223,8 +235,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.info_outline_rounded,
-                  size: 16, color: PoolUpColors.streakOrange),
+              Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: PoolUpColors.streakOrange,
+              ),
               SizedBox(width: 8),
               Text(
                 'Demo OTP: 1234',

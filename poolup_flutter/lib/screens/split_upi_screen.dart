@@ -127,7 +127,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     setState(() => _busy = true);
     try {
       final updated =
-          await ref.read(repoProvider).confirmReceived(_split!.id, 2);
+          await ref.read(repoProvider).confirmReceived(_split!.id, ref.read(sessionProvider).riderId ?? 1);
       ref.invalidate(mySplitsProvider);
       if (!mounted) return;
       setState(() {

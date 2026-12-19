@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/errors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -35,10 +36,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SnackBar(content: Text('Confirmed for tomorrow\'s pool!')),
         );
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not confirm. Please try again.')),
+          SnackBar(content: Text(errorText(e, 'Could not confirm. Please try again.'))),
         );
       }
     } finally {
@@ -386,7 +387,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () =>
-                          context.go('/ride/${ride?.id ?? 101}'),
+                          context.go('/ride/${ride?.id ?? 0}'),
                       child: const Text('Open ride'),
                     ),
                   ),

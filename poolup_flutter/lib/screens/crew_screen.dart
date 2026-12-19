@@ -178,7 +178,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                   ),
                                   const SizedBox(height: 16),
                                   ElevatedButton(
-                                    onPressed: () => context.go('/ride/101'),
+                                    onPressed: () => context.go('/ride/0'),
                                     child: const Text('Open Today\'s Ride'),
                                   ),
                                 ],

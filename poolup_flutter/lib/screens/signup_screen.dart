@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/errors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -86,7 +87,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Could not create account. Please try again.';
+        _error = errorText(e, 'Could not create account. Please try again.');
       });
     }
   }
@@ -108,7 +109,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (!mounted) return;
       setState(() => _verifyingEmail = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email domain did not match your org.')),
+        SnackBar(content: Text(errorText(e, 'Email domain did not match your org.'))),
       );
     }
   }

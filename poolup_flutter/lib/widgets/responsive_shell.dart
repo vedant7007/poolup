@@ -61,7 +61,7 @@ class MainTabShell extends StatelessWidget {
         context.go('/home');
         break;
       case 1:
-        context.go('/ride/101');
+        context.go('/ride/0');
         break;
       case 2:
         context.go('/leaderboard');

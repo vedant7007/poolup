@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/hyderabad_places.dart';
+import '../data/errors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -103,10 +104,10 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
       final saved = await ref.read(repoProvider).savePlan(plan);
       if (!mounted) return;
       context.go('/plan/${saved.id}/matches', extra: _role);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save plan. Please retry.')),
+        SnackBar(content: Text(errorText(e, 'Could not save plan. Please retry.'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

@@ -94,7 +94,9 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                 Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 6),
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: PoolUpColors.primaryGreenSoft,
                       borderRadius: BorderRadius.circular(99),
@@ -112,7 +114,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Awesome pool, Ravi!',
+                  'Awesome pool!',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
@@ -128,9 +130,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                           value: s.pointsEarned,
                           prefix: '+',
                           suffix: ' PoolPoints',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
+                          style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(color: PoolUpColors.primaryGreenDark),
                         ),
                       ],
@@ -159,9 +159,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                         curve: Curves.elasticOut,
                         child: Text(
                           '$prevStreak → ${s.newStreak}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displayLarge
+                          style: Theme.of(context).textTheme.displayLarge
                               ?.copyWith(color: PoolUpColors.streakOrange),
                         ),
                       ),
@@ -184,11 +182,10 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                           children: [
                             Text(
                               'You saved ₹${s.moneySaved.round()} today',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
-                                      color: PoolUpColors.primaryGreenDark),
+                                    color: PoolUpColors.primaryGreenDark,
+                                  ),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -203,9 +200,14 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: () =>
-                      context.go('/split/${s.split?.id ?? 501}'),
-                  child: Text('Pay your share ₹${s.myShare.round()}'),
+                  onPressed: () => s.split == null
+                      ? context.go('/payments')
+                      : context.go('/split/${s.split!.id}'),
+                  child: Text(
+                    s.split == null
+                        ? 'View payments'
+                        : 'Pay your share ₹${s.myShare.round()}',
+                  ),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton(

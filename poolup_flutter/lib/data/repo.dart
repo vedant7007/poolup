@@ -1,7 +1,8 @@
 import '../models/models.dart';
+import 'api_repo.dart';
 
 /// Toggle between local Hyderabad demo data and live Serverpod `poolup_client`.
-const bool useMock = true;
+const bool useMock = bool.fromEnvironment('USE_MOCK');
 
 abstract class Repo {
   // Auth
@@ -96,158 +97,6 @@ abstract class Repo {
 }
 
 Repo createRepo() => useMock ? MockRepo() : ApiRepo();
-
-/// Stubbed Serverpod client wrapper ready to connect to `poolup_client`
-/// when `useMock` is set to `false`.
-class ApiRepo implements Repo {
-  Never _unwired(String method) => throw UnimplementedError(
-        'ApiRepo.$method: set useMock = true or wire generated poolup_client.',
-      );
-
-  @override
-  Future<bool> requestOtp(String phone) => _unwired('requestOtp');
-  @override
-  Future<Rider?> verifyOtp(String phone, String otp) => _unwired('verifyOtp');
-  @override
-  Future<Rider> register({
-    required String phone,
-    required String name,
-    String? gender,
-    int? orgId,
-    required VehicleType vehicle,
-    double? mileageKmpl,
-    String? upiVpa,
-    String? referralCode,
-  }) =>
-      _unwired('register');
-  @override
-  Future<List<Org>> listOrgs() => _unwired('listOrgs');
-  @override
-  Future<Rider> verifyOrgEmail(int riderId, String email) =>
-      _unwired('verifyOrgEmail');
-  @override
-  Future<Rider> updateProfile(Rider rider) => _unwired('updateProfile');
-  @override
-  Future<Rider> getRider(int riderId) => _unwired('getRider');
-  @override
-  Future<CommutePlan> savePlan(CommutePlan plan) => _unwired('savePlan');
-  @override
-  Future<List<CommutePlan>> myPlans(int riderId) => _unwired('myPlans');
-  @override
-  Future<bool> deletePlan(int planId) => _unwired('deletePlan');
-  @override
-  Future<List<MatchResult>> findMatches(int planId,
-          {int? overrideFlexMinutes}) =>
-      _unwired('findMatches');
-  @override
-  Future<Crew> createCrew(int driverId, int planId, String? name) =>
-      _unwired('createCrew');
-  @override
-  Future<JoinRequest> requestJoin(int crewId, int riderId, int planId) =>
-      _unwired('requestJoin');
-  @override
-  Future<List<JoinRequest>> pendingRequests(int driverId) =>
-      _unwired('pendingRequests');
-  @override
-  Future<JoinRequest> respondJoinRequest(int requestId, bool accept) =>
-      _unwired('respondJoinRequest');
-  @override
-  Future<Crew?> myCrew(int riderId) => _unwired('myCrew');
-  @override
-  Future<Crew> getCrew(int crewId) => _unwired('getCrew');
-  @override
-  Future<List<Rider>> crewMembers(int crewId) => _unwired('crewMembers');
-  @override
-  Future<bool> leaveCrew(int crewId, int riderId) => _unwired('leaveCrew');
-  @override
-  Future<Dashboard> dashboard(int riderId) => _unwired('dashboard');
-  @override
-  Future<Ride> todayRide(int crewId) => _unwired('todayRide');
-  @override
-  Future<Ride> getRide(int rideId) => _unwired('getRide');
-  @override
-  Future<RideMember> confirmTomorrow(int riderId, bool coming, String via) =>
-      _unwired('confirmTomorrow');
-  @override
-  Future<Ride> startRide(int rideId, int driverId) => _unwired('startRide');
-  @override
-  Future<RideMember> checkIn(int rideId, int riderId, String pin) =>
-      _unwired('checkIn');
-  @override
-  Future<List<RideSummary>> completeRide(
-    int rideId,
-    int driverId,
-    double tollCost,
-    double detourKm,
-  ) =>
-      _unwired('completeRide');
-  @override
-  Future<BackupCancelResult> cancelRide(int rideId, int riderId) =>
-      _unwired('cancelRide');
-  @override
-  Future<RideMember> markNoShow(int rideId, int riderId, int driverId) =>
-      _unwired('markNoShow');
-  @override
-  Future<List<Ride>> rideHistory(int riderId) => _unwired('rideHistory');
-  @override
-  Future<List<RideMember>> rideMembers(int rideId) => _unwired('rideMembers');
-  @override
-  Future<List<Split>> mySplits(int riderId) => _unwired('mySplits');
-  @override
-  Future<Split> getSplit(int splitId) => _unwired('getSplit');
-  @override
-  Future<Split> markPaid(int splitId, int riderId) => _unwired('markPaid');
-  @override
-  Future<Split> confirmReceived(int splitId, int driverId) =>
-      _unwired('confirmReceived');
-  @override
-  Future<Dispute> raiseDispute(
-    int splitId,
-    int riderId,
-    String reason,
-    String? note,
-  ) =>
-      _unwired('raiseDispute');
-  @override
-  Future<Dispute> respondDispute(
-    int disputeId,
-    bool accept,
-    String? resolution,
-  ) =>
-      _unwired('respondDispute');
-  @override
-  Future<List<Dispute>> myDisputes(int riderId) => _unwired('myDisputes');
-  @override
-  Future<List<PointsEntry>> pointsHistory(int riderId) =>
-      _unwired('pointsHistory');
-  @override
-  Future<List<RiderBadge>> riderBadges(int riderId) => _unwired('riderBadges');
-  @override
-  Future<List<Badge>> allBadges() => _unwired('allBadges');
-  @override
-  Future<List<QuestProgress>> quests(int riderId) => _unwired('quests');
-  @override
-  Future<List<LeaderboardEntry>> leaderboard(
-    String scope,
-    int riderId, {
-    bool weekly = true,
-  }) =>
-      _unwired('leaderboard');
-  @override
-  Future<List<Reward>> rewards() => _unwired('rewards');
-  @override
-  Future<Redemption> redeem(int riderId, int rewardId) => _unwired('redeem');
-  @override
-  Future<ImpactStats> impact(int riderId) => _unwired('impact');
-  @override
-  Future<ImpactStats> orgImpact(int orgId) => _unwired('orgImpact');
-  @override
-  Future<Org> getOrg(int orgId) => _unwired('getOrg');
-  @override
-  Future<int> referralStats(int riderId) => _unwired('referralStats');
-  @override
-  Future<Map<String, double>> adminMetrics() => _unwired('adminMetrics');
-}
 
 /// Realistic Hyderabad demo repository implementing the complete PoolUp flow.
 class MockRepo implements Repo {
@@ -902,7 +751,8 @@ class MockRepo implements Repo {
       co2SavedKg: 0,
       kmPooled: 0,
       ridesCompleted: 0,
-      referralCode: '${name.trim().toUpperCase().padRight(4, 'X').substring(0, 4)}$id',
+      referralCode:
+          '${name.trim().toUpperCase().padRight(4, 'X').substring(0, 4)}$id',
       isAmbassador: false,
       createdAt: DateTime.now(),
     );
@@ -1300,17 +1150,17 @@ class MockRepo implements Repo {
     final tier = rider.lifetimePoints >= 4000
         ? 'Green Hero'
         : rider.lifetimePoints >= 1500
-            ? 'Gold'
-            : rider.lifetimePoints >= 500
-                ? 'Silver'
-                : 'Bronze';
+        ? 'Gold'
+        : rider.lifetimePoints >= 500
+        ? 'Silver'
+        : 'Bronze';
     final nextTierAt = rider.lifetimePoints >= 4000
         ? 4000
         : rider.lifetimePoints >= 1500
-            ? 4000
-            : rider.lifetimePoints >= 500
-                ? 1500
-                : 500;
+        ? 4000
+        : rider.lifetimePoints >= 500
+        ? 1500
+        : 500;
 
     return Dashboard(
       rider: rider,
@@ -1323,12 +1173,14 @@ class MockRepo implements Repo {
         const Nudge(
           type: 'streak',
           title: '🔥 1 ride to a 7-day streak!',
-          body: 'Check in with Sai Teja today to unlock the 7 Day Warrior badge.',
+          body:
+              'Check in with Sai Teja today to unlock the 7 Day Warrior badge.',
           action: '/ride/101',
         ),
         Nudge(
           type: 'quest',
-          title: '🏆 ${500 - rider.lifetimePoints > 0 ? 500 - rider.lifetimePoints : 0} pts away from Silver',
+          title:
+              '🏆 ${500 - rider.lifetimePoints > 0 ? 500 - rider.lifetimePoints : 0} pts away from Silver',
           body: 'Complete today\'s pool and settle your UPI split to level up.',
           action: '/rewards',
         ),
@@ -1358,7 +1210,10 @@ class MockRepo implements Repo {
 
   @override
   Future<RideMember> confirmTomorrow(
-      int riderId, bool coming, String via) async {
+    int riderId,
+    bool coming,
+    String via,
+  ) async {
     await _delay(250);
     final idx = _rideMembers.indexWhere((m) => m.riderId == riderId);
     final updated = RideMember(
@@ -1398,7 +1253,9 @@ class MockRepo implements Repo {
   Future<RideMember> checkIn(int rideId, int riderId, String pin) async {
     await _delay(300);
     if (pin != _todayRide.pin) {
-      throw Exception('Incorrect Ride PIN. Ask your driver for the 4-digit PIN.');
+      throw Exception(
+        'Incorrect Ride PIN. Ask your driver for the 4-digit PIN.',
+      );
     }
     final idx = _rideMembers.indexWhere((m) => m.riderId == riderId);
     final updated = RideMember(

@@ -1,11 +1,20 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'client.dart';
+import 'data/errors.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeClient();
+  PlatformDispatcher.instance.onError = (e, _) {
+    showError(e);
+    return true;
+  };
   runApp(const ProviderScope(child: PoolUpApp()));
 }
 
@@ -20,6 +29,7 @@ class PoolUpApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: PoolUpTheme.light(),
       routerConfig: router,
+      scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }
 }
