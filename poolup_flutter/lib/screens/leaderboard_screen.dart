@@ -197,7 +197,7 @@ class _PodiumCol extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: entry.isMe ? PoolUpColors.primaryGreenSoft : Colors.white,
+        color: entry.isMe ? PoolUpColors.primaryGreenSoft : PoolUpColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: entry.isMe ? PoolUpColors.primaryGreen : PoolUpColors.border,
@@ -242,7 +242,7 @@ class _RankTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      color: entry.isMe ? PoolUpColors.primaryGreenSoft : Colors.white,
+      color: entry.isMe ? PoolUpColors.primaryGreenSoft : PoolUpColors.surface,
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
@@ -273,7 +273,7 @@ class _RankTile extends StatelessWidget {
                   'You',
                   style: TextStyle(
                     fontSize: 10,
-                    color: Colors.white,
+                    color: PoolUpColors.onLime,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

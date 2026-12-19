@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design/metro.dart';
 import '../theme/app_theme.dart';
 
 /// Centers the mobile-shaped app at max 480px on desktop viewports.
@@ -12,23 +13,19 @@ class ResponsiveMobileFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFE2E8F0),
+      color: const Color(0xFF05070B),
       alignment: Alignment.center,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Container(
           decoration: const BoxDecoration(
             color: PoolUpColors.background,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x140F172A),
-                blurRadius: 32,
-                offset: Offset(0, 8),
-              ),
-            ],
+            border: Border.symmetric(
+              vertical: BorderSide(color: PoolUpColors.border),
+            ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: child,
+          child: MetroBackground(child: child),
         ),
       ),
     );
@@ -75,49 +72,77 @@ class MainTabShell extends StatelessWidget {
     }
   }
 
+  static const _tabs = [
+    (Icons.home_rounded, 'Home'),
+    (Icons.directions_transit_rounded, 'Rides'),
+    (Icons.leaderboard_rounded, 'Ranks'),
+    (Icons.redeem_rounded, 'Rewards'),
+    (Icons.person_rounded, 'Profile'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final index = _selectedIndex(context);
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
       body: child,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          boxShadow: [BoxShadow(color: Color(0x140F172A), blurRadius: 12, offset: Offset(0, -2))],
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            color: PoolUpColors.raised.withAlpha(235),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: PoolUpColors.border),
+            boxShadow: const [
+              BoxShadow(color: Color(0x99000000), blurRadius: 24),
+            ],
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Expanded(
+                  child: InkResponse(
+                    onTap: () => _onTap(context, i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _tabs[i].$1,
+                          size: 22,
+                          color: i == index
+                              ? PoolUpColors.primaryGreen
+                              : PoolUpColors.textMuted,
+                        ),
+                        const SizedBox(height: 4),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: i == index ? 6 : 0,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: PoolUpColors.primaryGreen,
+                            shape: BoxShape.circle,
+                            boxShadow: PoolUpColors.limeGlow,
+                          ),
+                        ),
+                        Text(
+                          _tabs[i].$2,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: i == index
+                                ? PoolUpColors.textPrimary
+                                : PoolUpColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
-        child: NavigationBar(
-        selectedIndex: index,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        indicatorColor: PoolUpColors.primaryGreenSoft,
-        onDestinationSelected: (i) => _onTap(context, i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Rides',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.leaderboard_outlined),
-            selectedIcon: Icon(Icons.leaderboard_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Ranks',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.card_giftcard_outlined),
-            selectedIcon: Icon(Icons.card_giftcard_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Rewards',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Profile',
-          ),
-        ],
-      ),
       ),
     );
   }

@@ -146,7 +146,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFDCFCE7),
+                                  color: Color(0xCC0A0D14),
                                 ),
                               ),
                               AnimatedIntCounter(
@@ -155,7 +155,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineMedium
-                                    ?.copyWith(color: Colors.white),
+                                    ?.copyWith(color: PoolUpColors.onLime),
                               ),
                             ],
                           ),

@@ -68,7 +68,7 @@ class _IntroScreenState extends State<IntroScreen> {
               width: 92,
               height: 92,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: PoolUpColors.raised,
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: const [
                   BoxShadow(
@@ -86,14 +86,14 @@ class _IntroScreenState extends State<IntroScreen> {
           Text(
             'PoolUp',
             style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  color: Colors.white,
+                  color: PoolUpColors.onLime,
                   letterSpacing: -0.5,
                 ),
           ),
           const SizedBox(height: 6),
           const Text(
             'Pool daily. Keep the streak.',
-            style: TextStyle(color: Color(0xFFDCFCE7), fontSize: 15),
+            style: TextStyle(color: Color(0xCC0A0D14), fontSize: 15),
           ),
         ],
       ),
@@ -177,7 +177,7 @@ class _IntroScreenState extends State<IntroScreen> {
         visual: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: PoolUpColors.raised,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: PoolUpColors.border),
           ),

@@ -18,13 +18,13 @@ class SkeletonBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE2E8F0),
-      highlightColor: const Color(0xFFF8FAFC),
+      baseColor: PoolUpColors.raised,
+      highlightColor: PoolUpColors.border,
       child: Container(
         height: height,
         width: width ?? double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: PoolUpColors.raised,
           borderRadius: BorderRadius.circular(radius),
         ),
       ),

@@ -14,7 +14,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeClient();
   // Preload fonts (incl. emoji) so the first frames don't show boxes.
-  GoogleFonts.plusJakartaSans();
+  GoogleFonts.unbounded();
+  GoogleFonts.spaceGrotesk();
   GoogleFonts.inter();
   GoogleFonts.notoColorEmoji();
   try {

@@ -438,7 +438,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: PoolUpColors.raised,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: unlocked

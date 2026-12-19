@@ -224,7 +224,7 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: PoolUpColors.raised,
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: const [
                               BoxShadow(

@@ -258,7 +258,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: PoolUpColors.onLime,
                               ),
                             )
                           : const Text('Create account'),
@@ -282,7 +282,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: PoolUpColors.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: PoolUpColors.border),
             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,8 +10,7 @@ import '../data/errors.dart';
 import '../data/repo.dart' show useMock;
 import '../models/models.dart';
 import '../providers/app_providers.dart';
-import '../theme/app_theme.dart';
-import '../widgets/motion_widgets.dart';
+import '../design/metro.dart';
 import '../widgets/state_views.dart';
 
 class TodayRideScreen extends ConsumerStatefulWidget {
@@ -159,7 +159,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: PoolUpColors.danger,
+              backgroundColor: M.danger,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Cancel ride'),
@@ -202,6 +202,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: M.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -217,10 +218,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Complete Ride',
-                style: Theme.of(ctx).textTheme.headlineMedium,
-              ),
+              Text('Complete Ride', style: heading(22)),
               const SizedBox(height: 6),
               Text(
                 'Enter any extra toll or pickup detour km. The server computes the exact cost split.',
@@ -249,9 +247,9 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 ),
               ),
               const SizedBox(height: 20),
-              ElevatedButton(
+              LimeButton(
+                label: 'Submit & Complete',
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Submit & Complete'),
               ),
             ],
           ),
@@ -281,20 +279,51 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     }
   }
 
+  /// How many timeline stations are lit for the current ride status.
+  int get _litStations => switch (_ride?.status) {
+    RideStatus.completed => 4,
+    RideStatus.inProgress => 3,
+    RideStatus.scheduled
+        when _members.any((m) => m.status == MemberStatus.checkedIn) =>
+      2,
+    _ => 1,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final showDriverBar =
+        !_loading && _error == null && _ride != null && _driverMode;
     return Scaffold(
-      backgroundColor: PoolUpColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Today\'s Ride'),
+        backgroundColor: Colors.transparent,
+        title: Text('Today\'s Ride', style: heading(18)),
         actions: [
           IconButton(
             tooltip: 'Crew Details',
-            icon: const Icon(Icons.groups_outlined),
+            icon: const Icon(Icons.groups_outlined, color: M.textPrimary),
             onPressed: () => context.push('/crew/1'),
           ),
         ],
       ),
+      bottomNavigationBar: showDriverBar
+          ? SafeArea(
+              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: _ride!.status == RideStatus.scheduled
+                  ? LimeButton(
+                      label: 'Start Ride',
+                      icon: Icons.play_arrow_rounded,
+                      loading: _submitting,
+                      onPressed: _startRide,
+                    )
+                  : LimeButton(
+                      label: 'Complete Ride',
+                      icon: Icons.flag_rounded,
+                      loading: _submitting,
+                      onPressed: _openCompleteSheet,
+                    ),
+            )
+          : null,
       body: SafeArea(
         child: _loading
             ? const ListSkeleton(count: 3, itemHeight: 140)
@@ -309,7 +338,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 onAction: () => context.push('/plan/new'),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
                 children: [
                   if (useMock) ...[
                     SegmentedButton<bool>(
@@ -331,59 +360,56 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                     ),
                     const SizedBox(height: 16),
                   ],
-                  _FadeSlideIn(
-                    child: _PremiumCard(
+                  Enter(
+                    child: HairCard(
+                      glow: true,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              const _TintedIcon(
-                                icon: Icons.route_rounded,
-                                color: PoolUpColors.primaryGreen,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'TODAY\'S CREW',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1,
-                                        color: _muted,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _crew?.name ?? 'Today\'s ride',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                        color: _ink,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          Text('TODAY\'S CREW', style: overline()),
+                          const SizedBox(height: 6),
+                          Text(
+                            _crew?.name ?? 'Today\'s ride',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: heading(22),
                           ),
                           const SizedBox(height: 16),
-                          AnimatedRouteLine(
-                            pickup: _routeEnd(0),
-                            drop: _routeEnd(1),
+                          MetroLine(
+                            stations: [_routeEnd(0), _routeEnd(1)],
+                            lit: _ride!.status == RideStatus.completed ? 2 : 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Enter(
+                    index: 1,
+                    child: HairCard(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('RIDE STATUS', style: overline()),
+                          const SizedBox(height: 12),
+                          MetroLine(
+                            stations: const [
+                              'Booked',
+                              'Checked in',
+                              'On the way',
+                              'Arrived',
+                            ],
+                            lit: _litStations,
+                            moving: false,
                           ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _FadeSlideIn(
-                    delayMs: 120,
+                  Enter(
+                    index: 2,
                     child: _driverMode
                         ? _buildDriverView(context)
                         : _buildRiderView(context),
@@ -399,21 +425,16 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _PremiumCard(
+        HairCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'RIDE PIN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                        color: PoolUpColors.primaryGreenDark,
-                      ),
+                      style: overline(color: M.primaryGreen),
                     ),
                   ),
                   IconButton(
@@ -421,7 +442,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                     icon: const Icon(
                       Icons.copy_rounded,
                       size: 20,
-                      color: PoolUpColors.primaryGreenDark,
+                      color: M.primaryGreen,
                     ),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: ride.pin));
@@ -436,39 +457,23 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               const SizedBox(height: 8),
               Row(
                 children: [
-                  for (final d in ride.pin.split(''))
+                  for (final (i, d) in ride.pin.split('').indexed)
                     Expanded(
-                      child: Container(
-                        height: 76,
-                        margin: const EdgeInsets.symmetric(horizontal: 5),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: PoolUpColors.primaryGreenSoft,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: PoolUpColors.primaryGreen.withValues(
-                              alpha: 0.25,
-                            ),
-                          ),
-                        ),
+                      child: _FlapTile(
+                        index: i,
                         child: Text(
                           d,
-                          style: const TextStyle(
-                            fontSize: 40,
-                            fontWeight: FontWeight.w800,
-                            color: PoolUpColors.primaryGreenDark,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
+                          style: displayStyle(44, color: M.primaryGreen),
                         ),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Share this PIN with your crew to verify check-in',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: _muted),
+                style: heading(13, color: M.textMuted),
               ),
             ],
           ),
@@ -476,69 +481,41 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
         const SizedBox(height: 24),
         Row(
           children: [
-            const Expanded(
-              child: Text(
-                'Crew check-ins',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: _ink,
-                ),
-              ),
-            ),
+            Expanded(child: Text('Crew check-ins', style: heading(17))),
             Container(
               width: 8,
               height: 8,
               decoration: const BoxDecoration(
-                color: PoolUpColors.primaryGreen,
+                color: M.primaryGreen,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
-              'Live · 5s',
-              style: TextStyle(fontSize: 12, color: _muted),
-            ),
+            Text('LIVE · 5S', style: overline()),
           ],
         ),
         const SizedBox(height: 12),
-        _PremiumCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+        HairCard(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             children: [
               if (_members.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(16),
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Text(
                     'No crew members yet.',
-                    style: TextStyle(color: _muted),
+                    style: heading(14, color: M.textMuted),
                   ),
                 ),
-              for (var i = 0; i < _members.length; i++) ...[
-                if (i > 0)
-                  const Divider(
-                    height: 1,
-                    indent: 68,
-                    color: PoolUpColors.border,
-                  ),
-                _MemberRow(member: _members[i]),
-              ],
+              for (var i = 0; i < _members.length; i++)
+                _MemberStation(
+                  member: _members[i],
+                  isFirst: i == 0,
+                  isLast: i == _members.length - 1,
+                ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        if (ride.status == RideStatus.scheduled)
-          _PrimaryButton(
-            label: 'Start Ride',
-            icon: Icons.play_arrow_rounded,
-            onPressed: _submitting ? null : _startRide,
-          )
-        else
-          _PrimaryButton(
-            label: 'Complete Ride',
-            icon: Icons.flag_rounded,
-            onPressed: _submitting ? null : _openCompleteSheet,
-          ),
       ],
     );
   }
@@ -556,29 +533,26 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     final me = _members.where((m) => m.riderId == riderId).firstOrNull;
     final alreadyCheckedIn = me?.status == MemberStatus.checkedIn;
 
-    return _PremiumCard(
+    return HairCard(
+      glow: alreadyCheckedIn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              _TintedIcon(
-                icon: alreadyCheckedIn
+              Icon(
+                alreadyCheckedIn
                     ? Icons.check_circle_rounded
                     : Icons.pin_rounded,
-                color: PoolUpColors.primaryGreen,
+                color: M.primaryGreen,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   alreadyCheckedIn
                       ? 'You are checked in'
                       : 'Enter 4-digit Ride PIN',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: _ink,
-                  ),
+                  style: heading(18),
                 ),
               ),
             ],
@@ -588,7 +562,10 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             alreadyCheckedIn
                 ? 'Enjoy your commute with Sai Teja! Wait for the driver to complete the ride.'
                 : 'Ask your driver Sai Teja for today\'s Ride PIN (Demo PIN: ${_ride?.pin ?? '4829'}).',
-            style: const TextStyle(fontSize: 14, height: 1.4, color: _body),
+            style: heading(14, color: M.textMuted).copyWith(
+              fontWeight: FontWeight.w500,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 20),
           if (!alreadyCheckedIn) ...[
@@ -603,46 +580,27 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               child: Row(
                 children: List.generate(4, (i) {
                   return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: _FlapTile(
+                      index: i,
+                      borderColor: _pinError != null ? M.danger : null,
                       child: TextField(
                         controller: _pinControllers[i],
                         focusNode: _pinFocus[i],
                         textAlign: TextAlign.center,
                         maxLength: 1,
                         keyboardType: TextInputType.number,
+                        cursorColor: M.primaryGreen,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: _ink,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
+                        style: displayStyle(36, color: M.primaryGreen),
+                        decoration: const InputDecoration(
                           counterText: '',
-                          filled: true,
-                          fillColor: PoolUpColors.background,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 18,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(
-                              color: _pinError != null
-                                  ? PoolUpColors.danger
-                                  : PoolUpColors.border,
-                              width: 1.5,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: PoolUpColors.primaryGreen,
-                              width: 2,
-                            ),
-                          ),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          isCollapsed: true,
                         ),
                         onChanged: (v) {
                           if (v.isNotEmpty && i < 3) {
@@ -664,31 +622,29 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                   const Icon(
                     Icons.error_outline_rounded,
                     size: 18,
-                    color: PoolUpColors.danger,
+                    color: M.danger,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       _pinError!,
-                      style: const TextStyle(
-                        color: PoolUpColors.danger,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: heading(13, color: M.danger),
                     ),
                   ),
                 ],
               ),
             ],
             const SizedBox(height: 20),
-            _PrimaryButton(
+            LimeButton(
               label: _submitting ? 'Checking in...' : 'Check In',
               icon: Icons.how_to_reg_rounded,
-              onPressed: _submitting ? null : _checkIn,
+              loading: _submitting,
+              onPressed: _checkIn,
             ),
             const SizedBox(height: 8),
             Center(
               child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: M.textMuted),
                 onPressed: () {
                   final pin = _ride?.pin ?? '4829';
                   for (var i = 0; i < 4; i++) {
@@ -699,7 +655,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               ),
             ),
           ] else if (useMock) ...[
-            _PrimaryButton(
+            LimeButton(
               label: 'Simulate Ride Completion',
               icon: Icons.flag_rounded,
               onPressed: () async {
@@ -716,9 +672,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
           Center(
             child: TextButton.icon(
               onPressed: _submitting ? null : _cancelRide,
-              style: TextButton.styleFrom(
-                foregroundColor: PoolUpColors.danger,
-              ),
+              style: TextButton.styleFrom(foregroundColor: M.danger),
               icon: const Icon(Icons.event_busy_rounded, size: 18),
               label: const Text('Can\'t make it today?'),
             ),
@@ -729,200 +683,138 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   }
 }
 
-const _ink = Color(0xFF0F172A);
-const _body = Color(0xFF334155);
-const _muted = Color(0xFF64748B);
+/// Split-flap board tile: raised face, hairline, a thin split across the
+/// middle, flips in on rotateX once (staggered by [index]).
+class _FlapTile extends StatelessWidget {
+  const _FlapTile({required this.child, this.index = 0, this.borderColor});
 
-class _PremiumCard extends StatelessWidget {
   final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  const _PremiumCard({
-    required this.child,
-    this.padding = const EdgeInsets.all(20),
-  });
+  final int index;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
+    final tile = Container(
+      height: 84,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F0F172A),
-            blurRadius: 24,
-            offset: Offset(0, 8),
+        color: M.raised,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor ?? M.border),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Center(child: child),
+          const IgnorePointer(
+            child: Divider(height: 1, thickness: 1.5, color: M.background),
           ),
         ],
       ),
-      child: child,
     );
-  }
-}
-
-class _FadeSlideIn extends StatelessWidget {
-  final Widget child;
-  final int delayMs;
-
-  const _FadeSlideIn({required this.child, this.delayMs = 0});
-
-  @override
-  Widget build(BuildContext context) {
-    final total = 450 + delayMs;
+    if (reduceMotion(context)) return tile;
+    final total = 420 + 110 * index;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
+      tween: Tween(begin: 1, end: 0),
       duration: Duration(milliseconds: total),
-      curve: Interval(delayMs / total, 1, curve: Curves.easeOutCubic),
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 16 * (1 - t)),
-          child: child,
-        ),
+      curve: Interval(110 * index / total, 1, curve: Curves.easeOutBack),
+      builder: (_, t, c) => Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.001)
+          ..rotateX(t * math.pi / 2),
+        child: c,
       ),
-      child: child,
+      child: tile,
     );
   }
 }
 
-class _TintedIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-
-  const _TintedIcon({required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: color, size: 22),
-    );
-  }
-}
-
-class _PrimaryButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  const _PrimaryButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
+/// Crew member as a station on a vertical line.
+class _MemberStation extends StatelessWidget {
+  const _MemberStation({
+    required this.member,
+    required this.isFirst,
+    required this.isLast,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 56,
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: PoolUpColors.primaryGreen,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MemberRow extends StatelessWidget {
   final RideMember member;
-
-  const _MemberRow({required this.member});
+  final bool isFirst;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     final name = member.rider?.name ?? 'Rider ${member.riderId}';
-    final initials = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
-    final (label, color, icon) = switch (member.status) {
-      MemberStatus.checkedIn => (
-        'Checked in',
-        PoolUpColors.primaryGreenDark,
-        Icons.check_circle_rounded,
-      ),
-      MemberStatus.noShow => (
-        'No-show',
-        PoolUpColors.danger,
-        Icons.cancel_rounded,
-      ),
-      MemberStatus.cancelled => (
-        'Cancelled',
-        PoolUpColors.danger,
-        Icons.cancel_rounded,
-      ),
-      _ => ('Pending', const Color(0xFFF59E0B), Icons.schedule_rounded),
+    final (label, color) = switch (member.status) {
+      MemberStatus.checkedIn => ('Checked in', M.primaryGreen),
+      MemberStatus.noShow => ('No-show', M.danger),
+      MemberStatus.cancelled => ('Cancelled', M.danger),
+      _ => ('Pending', M.streakOrange),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    final filled = member.status == MemberStatus.checkedIn;
+    return IntrinsicHeight(
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: PoolUpColors.primaryGreenSoft,
-            child: Text(
-              initials.isEmpty ? 'R' : initials,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: PoolUpColors.primaryGreenDark,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: _ink,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+          SizedBox(
+            width: 52,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Icon(icon, size: 14, color: color),
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: color,
+                Column(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        width: 3,
+                        color: isFirst ? Colors.transparent : M.border,
+                      ),
+                    ),
+                    Expanded(
+                      child: Container(
+                        width: 3,
+                        color: isLast ? Colors.transparent : M.border,
+                      ),
+                    ),
+                  ],
+                ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: filled ? color : M.background,
+                    border: Border.all(color: color, width: 3),
+                    boxShadow: filled
+                        ? [
+                            BoxShadow(
+                              color: color.withAlpha(110),
+                              blurRadius: 12,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: heading(15),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SignalChip(label, color: color),
+                ],
+              ),
             ),
           ),
         ],
