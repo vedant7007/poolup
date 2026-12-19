@@ -1,0 +1,9 @@
+### Public transport fallback when no pool is found (approximate).
+class: TransitOption
+fields:
+  mode: String
+  title: String
+  detail: String
+  approxFare: double
+  approxMinutes: int
+  walkKm: double

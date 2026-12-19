@@ -1,0 +1,10 @@
+### Invite screen data. Rewards are PoolPoints, never cash.
+class: InviteInfo
+fields:
+  code: String
+  shareText: String
+  joined: int
+  goal: int
+  pointsEach: int
+  firstRideFuelShareFree: bool
+  joinedNames: List<String>

@@ -1,0 +1,13 @@
+### One SOS press on a live trip. tripKey is "ride:<id>" or "live:<id>".
+class: SosEvent
+table: sos_event
+fields:
+  tripKey: String
+  riderId: int
+  lat: double
+  lng: double
+  createdAt: DateTime
+  resolved: bool, default=false
+indexes:
+  sos_event_trip_idx:
+    fields: tripKey

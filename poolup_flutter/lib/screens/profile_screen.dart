@@ -731,6 +731,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         onTap: () => _editSettings(r),
                       ),
                       _SettingRow(
+                        icon: Icons.shield_outlined,
+                        title: ref.t('f_safety'),
+                        onTap: () => context.push('/safety'),
+                      ),
+                      _SettingRow(
+                        icon: Icons.directions_car_outlined,
+                        title: ref.t('f_ride_now'),
+                        onTap: () => context.push('/live'),
+                      ),
+                      _SettingRow(
+                        icon: Icons.group_add_outlined,
+                        title: ref.t('f_invite'),
+                        onTap: () => context.push('/invite'),
+                      ),
+                      _SettingRow(
                         icon: Icons.apartment_rounded,
                         title: ref.t('d_view_org'),
                         onTap: () => context.push('/org/${r.orgId ?? 1}'),

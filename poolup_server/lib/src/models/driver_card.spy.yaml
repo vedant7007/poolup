@@ -1,0 +1,21 @@
+### What a rider sees about a driver before accepting and during a ride.
+class: DriverCard
+fields:
+  riderId: int
+  name: String
+  gender: String?
+  phoneMasked: String
+  vehicle: VehicleType
+  vehicleMake: String?
+  vehicleModel: String?
+  vehicleColour: String?
+  plateNumber: String?
+  licenceVerified: bool
+  phoneVerified: bool
+  orgVerified: bool
+  orgName: String?
+  rating: double
+  ratingCount: int
+  totalRides: int
+  safetyScore: int
+  reliability: int

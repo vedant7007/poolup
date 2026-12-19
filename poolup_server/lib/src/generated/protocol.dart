@@ -14,9 +14,12 @@
 import 'package:poolup_server/src/generated/badge.dart' as _id6k7sjm;
 import 'package:poolup_server/src/generated/commute_plan.dart' as _ihcx7epa;
 import 'package:poolup_server/src/generated/dispute.dart' as _ip69cb0k;
+import 'package:poolup_server/src/generated/emergency_contact.dart'
+    as _iciqi9jf;
 import 'package:poolup_server/src/generated/join_request.dart' as _iaet8gx5;
 import 'package:poolup_server/src/generated/leaderboard_entry.dart'
     as _itkd9ibf;
+import 'package:poolup_server/src/generated/live_pool_view.dart' as _irxq19tx;
 import 'package:poolup_server/src/generated/match_result.dart' as _i8vot6v4;
 import 'package:poolup_server/src/generated/org.dart' as _ipyy4s7z;
 import 'package:poolup_server/src/generated/points_entry.dart' as _i74is5yo;
@@ -37,9 +40,16 @@ import 'crew.dart' as _i3jf2iu1;
 import 'dashboard.dart' as _iar7vmfg;
 import 'dispute.dart' as _i3t9u0j8;
 import 'dispute_status.dart' as _ix28q5s0;
+import 'driver_card.dart' as _ivb2azbi;
+import 'driver_profile.dart' as _ikad0745;
+import 'emergency_contact.dart' as _ix4iatm0;
+import 'helpline.dart' as _iwv4gkec;
 import 'impact_stats.dart' as _imo0i0bf;
+import 'invite_info.dart' as _iy9p32qd;
 import 'join_request.dart' as _iky4bv31;
 import 'leaderboard_entry.dart' as _ikawkn1p;
+import 'live_pool_view.dart' as _iyag24vw;
+import 'live_request.dart' as _ild3p8e7;
 import 'match_result.dart' as _iai9feud;
 import 'member_status.dart' as _iolegqnm;
 import 'nudge.dart' as _ii805qkz;
@@ -58,8 +68,13 @@ import 'ride_status.dart' as _i68drtv8;
 import 'ride_summary.dart' as _isdt0dzf;
 import 'rider.dart' as _ip9hsy4o;
 import 'rider_badge.dart' as _i7apsmnq;
+import 'sos_event.dart' as _i7f2funx;
+import 'sos_result.dart' as _i0g7545w;
 import 'split.dart' as _ixlvpu3w;
 import 'split_status.dart' as _iq9ucdy6;
+import 'transit_option.dart' as _igex4vmh;
+import 'trip_safety.dart' as _ijyzq6lb;
+import 'trip_share.dart' as _i7nlz6n7;
 import 'vehicle_type.dart' as _ipxcwtjv;
 import 'voice_prompt.dart' as _ifzfmkb5;
 export 'badge.dart';
@@ -69,9 +84,16 @@ export 'crew.dart';
 export 'dashboard.dart';
 export 'dispute.dart';
 export 'dispute_status.dart';
+export 'driver_card.dart';
+export 'driver_profile.dart';
+export 'emergency_contact.dart';
+export 'helpline.dart';
 export 'impact_stats.dart';
+export 'invite_info.dart';
 export 'join_request.dart';
 export 'leaderboard_entry.dart';
+export 'live_pool_view.dart';
+export 'live_request.dart';
 export 'match_result.dart';
 export 'member_status.dart';
 export 'nudge.dart';
@@ -90,8 +112,13 @@ export 'ride_status.dart';
 export 'ride_summary.dart';
 export 'rider.dart';
 export 'rider_badge.dart';
+export 'sos_event.dart';
+export 'sos_result.dart';
 export 'split.dart';
 export 'split_status.dart';
+export 'transit_option.dart';
+export 'trip_safety.dart';
+export 'trip_share.dart';
 export 'vehicle_type.dart';
 export 'voice_prompt.dart';
 
@@ -115,9 +142,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iar7vmfg.Dashboard>,
           _is.getType<_i3t9u0j8.Dispute>,
           _is.getType<_ix28q5s0.DisputeStatus>,
+          _is.getType<_ivb2azbi.DriverCard>,
+          _is.getType<_ikad0745.DriverProfile>,
+          _is.getType<_ix4iatm0.EmergencyContact>,
+          _is.getType<_iwv4gkec.Helpline>,
           _is.getType<_imo0i0bf.ImpactStats>,
+          _is.getType<_iy9p32qd.InviteInfo>,
           _is.getType<_iky4bv31.JoinRequest>,
           _is.getType<_ikawkn1p.LeaderboardEntry>,
+          _is.getType<_iyag24vw.LivePoolView>,
+          _is.getType<_ild3p8e7.LiveRequest>,
           _is.getType<_iai9feud.MatchResult>,
           _is.getType<_iolegqnm.MemberStatus>,
           _is.getType<_ii805qkz.Nudge>,
@@ -136,8 +170,13 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_isdt0dzf.RideSummary>,
           _is.getType<_ip9hsy4o.Rider>,
           _is.getType<_i7apsmnq.RiderBadge>,
+          _is.getType<_i7f2funx.SosEvent>,
+          _is.getType<_i0g7545w.SosResult>,
           _is.getType<_ixlvpu3w.Split>,
           _is.getType<_iq9ucdy6.SplitStatus>,
+          _is.getType<_igex4vmh.TransitOption>,
+          _is.getType<_ijyzq6lb.TripSafety>,
+          _is.getType<_i7nlz6n7.TripShare>,
           _is.getType<_ipxcwtjv.VehicleType>,
           _is.getType<_ifzfmkb5.VoicePrompt>,
           _is.getType<_i55tj3uz.Badge?>,
@@ -147,9 +186,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iar7vmfg.Dashboard?>,
           _is.getType<_i3t9u0j8.Dispute?>,
           _is.getType<_ix28q5s0.DisputeStatus?>,
+          _is.getType<_ivb2azbi.DriverCard?>,
+          _is.getType<_ikad0745.DriverProfile?>,
+          _is.getType<_ix4iatm0.EmergencyContact?>,
+          _is.getType<_iwv4gkec.Helpline?>,
           _is.getType<_imo0i0bf.ImpactStats?>,
+          _is.getType<_iy9p32qd.InviteInfo?>,
           _is.getType<_iky4bv31.JoinRequest?>,
           _is.getType<_ikawkn1p.LeaderboardEntry?>,
+          _is.getType<_iyag24vw.LivePoolView?>,
+          _is.getType<_ild3p8e7.LiveRequest?>,
           _is.getType<_iai9feud.MatchResult?>,
           _is.getType<_iolegqnm.MemberStatus?>,
           _is.getType<_ii805qkz.Nudge?>,
@@ -168,14 +214,23 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_isdt0dzf.RideSummary?>,
           _is.getType<_ip9hsy4o.Rider?>,
           _is.getType<_i7apsmnq.RiderBadge?>,
+          _is.getType<_i7f2funx.SosEvent?>,
+          _is.getType<_i0g7545w.SosResult?>,
           _is.getType<_ixlvpu3w.Split?>,
           _is.getType<_iq9ucdy6.SplitStatus?>,
+          _is.getType<_igex4vmh.TransitOption?>,
+          _is.getType<_ijyzq6lb.TripSafety?>,
+          _is.getType<_i7nlz6n7.TripShare?>,
           _is.getType<_ipxcwtjv.VehicleType?>,
           _is.getType<_ifzfmkb5.VoicePrompt?>,
           _is.getType<List<int>>,
           _is.getType<List<_ii805qkz.Nudge>>,
           _is.getType<List<_ipwrhial.QuestProgress>>,
+          _is.getType<List<String>>,
+          _is.getType<List<_igex4vmh.TransitOption>>,
           _is.getType<List<_i55tj3uz.Badge>>,
+          _is.getType<List<_ix4iatm0.EmergencyContact>>,
+          _is.getType<List<_iwv4gkec.Helpline>>,
           _is.getType<Map<String, double>>,
           _is.getType<List<_ipyy4s7z.Org>>,
           _is.getType<List<_iaet8gx5.JoinRequest>>,
@@ -186,6 +241,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_is8j8273.QuestProgress>>,
           _is.getType<List<_itkd9ibf.LeaderboardEntry>>,
           _is.getType<List<_iuooi4n2.Reward>>,
+          _is.getType<List<_irxq19tx.LivePoolView>>,
           _is.getType<List<_ibnp59p5.Split>>,
           _is.getType<List<_ip69cb0k.Dispute>>,
           _is.getType<List<_ihcx7epa.CommutePlan>>,
@@ -193,6 +249,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i8gyabhw.RideSummary>>,
           _is.getType<List<_i5f0dm2j.Ride>>,
           _is.getType<List<_ihwbe0zi.RideMember>>,
+          _is.getType<List<_iciqi9jf.EmergencyContact>>,
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
@@ -203,9 +260,16 @@ class Protocol extends _is.DatabaseSerializationManager
           'Dashboard',
           'Dispute',
           'DisputeStatus',
+          'DriverCard',
+          'DriverProfile',
+          'EmergencyContact',
+          'Helpline',
           'ImpactStats',
+          'InviteInfo',
           'JoinRequest',
           'LeaderboardEntry',
+          'LivePoolView',
+          'LiveRequest',
           'MatchResult',
           'MemberStatus',
           'Nudge',
@@ -224,8 +288,13 @@ class Protocol extends _is.DatabaseSerializationManager
           'RideSummary',
           'Rider',
           'RiderBadge',
+          'SosEvent',
+          'SosResult',
           'Split',
           'SplitStatus',
+          'TransitOption',
+          'TripSafety',
+          'TripShare',
           'VehicleType',
           'VoicePrompt',
         ],
@@ -561,6 +630,179 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'driver_profile',
+      dartName: 'DriverProfile',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'vehicleMake',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'vehicleModel',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'vehicleColour',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'plateNumber',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'licenceVerified',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'phoneVerified',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ratingSum',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ratingCount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'safetyScore',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '90',
+        ),
+        _isp.ColumnDefinition(
+          name: 'maxSpeedKmh',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'overspeedEvents',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'drivingNowUntil',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'driver_profile_rider_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'riderId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'emergency_contact',
+      dartName: 'EmergencyContact',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'phone',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'relation',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'emergency_contact_rider_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'riderId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'join_request',
       dartName: 'JoinRequest',
       schema: 'public',
@@ -606,6 +848,148 @@ class Protocol extends _is.DatabaseSerializationManager
       ],
       foreignKeys: [],
       indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'live_request',
+      dartName: 'LiveRequest',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'fromLabel',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'fromLat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'fromLng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'toLabel',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'toLat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'toLng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'expiresAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'driverId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'driverPlanId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'acceptedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'etaMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'estShare',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shareToken',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'live_request_status_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'status',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'live_request_rider_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'riderId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1311,6 +1695,75 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'sos_event',
+      dartName: 'SosEvent',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tripKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'resolved',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'sos_event_trip_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tripKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'split',
       dartName: 'Split',
       schema: 'public',
@@ -1370,6 +1823,186 @@ class Protocol extends _is.DatabaseSerializationManager
       indexes: [],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'trip_safety',
+      dartName: 'TripSafety',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tripKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'driverId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastLat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastLng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastSpeedKmh',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'maxSpeedKmh',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'overspeedSince',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'overspeedActive',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'overspeedEvents',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'flagged',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sosCount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ended',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'trip_safety_key_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tripKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'trip_share',
+      dartName: 'TripShare',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'token',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tripKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'trip_share_token_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'token',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
   ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -1417,14 +2050,35 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ix28q5s0.DisputeStatus) {
       return _ix28q5s0.DisputeStatus.fromJson(data) as T;
     }
+    if (t == _ivb2azbi.DriverCard) {
+      return _ivb2azbi.DriverCard.fromJson(data) as T;
+    }
+    if (t == _ikad0745.DriverProfile) {
+      return _ikad0745.DriverProfile.fromJson(data) as T;
+    }
+    if (t == _ix4iatm0.EmergencyContact) {
+      return _ix4iatm0.EmergencyContact.fromJson(data) as T;
+    }
+    if (t == _iwv4gkec.Helpline) {
+      return _iwv4gkec.Helpline.fromJson(data) as T;
+    }
     if (t == _imo0i0bf.ImpactStats) {
       return _imo0i0bf.ImpactStats.fromJson(data) as T;
+    }
+    if (t == _iy9p32qd.InviteInfo) {
+      return _iy9p32qd.InviteInfo.fromJson(data) as T;
     }
     if (t == _iky4bv31.JoinRequest) {
       return _iky4bv31.JoinRequest.fromJson(data) as T;
     }
     if (t == _ikawkn1p.LeaderboardEntry) {
       return _ikawkn1p.LeaderboardEntry.fromJson(data) as T;
+    }
+    if (t == _iyag24vw.LivePoolView) {
+      return _iyag24vw.LivePoolView.fromJson(data) as T;
+    }
+    if (t == _ild3p8e7.LiveRequest) {
+      return _ild3p8e7.LiveRequest.fromJson(data) as T;
     }
     if (t == _iai9feud.MatchResult) {
       return _iai9feud.MatchResult.fromJson(data) as T;
@@ -1480,11 +2134,26 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i7apsmnq.RiderBadge) {
       return _i7apsmnq.RiderBadge.fromJson(data) as T;
     }
+    if (t == _i7f2funx.SosEvent) {
+      return _i7f2funx.SosEvent.fromJson(data) as T;
+    }
+    if (t == _i0g7545w.SosResult) {
+      return _i0g7545w.SosResult.fromJson(data) as T;
+    }
     if (t == _ixlvpu3w.Split) {
       return _ixlvpu3w.Split.fromJson(data) as T;
     }
     if (t == _iq9ucdy6.SplitStatus) {
       return _iq9ucdy6.SplitStatus.fromJson(data) as T;
+    }
+    if (t == _igex4vmh.TransitOption) {
+      return _igex4vmh.TransitOption.fromJson(data) as T;
+    }
+    if (t == _ijyzq6lb.TripSafety) {
+      return _ijyzq6lb.TripSafety.fromJson(data) as T;
+    }
+    if (t == _i7nlz6n7.TripShare) {
+      return _i7nlz6n7.TripShare.fromJson(data) as T;
     }
     if (t == _ipxcwtjv.VehicleType) {
       return _ipxcwtjv.VehicleType.fromJson(data) as T;
@@ -1514,8 +2183,25 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _ix28q5s0.DisputeStatus.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_ivb2azbi.DriverCard?>()) {
+      return (data != null ? _ivb2azbi.DriverCard.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikad0745.DriverProfile?>()) {
+      return (data != null ? _ikad0745.DriverProfile.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ix4iatm0.EmergencyContact?>()) {
+      return (data != null ? _ix4iatm0.EmergencyContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_iwv4gkec.Helpline?>()) {
+      return (data != null ? _iwv4gkec.Helpline.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_imo0i0bf.ImpactStats?>()) {
       return (data != null ? _imo0i0bf.ImpactStats.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iy9p32qd.InviteInfo?>()) {
+      return (data != null ? _iy9p32qd.InviteInfo.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iky4bv31.JoinRequest?>()) {
       return (data != null ? _iky4bv31.JoinRequest.fromJson(data) : null) as T;
@@ -1523,6 +2209,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ikawkn1p.LeaderboardEntry?>()) {
       return (data != null ? _ikawkn1p.LeaderboardEntry.fromJson(data) : null)
           as T;
+    }
+    if (t == _is.getType<_iyag24vw.LivePoolView?>()) {
+      return (data != null ? _iyag24vw.LivePoolView.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ild3p8e7.LiveRequest?>()) {
+      return (data != null ? _ild3p8e7.LiveRequest.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iai9feud.MatchResult?>()) {
       return (data != null ? _iai9feud.MatchResult.fromJson(data) : null) as T;
@@ -1580,11 +2272,27 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i7apsmnq.RiderBadge?>()) {
       return (data != null ? _i7apsmnq.RiderBadge.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i7f2funx.SosEvent?>()) {
+      return (data != null ? _i7f2funx.SosEvent.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i0g7545w.SosResult?>()) {
+      return (data != null ? _i0g7545w.SosResult.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ixlvpu3w.Split?>()) {
       return (data != null ? _ixlvpu3w.Split.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iq9ucdy6.SplitStatus?>()) {
       return (data != null ? _iq9ucdy6.SplitStatus.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_igex4vmh.TransitOption?>()) {
+      return (data != null ? _igex4vmh.TransitOption.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ijyzq6lb.TripSafety?>()) {
+      return (data != null ? _ijyzq6lb.TripSafety.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i7nlz6n7.TripShare?>()) {
+      return (data != null ? _i7nlz6n7.TripShare.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ipxcwtjv.VehicleType?>()) {
       return (data != null ? _ipxcwtjv.VehicleType.fromJson(data) : null) as T;
@@ -1605,8 +2313,29 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_igex4vmh.TransitOption>) {
+      return (data as List)
+              .map((e) => deserialize<_igex4vmh.TransitOption>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i55tj3uz.Badge>) {
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_ix4iatm0.EmergencyContact>) {
+      return (data as List)
+              .map((e) => deserialize<_ix4iatm0.EmergencyContact>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iwv4gkec.Helpline>) {
+      return (data as List)
+              .map((e) => deserialize<_iwv4gkec.Helpline>(e))
+              .toList()
           as T;
     }
     if (t == Map<String, double>) {
@@ -1663,6 +2392,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_irxq19tx.LivePoolView>) {
+      return (data as List)
+              .map((e) => deserialize<_irxq19tx.LivePoolView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ibnp59p5.Split>) {
       return (data as List).map((e) => deserialize<_ibnp59p5.Split>(e)).toList()
           as T;
@@ -1701,6 +2436,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_iciqi9jf.EmergencyContact>) {
+      return (data as List)
+              .map((e) => deserialize<_iciqi9jf.EmergencyContact>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -1723,9 +2464,16 @@ class Protocol extends _is.DatabaseSerializationManager
       _iar7vmfg.Dashboard => 'Dashboard',
       _i3t9u0j8.Dispute => 'Dispute',
       _ix28q5s0.DisputeStatus => 'DisputeStatus',
+      _ivb2azbi.DriverCard => 'DriverCard',
+      _ikad0745.DriverProfile => 'DriverProfile',
+      _ix4iatm0.EmergencyContact => 'EmergencyContact',
+      _iwv4gkec.Helpline => 'Helpline',
       _imo0i0bf.ImpactStats => 'ImpactStats',
+      _iy9p32qd.InviteInfo => 'InviteInfo',
       _iky4bv31.JoinRequest => 'JoinRequest',
       _ikawkn1p.LeaderboardEntry => 'LeaderboardEntry',
+      _iyag24vw.LivePoolView => 'LivePoolView',
+      _ild3p8e7.LiveRequest => 'LiveRequest',
       _iai9feud.MatchResult => 'MatchResult',
       _iolegqnm.MemberStatus => 'MemberStatus',
       _ii805qkz.Nudge => 'Nudge',
@@ -1744,8 +2492,13 @@ class Protocol extends _is.DatabaseSerializationManager
       _isdt0dzf.RideSummary => 'RideSummary',
       _ip9hsy4o.Rider => 'Rider',
       _i7apsmnq.RiderBadge => 'RiderBadge',
+      _i7f2funx.SosEvent => 'SosEvent',
+      _i0g7545w.SosResult => 'SosResult',
       _ixlvpu3w.Split => 'Split',
       _iq9ucdy6.SplitStatus => 'SplitStatus',
+      _igex4vmh.TransitOption => 'TransitOption',
+      _ijyzq6lb.TripSafety => 'TripSafety',
+      _i7nlz6n7.TripShare => 'TripShare',
       _ipxcwtjv.VehicleType => 'VehicleType',
       _ifzfmkb5.VoicePrompt => 'VoicePrompt',
       _ => null,
@@ -1776,12 +2529,26 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Dispute';
       case _ix28q5s0.DisputeStatus():
         return 'DisputeStatus';
+      case _ivb2azbi.DriverCard():
+        return 'DriverCard';
+      case _ikad0745.DriverProfile():
+        return 'DriverProfile';
+      case _ix4iatm0.EmergencyContact():
+        return 'EmergencyContact';
+      case _iwv4gkec.Helpline():
+        return 'Helpline';
       case _imo0i0bf.ImpactStats():
         return 'ImpactStats';
+      case _iy9p32qd.InviteInfo():
+        return 'InviteInfo';
       case _iky4bv31.JoinRequest():
         return 'JoinRequest';
       case _ikawkn1p.LeaderboardEntry():
         return 'LeaderboardEntry';
+      case _iyag24vw.LivePoolView():
+        return 'LivePoolView';
+      case _ild3p8e7.LiveRequest():
+        return 'LiveRequest';
       case _iai9feud.MatchResult():
         return 'MatchResult';
       case _iolegqnm.MemberStatus():
@@ -1818,10 +2585,20 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Rider';
       case _i7apsmnq.RiderBadge():
         return 'RiderBadge';
+      case _i7f2funx.SosEvent():
+        return 'SosEvent';
+      case _i0g7545w.SosResult():
+        return 'SosResult';
       case _ixlvpu3w.Split():
         return 'Split';
       case _iq9ucdy6.SplitStatus():
         return 'SplitStatus';
+      case _igex4vmh.TransitOption():
+        return 'TransitOption';
+      case _ijyzq6lb.TripSafety():
+        return 'TripSafety';
+      case _i7nlz6n7.TripShare():
+        return 'TripShare';
       case _ipxcwtjv.VehicleType():
         return 'VehicleType';
       case _ifzfmkb5.VoicePrompt():
@@ -1861,14 +2638,35 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'DisputeStatus') {
       return deserialize<_ix28q5s0.DisputeStatus>(data['data']);
     }
+    if (dataClassName == 'DriverCard') {
+      return deserialize<_ivb2azbi.DriverCard>(data['data']);
+    }
+    if (dataClassName == 'DriverProfile') {
+      return deserialize<_ikad0745.DriverProfile>(data['data']);
+    }
+    if (dataClassName == 'EmergencyContact') {
+      return deserialize<_ix4iatm0.EmergencyContact>(data['data']);
+    }
+    if (dataClassName == 'Helpline') {
+      return deserialize<_iwv4gkec.Helpline>(data['data']);
+    }
     if (dataClassName == 'ImpactStats') {
       return deserialize<_imo0i0bf.ImpactStats>(data['data']);
+    }
+    if (dataClassName == 'InviteInfo') {
+      return deserialize<_iy9p32qd.InviteInfo>(data['data']);
     }
     if (dataClassName == 'JoinRequest') {
       return deserialize<_iky4bv31.JoinRequest>(data['data']);
     }
     if (dataClassName == 'LeaderboardEntry') {
       return deserialize<_ikawkn1p.LeaderboardEntry>(data['data']);
+    }
+    if (dataClassName == 'LivePoolView') {
+      return deserialize<_iyag24vw.LivePoolView>(data['data']);
+    }
+    if (dataClassName == 'LiveRequest') {
+      return deserialize<_ild3p8e7.LiveRequest>(data['data']);
     }
     if (dataClassName == 'MatchResult') {
       return deserialize<_iai9feud.MatchResult>(data['data']);
@@ -1924,11 +2722,26 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'RiderBadge') {
       return deserialize<_i7apsmnq.RiderBadge>(data['data']);
     }
+    if (dataClassName == 'SosEvent') {
+      return deserialize<_i7f2funx.SosEvent>(data['data']);
+    }
+    if (dataClassName == 'SosResult') {
+      return deserialize<_i0g7545w.SosResult>(data['data']);
+    }
     if (dataClassName == 'Split') {
       return deserialize<_ixlvpu3w.Split>(data['data']);
     }
     if (dataClassName == 'SplitStatus') {
       return deserialize<_iq9ucdy6.SplitStatus>(data['data']);
+    }
+    if (dataClassName == 'TransitOption') {
+      return deserialize<_igex4vmh.TransitOption>(data['data']);
+    }
+    if (dataClassName == 'TripSafety') {
+      return deserialize<_ijyzq6lb.TripSafety>(data['data']);
+    }
+    if (dataClassName == 'TripShare') {
+      return deserialize<_i7nlz6n7.TripShare>(data['data']);
     }
     if (dataClassName == 'VehicleType') {
       return deserialize<_ipxcwtjv.VehicleType>(data['data']);
@@ -1962,8 +2775,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return _i3jf2iu1.Crew.t;
       case _i3t9u0j8.Dispute:
         return _i3t9u0j8.Dispute.t;
+      case _ikad0745.DriverProfile:
+        return _ikad0745.DriverProfile.t;
+      case _ix4iatm0.EmergencyContact:
+        return _ix4iatm0.EmergencyContact.t;
       case _iky4bv31.JoinRequest:
         return _iky4bv31.JoinRequest.t;
+      case _ild3p8e7.LiveRequest:
+        return _ild3p8e7.LiveRequest.t;
       case _i39vs1pn.Org:
         return _i39vs1pn.Org.t;
       case _if2q0175.PointsEntry:
@@ -1982,8 +2801,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ip9hsy4o.Rider.t;
       case _i7apsmnq.RiderBadge:
         return _i7apsmnq.RiderBadge.t;
+      case _i7f2funx.SosEvent:
+        return _i7f2funx.SosEvent.t;
       case _ixlvpu3w.Split:
         return _ixlvpu3w.Split.t;
+      case _ijyzq6lb.TripSafety:
+        return _ijyzq6lb.TripSafety.t;
+      case _i7nlz6n7.TripShare:
+        return _i7nlz6n7.TripShare.t;
     }
     return null;
   }

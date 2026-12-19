@@ -703,4 +703,81 @@ class ApiRepo implements Repo {
 
   @override
   Future<Map<String, double>> adminMetrics() => client.admin.metrics();
+
+  // ---------- live pool and safety ----------
+  @override
+  Future<p.LivePoolView> liveRequestNow(
+    int riderId,
+    String fromLabel,
+    double fromLat,
+    double fromLng,
+    String toLabel,
+    double toLat,
+    double toLng,
+  ) => client.live.requestNow(
+    riderId,
+    fromLabel,
+    fromLat,
+    fromLng,
+    toLabel,
+    toLat,
+    toLng,
+  );
+
+  @override
+  Future<p.LivePoolView> liveStatus(int riderId, int requestId) =>
+      client.live.status(riderId, requestId);
+
+  @override
+  Future<p.LivePoolView?> liveCurrent(int riderId) =>
+      client.live.current(riderId);
+
+  @override
+  Future<p.LivePoolView> liveCancel(int riderId, int requestId) =>
+      client.live.cancel(riderId, requestId);
+
+  @override
+  Future<List<p.LivePoolView>> liveOpenForDriver(int driverId) =>
+      client.live.openForDriver(driverId);
+
+  @override
+  Future<p.LivePoolView> liveAccept(int driverId, int requestId) =>
+      client.live.accept(driverId, requestId);
+
+  @override
+  Future<List<p.EmergencyContact>> emergencyContacts(int riderId) =>
+      client.safety.contacts(riderId);
+
+  @override
+  Future<List<p.EmergencyContact>> addEmergencyContact(
+    int riderId,
+    String name,
+    String phone,
+    String? relation,
+  ) => client.safety.addContact(riderId, name, phone, relation);
+
+  @override
+  Future<List<p.EmergencyContact>> removeEmergencyContact(
+    int riderId,
+    int contactId,
+  ) => client.safety.removeContact(riderId, contactId);
+
+  @override
+  Future<p.SosResult> sos(
+    int riderId,
+    String tripKey,
+    double lat,
+    double lng,
+  ) => client.safety.sos(riderId, tripKey, lat, lng);
+
+  @override
+  Future<p.TripShare> shareTrip(int riderId, String tripKey) =>
+      client.safety.shareTrip(riderId, tripKey);
+
+  @override
+  Future<p.DriverCard> driverCard(int driverId) =>
+      client.safety.driverCard(driverId);
+
+  @override
+  Future<p.InviteInfo> invite(int riderId) => client.safety.invite(riderId);
 }

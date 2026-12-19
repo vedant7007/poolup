@@ -55,6 +55,42 @@ class Seed {
   /// Deletes every PoolUp row, children before parents.
   static Future<void> wipe(Session session, Transaction tx) async {
     final all = Constant.bool(true);
+    await SosEvent.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
+    await TripShare.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
+    await TripSafety.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
+    await LiveRequest.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
+    await EmergencyContact.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
+    await DriverProfile.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
     await Dispute.db.deleteWhere(
       session,
       where: (_) => all,
@@ -349,6 +385,17 @@ class _RiderDef {
     this.reliability = Rules.reliabilityStart,
   });
 }
+
+/// (car make, car model, bike make, bike model) for seeded driver cards.
+const _vehicles = [
+  ('Maruti Suzuki', 'Swift', 'Honda', 'Activa 6G'),
+  ('Hyundai', 'i20', 'Bajaj', 'Pulsar 150'),
+  ('Tata', 'Nexon', 'TVS', 'Jupiter'),
+  ('Honda', 'City', 'Royal Enfield', 'Classic 350'),
+  ('Kia', 'Seltos', 'Hero', 'Splendor Plus'),
+];
+const _colours = ['White', 'Silver', 'Grey', 'Blue', 'Red', 'Black'];
+const _series = ['EK', 'FA', 'EZ', 'GB', 'HC', 'ED'];
 
 const _none = VehicleType.none,
     _bike = VehicleType.bike,
@@ -783,6 +830,69 @@ class _Builder {
       );
     }
     await Rider.db.update(session, updated, transaction: tx);
+    await _safetyData(riderIds);
+  }
+
+  /// Driver cards for everyone with a vehicle, Ravi's emergency contacts
+  /// and one open live request (Ananya, Kompally to CMRTC) for the demo.
+  Future<void> _safetyData(List<int> riderIds) async {
+    final profiles = <DriverProfile>[];
+    for (var i = 0; i < _riders.length; i++) {
+      final def = _riders[i];
+      if (def.vehicle == _none) continue;
+      final car = def.vehicle == _car;
+      final v = _vehicles[i % _vehicles.length];
+      final ratings = 6 + (i * 5) % 30;
+      profiles.add(
+        DriverProfile(
+          riderId: riderIds[i],
+          vehicleMake: car ? v.$1 : v.$3,
+          vehicleModel: car ? v.$2 : v.$4,
+          vehicleColour: _colours[i % _colours.length],
+          plateNumber:
+              'TS ${((8 + i * 3) % 40 + 1).toString().padLeft(2, '0')} '
+              '${_series[i % _series.length]} ${((1000 + i * 731) % 9000).toString().padLeft(4, '0')}',
+          licenceVerified: i % 5 != 4,
+          phoneVerified: true,
+          ratingSum: ratings * (4.9 - (i % 4) * 0.15),
+          ratingCount: ratings,
+          safetyScore: 96 - (i % 4) * 3,
+        ),
+      );
+    }
+    await DriverProfile.db.insert(session, profiles, transaction: tx);
+    await EmergencyContact.db.insert(session, [
+      EmergencyContact(
+        riderId: riderIds[_ravi],
+        name: 'Lakshmi Kumar',
+        phone: '9849012345',
+        relation: 'Mother',
+      ),
+      EmergencyContact(
+        riderId: riderIds[_ravi],
+        name: 'Suresh Kumar',
+        phone: '9848022338',
+        relation: 'Brother',
+      ),
+    ], transaction: tx);
+    final from = Seed.places['Kompally']!;
+    final to = Seed.places['CMRTC']!;
+    await LiveRequest.db.insertRow(
+      session,
+      LiveRequest(
+        riderId: riderIds[_ananya],
+        fromLabel: 'Kompally',
+        fromLat: from.$1,
+        fromLng: from.$2,
+        toLabel: 'CMR Technical Campus',
+        toLat: to.$1,
+        toLng: to.$2,
+        status: 'searching',
+        createdAt: now,
+        expiresAt: now.add(const Duration(minutes: 20)),
+      ),
+      transaction: tx,
+    );
   }
 
   /// UTC instant for [minutes] after midnight IST on [day].

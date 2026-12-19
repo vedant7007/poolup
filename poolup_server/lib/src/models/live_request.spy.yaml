@@ -1,0 +1,26 @@
+### "I need a ride now": valid for 20 minutes, first driver to accept wins.
+### status: searching | accepted | expired | cancelled | completed
+class: LiveRequest
+table: live_request
+fields:
+  riderId: int
+  fromLabel: String
+  fromLat: double
+  fromLng: double
+  toLabel: String
+  toLat: double
+  toLng: double
+  status: String
+  createdAt: DateTime
+  expiresAt: DateTime
+  driverId: int?
+  driverPlanId: int?
+  acceptedAt: DateTime?
+  etaMinutes: int?
+  estShare: double, default=0
+  shareToken: String?
+indexes:
+  live_request_status_idx:
+    fields: status
+  live_request_rider_idx:
+    fields: riderId

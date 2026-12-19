@@ -1,0 +1,7 @@
+### Returned by an SOS press. The app never auto-dials.
+class: SosResult
+fields:
+  event: SosEvent
+  contacts: List<EmergencyContact>
+  helplines: List<Helpline>
+  shareToken: String

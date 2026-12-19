@@ -18,9 +18,11 @@ import '../endpoints/admin_endpoint.dart' as _i5t1w2d2;
 import '../endpoints/auth_endpoint.dart' as _iyggisn2;
 import '../endpoints/crew_endpoint.dart' as _i9rf49bq;
 import '../endpoints/game_endpoint.dart' as _iqgqz3a4;
+import '../endpoints/live_endpoint.dart' as _ixgr9pqx;
 import '../endpoints/payment_endpoint.dart' as _i529mnhp;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/ride_endpoint.dart' as _irslfrr6;
+import '../endpoints/safety_endpoint.dart' as _ipwa84iq;
 import '../endpoints/voice_endpoint.dart' as _iq0gswfc;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -56,6 +58,12 @@ class Endpoints extends _is.EndpointDispatch {
           'game',
           null,
         ),
+      'live': _ixgr9pqx.LiveEndpoint()
+        ..initialize(
+          server,
+          'live',
+          null,
+        ),
       'payment': _i529mnhp.PaymentEndpoint()
         ..initialize(
           server,
@@ -72,6 +80,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'ride',
+          null,
+        ),
+      'safety': _ipwa84iq.SafetyEndpoint()
+        ..initialize(
+          server,
+          'safety',
           null,
         ),
       'voice': _iq0gswfc.VoiceEndpoint()
@@ -689,6 +703,256 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['live'] = _is.EndpointConnector(
+      name: 'live',
+      endpoint: endpoints['live']!,
+      methodConnectors: {
+        'requestNow': _is.MethodConnector(
+          name: 'requestNow',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'fromLabel': _is.ParameterDescription(
+              name: 'fromLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fromLat': _is.ParameterDescription(
+              name: 'fromLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'fromLng': _is.ParameterDescription(
+              name: 'fromLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'toLabel': _is.ParameterDescription(
+              name: 'toLabel',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'toLat': _is.ParameterDescription(
+              name: 'toLat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'toLng': _is.ParameterDescription(
+              name: 'toLng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['live'] as _ixgr9pqx.LiveEndpoint).requestNow(
+                    session,
+                    params['riderId'],
+                    params['fromLabel'],
+                    params['fromLat'],
+                    params['fromLng'],
+                    params['toLabel'],
+                    params['toLat'],
+                    params['toLng'],
+                  ),
+        ),
+        'status': _is.MethodConnector(
+          name: 'status',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).status(
+                session,
+                params['riderId'],
+                params['requestId'],
+              ),
+        ),
+        'current': _is.MethodConnector(
+          name: 'current',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).current(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'cancel': _is.MethodConnector(
+          name: 'cancel',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).cancel(
+                session,
+                params['riderId'],
+                params['requestId'],
+              ),
+        ),
+        'setDrivingNow': _is.MethodConnector(
+          name: 'setDrivingNow',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'on': _is.ParameterDescription(
+              name: 'on',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['live'] as _ixgr9pqx.LiveEndpoint).setDrivingNow(
+                    session,
+                    params['driverId'],
+                    params['on'],
+                  ),
+        ),
+        'openForDriver': _is.MethodConnector(
+          name: 'openForDriver',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['live'] as _ixgr9pqx.LiveEndpoint).openForDriver(
+                    session,
+                    params['driverId'],
+                  ),
+        ),
+        'accept': _is.MethodConnector(
+          name: 'accept',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).accept(
+                session,
+                params['driverId'],
+                params['requestId'],
+              ),
+        ),
+        'complete': _is.MethodConnector(
+          name: 'complete',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).complete(
+                session,
+                params['riderId'],
+                params['requestId'],
+              ),
+        ),
+        'rateDriver': _is.MethodConnector(
+          name: 'rateDriver',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'stars': _is.ParameterDescription(
+              name: 'stars',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['live'] as _ixgr9pqx.LiveEndpoint).rateDriver(
+                    session,
+                    params['riderId'],
+                    params['requestId'],
+                    params['stars'],
+                  ),
+        ),
+      },
+    );
     connectors['payment'] = _is.EndpointConnector(
       name: 'payment',
       endpoint: endpoints['payment']!,
@@ -1223,6 +1487,284 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 params['rideId'],
               ),
+        ),
+      },
+    );
+    connectors['safety'] = _is.EndpointConnector(
+      name: 'safety',
+      endpoint: endpoints['safety']!,
+      methodConnectors: {
+        'contacts': _is.MethodConnector(
+          name: 'contacts',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).contacts(
+                    session,
+                    params['riderId'],
+                  ),
+        ),
+        'addContact': _is.MethodConnector(
+          name: 'addContact',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'relation': _is.ParameterDescription(
+              name: 'relation',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).addContact(
+                    session,
+                    params['riderId'],
+                    params['name'],
+                    params['phone'],
+                    params['relation'],
+                  ),
+        ),
+        'removeContact': _is.MethodConnector(
+          name: 'removeContact',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'contactId': _is.ParameterDescription(
+              name: 'contactId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['safety'] as _ipwa84iq.SafetyEndpoint)
+                  .removeContact(
+                    session,
+                    params['riderId'],
+                    params['contactId'],
+                  ),
+        ),
+        'sos': _is.MethodConnector(
+          name: 'sos',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tripKey': _is.ParameterDescription(
+              name: 'tripKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).sos(
+                session,
+                params['riderId'],
+                params['tripKey'],
+                params['lat'],
+                params['lng'],
+              ),
+        ),
+        'shareTrip': _is.MethodConnector(
+          name: 'shareTrip',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tripKey': _is.ParameterDescription(
+              name: 'tripKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).shareTrip(
+                    session,
+                    params['riderId'],
+                    params['tripKey'],
+                  ),
+        ),
+        'stopShare': _is.MethodConnector(
+          name: 'stopShare',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).stopShare(
+                    session,
+                    params['riderId'],
+                    params['token'],
+                  ),
+        ),
+        'ping': _is.MethodConnector(
+          name: 'ping',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tripKey': _is.ParameterDescription(
+              name: 'tripKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'speedKmh': _is.ParameterDescription(
+              name: 'speedKmh',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).ping(
+                session,
+                params['driverId'],
+                params['tripKey'],
+                params['lat'],
+                params['lng'],
+                params['speedKmh'],
+              ),
+        ),
+        'tripSafety': _is.MethodConnector(
+          name: 'tripSafety',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tripKey': _is.ParameterDescription(
+              name: 'tripKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).tripSafety(
+                    session,
+                    params['riderId'],
+                    params['tripKey'],
+                  ),
+        ),
+        'driverCard': _is.MethodConnector(
+          name: 'driverCard',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).driverCard(
+                    session,
+                    params['driverId'],
+                  ),
+        ),
+        'invite': _is.MethodConnector(
+          name: 'invite',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).invite(
+                    session,
+                    params['riderId'],
+                  ),
         ),
       },
     );

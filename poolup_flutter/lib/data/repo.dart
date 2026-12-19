@@ -1,3 +1,5 @@
+import 'package:poolup_client/poolup_client.dart' as p;
+
 import '../models/models.dart';
 import 'api_repo.dart';
 
@@ -91,6 +93,38 @@ abstract class Repo {
   Future<ImpactStats> orgImpact(int orgId);
   Future<Org> getOrg(int orgId);
   Future<int> referralStats(int riderId);
+
+  // Live pool ("missed my bus") and safety. These use the server types
+  // directly; the demo repo only supports contacts and invite offline.
+  Future<p.LivePoolView> liveRequestNow(
+    int riderId,
+    String fromLabel,
+    double fromLat,
+    double fromLng,
+    String toLabel,
+    double toLat,
+    double toLng,
+  );
+  Future<p.LivePoolView> liveStatus(int riderId, int requestId);
+  Future<p.LivePoolView?> liveCurrent(int riderId);
+  Future<p.LivePoolView> liveCancel(int riderId, int requestId);
+  Future<List<p.LivePoolView>> liveOpenForDriver(int driverId);
+  Future<p.LivePoolView> liveAccept(int driverId, int requestId);
+  Future<List<p.EmergencyContact>> emergencyContacts(int riderId);
+  Future<List<p.EmergencyContact>> addEmergencyContact(
+    int riderId,
+    String name,
+    String phone,
+    String? relation,
+  );
+  Future<List<p.EmergencyContact>> removeEmergencyContact(
+    int riderId,
+    int contactId,
+  );
+  Future<p.SosResult> sos(int riderId, String tripKey, double lat, double lng);
+  Future<p.TripShare> shareTrip(int riderId, String tripKey);
+  Future<p.DriverCard> driverCard(int driverId);
+  Future<p.InviteInfo> invite(int riderId);
 
   // Admin
   Future<Map<String, double>> adminMetrics();
@@ -1787,4 +1821,136 @@ class MockRepo implements Repo {
       'settlementRate': 94.2,
     };
   }
+
+  // ---------- live pool and safety (demo) ----------
+  final List<p.EmergencyContact> _contacts = [
+    p.EmergencyContact(
+      id: 1,
+      riderId: 1,
+      name: 'Lakshmi Kumar',
+      phone: '9849012345',
+      relation: 'Mother',
+    ),
+    p.EmergencyContact(
+      id: 2,
+      riderId: 1,
+      name: 'Suresh Kumar',
+      phone: '9848022338',
+      relation: 'Brother',
+    ),
+  ];
+
+  Never _needsServer() => throw p.PoolUpException(
+    code: 'not_allowed',
+    message: 'Ride now needs the live server',
+  );
+
+  @override
+  Future<p.LivePoolView> liveRequestNow(
+    int riderId,
+    String fromLabel,
+    double fromLat,
+    double fromLng,
+    String toLabel,
+    double toLat,
+    double toLng,
+  ) async => _needsServer();
+
+  @override
+  Future<p.LivePoolView> liveStatus(int riderId, int requestId) async =>
+      _needsServer();
+
+  @override
+  Future<p.LivePoolView?> liveCurrent(int riderId) async => null;
+
+  @override
+  Future<p.LivePoolView> liveCancel(int riderId, int requestId) async =>
+      _needsServer();
+
+  @override
+  Future<List<p.LivePoolView>> liveOpenForDriver(int driverId) async => [];
+
+  @override
+  Future<p.LivePoolView> liveAccept(int driverId, int requestId) async =>
+      _needsServer();
+
+  @override
+  Future<List<p.EmergencyContact>> emergencyContacts(int riderId) async =>
+      List.of(_contacts);
+
+  @override
+  Future<List<p.EmergencyContact>> addEmergencyContact(
+    int riderId,
+    String name,
+    String phone,
+    String? relation,
+  ) async {
+    if (_contacts.length >= 3) {
+      throw p.PoolUpException(
+        code: 'not_allowed',
+        message: 'You can add up to 3 contacts',
+      );
+    }
+    _contacts.add(
+      p.EmergencyContact(
+        id: _contacts.length + 10,
+        riderId: riderId,
+        name: name,
+        phone: phone,
+        relation: relation,
+      ),
+    );
+    return List.of(_contacts);
+  }
+
+  @override
+  Future<List<p.EmergencyContact>> removeEmergencyContact(
+    int riderId,
+    int contactId,
+  ) async {
+    _contacts.removeWhere((c) => c.id == contactId);
+    return List.of(_contacts);
+  }
+
+  @override
+  Future<p.SosResult> sos(
+    int riderId,
+    String tripKey,
+    double lat,
+    double lng,
+  ) async => p.SosResult(
+    event: p.SosEvent(
+      tripKey: tripKey,
+      riderId: riderId,
+      lat: lat,
+      lng: lng,
+      createdAt: DateTime.now().toUtc(),
+    ),
+    contacts: List.of(_contacts),
+    helplines: [
+      p.Helpline(label: 'National emergency', number: '112'),
+      p.Helpline(label: 'Police', number: '100'),
+    ],
+    shareToken: 'demo',
+  );
+
+  @override
+  Future<p.TripShare> shareTrip(int riderId, String tripKey) async =>
+      _needsServer();
+
+  @override
+  Future<p.DriverCard> driverCard(int driverId) async => _needsServer();
+
+  @override
+  Future<p.InviteInfo> invite(int riderId) async => p.InviteInfo(
+    code: 'RAVI42',
+    shareText:
+        'Ravi invited you to PoolUp, daily car pooling in Hyderabad. Use code '
+        'RAVI42 when you sign up and we both get 100 PoolPoints.',
+    joined: 1,
+    goal: 5,
+    pointsEach: 100,
+    firstRideFuelShareFree: true,
+    joinedNames: const ['Karthik'],
+  );
 }

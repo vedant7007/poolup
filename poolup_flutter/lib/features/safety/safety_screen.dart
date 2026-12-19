@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:poolup_client/poolup_client.dart' as p;
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../client.dart';
+import '../../data/errors.dart';
+import '../../design/metro.dart';
+import '../../l10n/locale_provider.dart';
+import '../../providers/app_providers.dart';
+import '../../theme/app_theme.dart';
+
+/// Safety centre: SOS (press and hold 2 s), helplines with call buttons,
+/// emergency contacts (max 3) and live trip share. Never dials by itself.
+class SafetyScreen extends ConsumerStatefulWidget {
+  const SafetyScreen({super.key, this.tripKey});
+
+  /// "live:ID" or "ride:ID" when opened from a live trip.
+  final String? tripKey;
+
+  @override
+  ConsumerState<SafetyScreen> createState() => _SafetyScreenState();
+}
+
+class _SafetyScreenState extends ConsumerState<SafetyScreen> {
+  List<p.EmergencyContact> _contacts = [];
+  p.SosResult? _sos;
+  String? _trip;
+  double _lat = 17.5406, _lng = 78.4867;
+  bool _busy = false;
+
+  static final _defaultHelplines = [
+    p.Helpline(label: 'National emergency', number: '112'),
+    p.Helpline(label: 'Police', number: '100'),
+    p.Helpline(label: 'Women helpline', number: '1091'),
+  ];
+
+  int get _me => ref.read(sessionProvider).riderId ?? 1;
+
+  /// Translation outside build (callbacks, sheets).
+  String _t(String key, [Map<String, Object> args = const {}]) =>
+      tr(key, ref.read(langProvider), args);
+
+  @override
+  void initState() {
+    super.initState();
+    _trip = widget.tripKey;
+    _load();
+  }
+
+  Future<void> _load() async {
+    final repo = ref.read(repoProvider);
+    try {
+      final c = await repo.emergencyContacts(_me);
+      if (_trip == null) {
+        final live = await repo.liveCurrent(_me);
+        if (live != null && live.request.status == 'accepted') {
+          _trip = 'live:${live.request.id}';
+          _lat = live.request.fromLat;
+          _lng = live.request.fromLng;
+        }
+      }
+      if (mounted) setState(() => _contacts = c);
+    } catch (e) {
+      if (mounted) showError(e);
+    }
+  }
+
+  Future<void> _fireSos() async {
+    final trip = _trip;
+    if (trip == null) return;
+    HapticFeedback.heavyImpact();
+    setState(() => _busy = true);
+    try {
+      final r = await ref.read(repoProvider).sos(_me, trip, _lat, _lng);
+      if (mounted) setState(() => _sos = r);
+    } catch (e) {
+      showError(e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _call(String number) =>
+      launchUrl(Uri(scheme: 'tel', path: number));
+
+  Future<void> _share() async {
+    final trip = _trip;
+    if (trip == null) return;
+    try {
+      final token =
+          _sos?.shareToken ??
+          (await ref.read(repoProvider).shareTrip(_me, trip)).token;
+      final base = (await serverUrl).replaceAll(RegExp(r'/+$'), '');
+      final url = '$base/share?token=$token';
+      await SharePlus.instance.share(
+        ShareParams(text: _t('f_share_trip_text', {'url': url})),
+      );
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  Future<void> _addContact() async {
+    final name = TextEditingController();
+    final phone = TextEditingController();
+    final rel = TextEditingController();
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          Gap.screen,
+          Gap.s24,
+          Gap.screen,
+          MediaQuery.of(ctx).viewInsets.bottom + Gap.s24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(_t('f_add_contact'), style: AppText.title(ctx)),
+            const SizedBox(height: Gap.s16),
+            TextField(
+              controller: name,
+              decoration: InputDecoration(labelText: _t('f_name')),
+            ),
+            const SizedBox(height: Gap.s12),
+            TextField(
+              controller: phone,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: _t('f_phone')),
+            ),
+            const SizedBox(height: Gap.s12),
+            TextField(
+              controller: rel,
+              decoration: InputDecoration(labelText: _t('f_relation')),
+            ),
+            const SizedBox(height: Gap.s16),
+            PrimaryButton(
+              label: _t('f_save'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final c = await ref
+          .read(repoProvider)
+          .addEmergencyContact(_me, name.text, phone.text, rel.text);
+      if (mounted) setState(() => _contacts = c);
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  Future<void> _remove(p.EmergencyContact c) async {
+    try {
+      final list = await ref
+          .read(repoProvider)
+          .removeEmergencyContact(_me, c.id!);
+      if (mounted) setState(() => _contacts = list);
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final helplines = _sos?.helplines ?? _defaultHelplines;
+    return AppScaffold(
+      title: ref.t('f_safety'),
+      onRefresh: _load,
+      children: [
+        if (_trip != null) ...[
+          _SosHoldButton(busy: _busy, onFired: _fireSos),
+          const SizedBox(height: Gap.s8),
+          Text(
+            _sos == null ? ref.t('f_sos_hold') : ref.t('f_sos_sent'),
+            textAlign: TextAlign.center,
+            style: AppText.label(context),
+          ),
+          const SizedBox(height: Gap.s16),
+          SecondaryButton(
+            label: ref.t('f_share_trip'),
+            icon: Icons.share_location_outlined,
+            onPressed: _share,
+          ),
+        ] else
+          AppCard(
+            child: Text(ref.t('f_no_trip'), style: AppText.body(context)),
+          ),
+        const SizedBox(height: Gap.s24),
+        Text(ref.t('f_helplines'), style: AppText.sectionLabel(context)),
+        const SizedBox(height: Gap.s8),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final h in helplines)
+                ListRow(
+                  title: '${h.label}  ${h.number}',
+                  icon: Icons.call_outlined,
+                  trailing: TextButton(
+                    onPressed: () => _call(h.number),
+                    child: Text(ref.t('f_call')),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Gap.s24),
+        Text(ref.t('f_contacts'), style: AppText.sectionLabel(context)),
+        const SizedBox(height: Gap.s4),
+        Text(ref.t('f_contacts_hint'), style: AppText.caption(context)),
+        const SizedBox(height: Gap.s8),
+        if (_contacts.isNotEmpty)
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final c in _contacts)
+                  ListRow(
+                    title: c.name,
+                    subtitle: [c.relation, c.phone].whereType<String>().join(
+                      '  ·  ',
+                    ),
+                    icon: Icons.person_outline,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: ref.t('f_call'),
+                          icon: const Icon(Icons.call_outlined),
+                          onPressed: () => _call(c.phone),
+                        ),
+                        IconButton(
+                          tooltip: ref.t('f_remove'),
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => _remove(c),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (_contacts.length < 3) ...[
+          const SizedBox(height: Gap.s12),
+          SecondaryButton(
+            label: ref.t('f_add_contact'),
+            icon: Icons.add_rounded,
+            onPressed: _addContact,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Red button that fires only after a continuous 2 second press.
+class _SosHoldButton extends StatefulWidget {
+  const _SosHoldButton({required this.busy, required this.onFired});
+  final bool busy;
+  final VoidCallback onFired;
+
+  @override
+  State<_SosHoldButton> createState() => _SosHoldButtonState();
+}
+
+class _SosHoldButtonState extends State<_SosHoldButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 2),
+      )..addStatusListener((s) {
+        if (s == AnimationStatus.completed) {
+          widget.onFired();
+          _c.reset();
+        }
+      });
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'SOS',
+      child: GestureDetector(
+        onTapDown: widget.busy ? null : (_) => _c.forward(from: 0),
+        onTapUp: (_) => _c.reset(),
+        onTapCancel: () => _c.reset(),
+        child: Center(
+          child: SizedBox.square(
+            dimension: 148,
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: 148,
+                    child: CircularProgressIndicator(
+                      value: _c.value,
+                      strokeWidth: 6,
+                      color: M.danger,
+                      backgroundColor: M.dangerSoft,
+                    ),
+                  ),
+                  Container(
+                    width: 124,
+                    height: 124,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: M.danger,
+                      shape: BoxShape.circle,
+                    ),
+                    child: widget.busy
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : Text(
+                            'SOS',
+                            style: AppText.title(
+                              context,
+                            ).copyWith(color: Colors.white),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

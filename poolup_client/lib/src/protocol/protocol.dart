@@ -14,8 +14,10 @@
 import 'package:poolup_client/src/protocol/badge.dart' as _ig05wsoj;
 import 'package:poolup_client/src/protocol/commute_plan.dart' as _i51d3sal;
 import 'package:poolup_client/src/protocol/dispute.dart' as _iijctvkf;
+import 'package:poolup_client/src/protocol/emergency_contact.dart' as _i3828ffl;
 import 'package:poolup_client/src/protocol/join_request.dart' as _iicwvbtt;
 import 'package:poolup_client/src/protocol/leaderboard_entry.dart' as _i140jrf8;
+import 'package:poolup_client/src/protocol/live_pool_view.dart' as _ijpzt3rz;
 import 'package:poolup_client/src/protocol/match_result.dart' as _ikf5d7f0;
 import 'package:poolup_client/src/protocol/org.dart' as _ia2uuooz;
 import 'package:poolup_client/src/protocol/points_entry.dart' as _irstatm8;
@@ -35,9 +37,16 @@ import 'crew.dart' as _i3jf2iu1;
 import 'dashboard.dart' as _iar7vmfg;
 import 'dispute.dart' as _i3t9u0j8;
 import 'dispute_status.dart' as _ix28q5s0;
+import 'driver_card.dart' as _ivb2azbi;
+import 'driver_profile.dart' as _ikad0745;
+import 'emergency_contact.dart' as _ix4iatm0;
+import 'helpline.dart' as _iwv4gkec;
 import 'impact_stats.dart' as _imo0i0bf;
+import 'invite_info.dart' as _iy9p32qd;
 import 'join_request.dart' as _iky4bv31;
 import 'leaderboard_entry.dart' as _ikawkn1p;
+import 'live_pool_view.dart' as _iyag24vw;
+import 'live_request.dart' as _ild3p8e7;
 import 'match_result.dart' as _iai9feud;
 import 'member_status.dart' as _iolegqnm;
 import 'nudge.dart' as _ii805qkz;
@@ -56,8 +65,13 @@ import 'ride_status.dart' as _i68drtv8;
 import 'ride_summary.dart' as _isdt0dzf;
 import 'rider.dart' as _ip9hsy4o;
 import 'rider_badge.dart' as _i7apsmnq;
+import 'sos_event.dart' as _i7f2funx;
+import 'sos_result.dart' as _i0g7545w;
 import 'split.dart' as _ixlvpu3w;
 import 'split_status.dart' as _iq9ucdy6;
+import 'transit_option.dart' as _igex4vmh;
+import 'trip_safety.dart' as _ijyzq6lb;
+import 'trip_share.dart' as _i7nlz6n7;
 import 'vehicle_type.dart' as _ipxcwtjv;
 import 'voice_prompt.dart' as _ifzfmkb5;
 export 'badge.dart';
@@ -67,9 +81,16 @@ export 'crew.dart';
 export 'dashboard.dart';
 export 'dispute.dart';
 export 'dispute_status.dart';
+export 'driver_card.dart';
+export 'driver_profile.dart';
+export 'emergency_contact.dart';
+export 'helpline.dart';
 export 'impact_stats.dart';
+export 'invite_info.dart';
 export 'join_request.dart';
 export 'leaderboard_entry.dart';
+export 'live_pool_view.dart';
+export 'live_request.dart';
 export 'match_result.dart';
 export 'member_status.dart';
 export 'nudge.dart';
@@ -88,8 +109,13 @@ export 'ride_status.dart';
 export 'ride_summary.dart';
 export 'rider.dart';
 export 'rider_badge.dart';
+export 'sos_event.dart';
+export 'sos_result.dart';
 export 'split.dart';
 export 'split_status.dart';
+export 'transit_option.dart';
+export 'trip_safety.dart';
+export 'trip_share.dart';
 export 'vehicle_type.dart';
 export 'voice_prompt.dart';
 export 'client.dart';
@@ -114,9 +140,16 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iar7vmfg.Dashboard>,
           _isc.getType<_i3t9u0j8.Dispute>,
           _isc.getType<_ix28q5s0.DisputeStatus>,
+          _isc.getType<_ivb2azbi.DriverCard>,
+          _isc.getType<_ikad0745.DriverProfile>,
+          _isc.getType<_ix4iatm0.EmergencyContact>,
+          _isc.getType<_iwv4gkec.Helpline>,
           _isc.getType<_imo0i0bf.ImpactStats>,
+          _isc.getType<_iy9p32qd.InviteInfo>,
           _isc.getType<_iky4bv31.JoinRequest>,
           _isc.getType<_ikawkn1p.LeaderboardEntry>,
+          _isc.getType<_iyag24vw.LivePoolView>,
+          _isc.getType<_ild3p8e7.LiveRequest>,
           _isc.getType<_iai9feud.MatchResult>,
           _isc.getType<_iolegqnm.MemberStatus>,
           _isc.getType<_ii805qkz.Nudge>,
@@ -135,8 +168,13 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_isdt0dzf.RideSummary>,
           _isc.getType<_ip9hsy4o.Rider>,
           _isc.getType<_i7apsmnq.RiderBadge>,
+          _isc.getType<_i7f2funx.SosEvent>,
+          _isc.getType<_i0g7545w.SosResult>,
           _isc.getType<_ixlvpu3w.Split>,
           _isc.getType<_iq9ucdy6.SplitStatus>,
+          _isc.getType<_igex4vmh.TransitOption>,
+          _isc.getType<_ijyzq6lb.TripSafety>,
+          _isc.getType<_i7nlz6n7.TripShare>,
           _isc.getType<_ipxcwtjv.VehicleType>,
           _isc.getType<_ifzfmkb5.VoicePrompt>,
           _isc.getType<_i55tj3uz.Badge?>,
@@ -146,9 +184,16 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iar7vmfg.Dashboard?>,
           _isc.getType<_i3t9u0j8.Dispute?>,
           _isc.getType<_ix28q5s0.DisputeStatus?>,
+          _isc.getType<_ivb2azbi.DriverCard?>,
+          _isc.getType<_ikad0745.DriverProfile?>,
+          _isc.getType<_ix4iatm0.EmergencyContact?>,
+          _isc.getType<_iwv4gkec.Helpline?>,
           _isc.getType<_imo0i0bf.ImpactStats?>,
+          _isc.getType<_iy9p32qd.InviteInfo?>,
           _isc.getType<_iky4bv31.JoinRequest?>,
           _isc.getType<_ikawkn1p.LeaderboardEntry?>,
+          _isc.getType<_iyag24vw.LivePoolView?>,
+          _isc.getType<_ild3p8e7.LiveRequest?>,
           _isc.getType<_iai9feud.MatchResult?>,
           _isc.getType<_iolegqnm.MemberStatus?>,
           _isc.getType<_ii805qkz.Nudge?>,
@@ -167,14 +212,23 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_isdt0dzf.RideSummary?>,
           _isc.getType<_ip9hsy4o.Rider?>,
           _isc.getType<_i7apsmnq.RiderBadge?>,
+          _isc.getType<_i7f2funx.SosEvent?>,
+          _isc.getType<_i0g7545w.SosResult?>,
           _isc.getType<_ixlvpu3w.Split?>,
           _isc.getType<_iq9ucdy6.SplitStatus?>,
+          _isc.getType<_igex4vmh.TransitOption?>,
+          _isc.getType<_ijyzq6lb.TripSafety?>,
+          _isc.getType<_i7nlz6n7.TripShare?>,
           _isc.getType<_ipxcwtjv.VehicleType?>,
           _isc.getType<_ifzfmkb5.VoicePrompt?>,
           _isc.getType<List<int>>,
           _isc.getType<List<_ii805qkz.Nudge>>,
           _isc.getType<List<_ipwrhial.QuestProgress>>,
+          _isc.getType<List<String>>,
+          _isc.getType<List<_igex4vmh.TransitOption>>,
           _isc.getType<List<_i55tj3uz.Badge>>,
+          _isc.getType<List<_ix4iatm0.EmergencyContact>>,
+          _isc.getType<List<_iwv4gkec.Helpline>>,
           _isc.getType<Map<String, double>>,
           _isc.getType<List<_ia2uuooz.Org>>,
           _isc.getType<List<_iicwvbtt.JoinRequest>>,
@@ -185,6 +239,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_icfhm6vc.QuestProgress>>,
           _isc.getType<List<_i140jrf8.LeaderboardEntry>>,
           _isc.getType<List<_i58v7jrb.Reward>>,
+          _isc.getType<List<_ijpzt3rz.LivePoolView>>,
           _isc.getType<List<_i593yfo8.Split>>,
           _isc.getType<List<_iijctvkf.Dispute>>,
           _isc.getType<List<_i51d3sal.CommutePlan>>,
@@ -192,6 +247,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ipaorojb.RideSummary>>,
           _isc.getType<List<_idum5y8f.Ride>>,
           _isc.getType<List<_i7ctujkf.RideMember>>,
+          _isc.getType<List<_i3828ffl.EmergencyContact>>,
         ],
         modules: const [],
         classNames: const [
@@ -202,9 +258,16 @@ class Protocol extends _isc.SerializationManager
           'Dashboard',
           'Dispute',
           'DisputeStatus',
+          'DriverCard',
+          'DriverProfile',
+          'EmergencyContact',
+          'Helpline',
           'ImpactStats',
+          'InviteInfo',
           'JoinRequest',
           'LeaderboardEntry',
+          'LivePoolView',
+          'LiveRequest',
           'MatchResult',
           'MemberStatus',
           'Nudge',
@@ -223,8 +286,13 @@ class Protocol extends _isc.SerializationManager
           'RideSummary',
           'Rider',
           'RiderBadge',
+          'SosEvent',
+          'SosResult',
           'Split',
           'SplitStatus',
+          'TransitOption',
+          'TripSafety',
+          'TripShare',
           'VehicleType',
           'VoicePrompt',
         ],
@@ -275,14 +343,35 @@ class Protocol extends _isc.SerializationManager
     if (t == _ix28q5s0.DisputeStatus) {
       return _ix28q5s0.DisputeStatus.fromJson(data) as T;
     }
+    if (t == _ivb2azbi.DriverCard) {
+      return _ivb2azbi.DriverCard.fromJson(data) as T;
+    }
+    if (t == _ikad0745.DriverProfile) {
+      return _ikad0745.DriverProfile.fromJson(data) as T;
+    }
+    if (t == _ix4iatm0.EmergencyContact) {
+      return _ix4iatm0.EmergencyContact.fromJson(data) as T;
+    }
+    if (t == _iwv4gkec.Helpline) {
+      return _iwv4gkec.Helpline.fromJson(data) as T;
+    }
     if (t == _imo0i0bf.ImpactStats) {
       return _imo0i0bf.ImpactStats.fromJson(data) as T;
+    }
+    if (t == _iy9p32qd.InviteInfo) {
+      return _iy9p32qd.InviteInfo.fromJson(data) as T;
     }
     if (t == _iky4bv31.JoinRequest) {
       return _iky4bv31.JoinRequest.fromJson(data) as T;
     }
     if (t == _ikawkn1p.LeaderboardEntry) {
       return _ikawkn1p.LeaderboardEntry.fromJson(data) as T;
+    }
+    if (t == _iyag24vw.LivePoolView) {
+      return _iyag24vw.LivePoolView.fromJson(data) as T;
+    }
+    if (t == _ild3p8e7.LiveRequest) {
+      return _ild3p8e7.LiveRequest.fromJson(data) as T;
     }
     if (t == _iai9feud.MatchResult) {
       return _iai9feud.MatchResult.fromJson(data) as T;
@@ -338,11 +427,26 @@ class Protocol extends _isc.SerializationManager
     if (t == _i7apsmnq.RiderBadge) {
       return _i7apsmnq.RiderBadge.fromJson(data) as T;
     }
+    if (t == _i7f2funx.SosEvent) {
+      return _i7f2funx.SosEvent.fromJson(data) as T;
+    }
+    if (t == _i0g7545w.SosResult) {
+      return _i0g7545w.SosResult.fromJson(data) as T;
+    }
     if (t == _ixlvpu3w.Split) {
       return _ixlvpu3w.Split.fromJson(data) as T;
     }
     if (t == _iq9ucdy6.SplitStatus) {
       return _iq9ucdy6.SplitStatus.fromJson(data) as T;
+    }
+    if (t == _igex4vmh.TransitOption) {
+      return _igex4vmh.TransitOption.fromJson(data) as T;
+    }
+    if (t == _ijyzq6lb.TripSafety) {
+      return _ijyzq6lb.TripSafety.fromJson(data) as T;
+    }
+    if (t == _i7nlz6n7.TripShare) {
+      return _i7nlz6n7.TripShare.fromJson(data) as T;
     }
     if (t == _ipxcwtjv.VehicleType) {
       return _ipxcwtjv.VehicleType.fromJson(data) as T;
@@ -372,8 +476,25 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _ix28q5s0.DisputeStatus.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_ivb2azbi.DriverCard?>()) {
+      return (data != null ? _ivb2azbi.DriverCard.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ikad0745.DriverProfile?>()) {
+      return (data != null ? _ikad0745.DriverProfile.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ix4iatm0.EmergencyContact?>()) {
+      return (data != null ? _ix4iatm0.EmergencyContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iwv4gkec.Helpline?>()) {
+      return (data != null ? _iwv4gkec.Helpline.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_imo0i0bf.ImpactStats?>()) {
       return (data != null ? _imo0i0bf.ImpactStats.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iy9p32qd.InviteInfo?>()) {
+      return (data != null ? _iy9p32qd.InviteInfo.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iky4bv31.JoinRequest?>()) {
       return (data != null ? _iky4bv31.JoinRequest.fromJson(data) : null) as T;
@@ -381,6 +502,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_ikawkn1p.LeaderboardEntry?>()) {
       return (data != null ? _ikawkn1p.LeaderboardEntry.fromJson(data) : null)
           as T;
+    }
+    if (t == _isc.getType<_iyag24vw.LivePoolView?>()) {
+      return (data != null ? _iyag24vw.LivePoolView.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ild3p8e7.LiveRequest?>()) {
+      return (data != null ? _ild3p8e7.LiveRequest.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iai9feud.MatchResult?>()) {
       return (data != null ? _iai9feud.MatchResult.fromJson(data) : null) as T;
@@ -438,11 +565,27 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_i7apsmnq.RiderBadge?>()) {
       return (data != null ? _i7apsmnq.RiderBadge.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i7f2funx.SosEvent?>()) {
+      return (data != null ? _i7f2funx.SosEvent.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i0g7545w.SosResult?>()) {
+      return (data != null ? _i0g7545w.SosResult.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ixlvpu3w.Split?>()) {
       return (data != null ? _ixlvpu3w.Split.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iq9ucdy6.SplitStatus?>()) {
       return (data != null ? _iq9ucdy6.SplitStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_igex4vmh.TransitOption?>()) {
+      return (data != null ? _igex4vmh.TransitOption.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ijyzq6lb.TripSafety?>()) {
+      return (data != null ? _ijyzq6lb.TripSafety.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i7nlz6n7.TripShare?>()) {
+      return (data != null ? _i7nlz6n7.TripShare.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ipxcwtjv.VehicleType?>()) {
       return (data != null ? _ipxcwtjv.VehicleType.fromJson(data) : null) as T;
@@ -463,8 +606,29 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_igex4vmh.TransitOption>) {
+      return (data as List)
+              .map((e) => deserialize<_igex4vmh.TransitOption>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i55tj3uz.Badge>) {
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_ix4iatm0.EmergencyContact>) {
+      return (data as List)
+              .map((e) => deserialize<_ix4iatm0.EmergencyContact>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iwv4gkec.Helpline>) {
+      return (data as List)
+              .map((e) => deserialize<_iwv4gkec.Helpline>(e))
+              .toList()
           as T;
     }
     if (t == Map<String, double>) {
@@ -521,6 +685,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ijpzt3rz.LivePoolView>) {
+      return (data as List)
+              .map((e) => deserialize<_ijpzt3rz.LivePoolView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i593yfo8.Split>) {
       return (data as List).map((e) => deserialize<_i593yfo8.Split>(e)).toList()
           as T;
@@ -559,6 +729,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_i3828ffl.EmergencyContact>) {
+      return (data as List)
+              .map((e) => deserialize<_i3828ffl.EmergencyContact>(e))
+              .toList()
+          as T;
+    }
     return super.deserialize<T>(data, t);
   }
 
@@ -571,9 +747,16 @@ class Protocol extends _isc.SerializationManager
       _iar7vmfg.Dashboard => 'Dashboard',
       _i3t9u0j8.Dispute => 'Dispute',
       _ix28q5s0.DisputeStatus => 'DisputeStatus',
+      _ivb2azbi.DriverCard => 'DriverCard',
+      _ikad0745.DriverProfile => 'DriverProfile',
+      _ix4iatm0.EmergencyContact => 'EmergencyContact',
+      _iwv4gkec.Helpline => 'Helpline',
       _imo0i0bf.ImpactStats => 'ImpactStats',
+      _iy9p32qd.InviteInfo => 'InviteInfo',
       _iky4bv31.JoinRequest => 'JoinRequest',
       _ikawkn1p.LeaderboardEntry => 'LeaderboardEntry',
+      _iyag24vw.LivePoolView => 'LivePoolView',
+      _ild3p8e7.LiveRequest => 'LiveRequest',
       _iai9feud.MatchResult => 'MatchResult',
       _iolegqnm.MemberStatus => 'MemberStatus',
       _ii805qkz.Nudge => 'Nudge',
@@ -592,8 +775,13 @@ class Protocol extends _isc.SerializationManager
       _isdt0dzf.RideSummary => 'RideSummary',
       _ip9hsy4o.Rider => 'Rider',
       _i7apsmnq.RiderBadge => 'RiderBadge',
+      _i7f2funx.SosEvent => 'SosEvent',
+      _i0g7545w.SosResult => 'SosResult',
       _ixlvpu3w.Split => 'Split',
       _iq9ucdy6.SplitStatus => 'SplitStatus',
+      _igex4vmh.TransitOption => 'TransitOption',
+      _ijyzq6lb.TripSafety => 'TripSafety',
+      _i7nlz6n7.TripShare => 'TripShare',
       _ipxcwtjv.VehicleType => 'VehicleType',
       _ifzfmkb5.VoicePrompt => 'VoicePrompt',
       _ => null,
@@ -624,12 +812,26 @@ class Protocol extends _isc.SerializationManager
         return 'Dispute';
       case _ix28q5s0.DisputeStatus():
         return 'DisputeStatus';
+      case _ivb2azbi.DriverCard():
+        return 'DriverCard';
+      case _ikad0745.DriverProfile():
+        return 'DriverProfile';
+      case _ix4iatm0.EmergencyContact():
+        return 'EmergencyContact';
+      case _iwv4gkec.Helpline():
+        return 'Helpline';
       case _imo0i0bf.ImpactStats():
         return 'ImpactStats';
+      case _iy9p32qd.InviteInfo():
+        return 'InviteInfo';
       case _iky4bv31.JoinRequest():
         return 'JoinRequest';
       case _ikawkn1p.LeaderboardEntry():
         return 'LeaderboardEntry';
+      case _iyag24vw.LivePoolView():
+        return 'LivePoolView';
+      case _ild3p8e7.LiveRequest():
+        return 'LiveRequest';
       case _iai9feud.MatchResult():
         return 'MatchResult';
       case _iolegqnm.MemberStatus():
@@ -666,10 +868,20 @@ class Protocol extends _isc.SerializationManager
         return 'Rider';
       case _i7apsmnq.RiderBadge():
         return 'RiderBadge';
+      case _i7f2funx.SosEvent():
+        return 'SosEvent';
+      case _i0g7545w.SosResult():
+        return 'SosResult';
       case _ixlvpu3w.Split():
         return 'Split';
       case _iq9ucdy6.SplitStatus():
         return 'SplitStatus';
+      case _igex4vmh.TransitOption():
+        return 'TransitOption';
+      case _ijyzq6lb.TripSafety():
+        return 'TripSafety';
+      case _i7nlz6n7.TripShare():
+        return 'TripShare';
       case _ipxcwtjv.VehicleType():
         return 'VehicleType';
       case _ifzfmkb5.VoicePrompt():
@@ -705,14 +917,35 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'DisputeStatus') {
       return deserialize<_ix28q5s0.DisputeStatus>(data['data']);
     }
+    if (dataClassName == 'DriverCard') {
+      return deserialize<_ivb2azbi.DriverCard>(data['data']);
+    }
+    if (dataClassName == 'DriverProfile') {
+      return deserialize<_ikad0745.DriverProfile>(data['data']);
+    }
+    if (dataClassName == 'EmergencyContact') {
+      return deserialize<_ix4iatm0.EmergencyContact>(data['data']);
+    }
+    if (dataClassName == 'Helpline') {
+      return deserialize<_iwv4gkec.Helpline>(data['data']);
+    }
     if (dataClassName == 'ImpactStats') {
       return deserialize<_imo0i0bf.ImpactStats>(data['data']);
+    }
+    if (dataClassName == 'InviteInfo') {
+      return deserialize<_iy9p32qd.InviteInfo>(data['data']);
     }
     if (dataClassName == 'JoinRequest') {
       return deserialize<_iky4bv31.JoinRequest>(data['data']);
     }
     if (dataClassName == 'LeaderboardEntry') {
       return deserialize<_ikawkn1p.LeaderboardEntry>(data['data']);
+    }
+    if (dataClassName == 'LivePoolView') {
+      return deserialize<_iyag24vw.LivePoolView>(data['data']);
+    }
+    if (dataClassName == 'LiveRequest') {
+      return deserialize<_ild3p8e7.LiveRequest>(data['data']);
     }
     if (dataClassName == 'MatchResult') {
       return deserialize<_iai9feud.MatchResult>(data['data']);
@@ -768,11 +1001,26 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'RiderBadge') {
       return deserialize<_i7apsmnq.RiderBadge>(data['data']);
     }
+    if (dataClassName == 'SosEvent') {
+      return deserialize<_i7f2funx.SosEvent>(data['data']);
+    }
+    if (dataClassName == 'SosResult') {
+      return deserialize<_i0g7545w.SosResult>(data['data']);
+    }
     if (dataClassName == 'Split') {
       return deserialize<_ixlvpu3w.Split>(data['data']);
     }
     if (dataClassName == 'SplitStatus') {
       return deserialize<_iq9ucdy6.SplitStatus>(data['data']);
+    }
+    if (dataClassName == 'TransitOption') {
+      return deserialize<_igex4vmh.TransitOption>(data['data']);
+    }
+    if (dataClassName == 'TripSafety') {
+      return deserialize<_ijyzq6lb.TripSafety>(data['data']);
+    }
+    if (dataClassName == 'TripShare') {
+      return deserialize<_i7nlz6n7.TripShare>(data['data']);
     }
     if (dataClassName == 'VehicleType') {
       return deserialize<_ipxcwtjv.VehicleType>(data['data']);

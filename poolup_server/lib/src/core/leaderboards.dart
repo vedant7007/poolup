@@ -90,7 +90,8 @@ class Leaderboards {
           rank: i + 1,
           id: r.id!,
           name: r.name,
-          subtitle: '${Rules.tier(r.lifetimePoints)} · ${r.currentStreak}-day streak',
+          subtitle:
+              '${Rules.tier(r.lifetimePoints)} · ${r.currentStreak}-day streak',
           value: r.lifetimePoints,
           isMe: r.id == riderId,
         ),

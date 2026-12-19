@@ -1,0 +1,21 @@
+### Driver verification and vehicle details shown on the driver card.
+class: DriverProfile
+table: driver_profile
+fields:
+  riderId: int
+  vehicleMake: String?
+  vehicleModel: String?
+  vehicleColour: String?
+  plateNumber: String?
+  licenceVerified: bool, default=false
+  phoneVerified: bool, default=true
+  ratingSum: double, default=0
+  ratingCount: int, default=0
+  safetyScore: int, default=90
+  maxSpeedKmh: double, default=0
+  overspeedEvents: int, default=0
+  drivingNowUntil: DateTime?
+indexes:
+  driver_profile_rider_idx:
+    fields: riderId
+    unique: true

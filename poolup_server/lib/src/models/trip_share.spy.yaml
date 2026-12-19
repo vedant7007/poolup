@@ -1,0 +1,13 @@
+### Read-only live trip link. Expires when the trip ends.
+class: TripShare
+table: trip_share
+fields:
+  token: String
+  tripKey: String
+  riderId: int
+  createdAt: DateTime
+  active: bool, default=true
+indexes:
+  trip_share_token_idx:
+    fields: token
+    unique: true

@@ -1,0 +1,4 @@
+class: Helpline
+fields:
+  label: String
+  number: String

@@ -6,6 +6,7 @@ import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 import 'src/web/routes/site_route.dart';
+import 'src/web/routes/share_route.dart';
 import 'src/web/routes/voice_webhook_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -32,6 +33,8 @@ void run(List<String> args) async {
   // Gnani.ai voice agent webhooks (plain JSON, see PRD 6.11).
   pod.webServer.addRoute(VoiceConfirmRoute(), '/voice/confirm');
   pod.webServer.addRoute(VoiceRemindersRoute(), '/voice/reminders');
+  // Read-only live trip share link (plain JSON, ends with the trip).
+  pod.webServer.addRoute(ShareRoute(), '/share');
 
   // PoolUp product website (static pages in web/site), served at /site.
   final siteDir = Directory(Uri(path: 'web/site').toFilePath());

@@ -31,6 +31,16 @@ game:
   - orgImpact:
   - referralStats:
   - cityImpact:
+live:
+  - requestNow:
+  - status:
+  - current:
+  - cancel:
+  - setDrivingNow:
+  - openForDriver:
+  - accept:
+  - complete:
+  - rateDriver:
 payment:
   - mySplits:
   - markPaid:
@@ -56,6 +66,17 @@ ride:
   - history:
   - getRide:
   - members:
+safety:
+  - contacts:
+  - addContact:
+  - removeContact:
+  - sos:
+  - shareTrip:
+  - stopShare:
+  - ping:
+  - tripSafety:
+  - driverCard:
+  - invite:
 voice:
   - remindersForTomorrow:
   - reminderScript:

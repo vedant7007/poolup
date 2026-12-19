@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/impact/city_impact_screen.dart';
+import '../features/invite/invite_screen.dart';
+import '../features/live/live_screen.dart';
+import '../features/safety/safety_screen.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../screens/admin_screen.dart';
@@ -150,6 +153,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => OrgScreen(
               orgId: int.tryParse(state.pathParameters['id'] ?? '1') ?? 1,
             ),
+          ),
+          GoRoute(
+            path: '/live',
+            builder: (_, _) => const LiveScreen(),
+          ),
+          GoRoute(
+            path: '/safety',
+            builder: (_, state) =>
+                SafetyScreen(tripKey: state.uri.queryParameters['trip']),
+          ),
+          GoRoute(
+            path: '/invite',
+            builder: (_, _) => const InviteScreen(),
           ),
           GoRoute(
             path: '/admin',

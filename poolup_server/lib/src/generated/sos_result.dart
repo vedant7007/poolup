@@ -1,0 +1,128 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:poolup_server/src/generated/protocol.dart' as _iju8kcvb;
+import 'package:serverpod/serverpod.dart' as _is;
+import 'emergency_contact.dart' as _ix4iatm0;
+import 'helpline.dart' as _iwv4gkec;
+import 'sos_event.dart' as _i7f2funx;
+
+/// Returned by an SOS press. The app never auto-dials.
+abstract class SosResult
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  SosResult._({
+    required this.event,
+    required this.contacts,
+    required this.helplines,
+    required this.shareToken,
+  });
+
+  factory SosResult({
+    required _i7f2funx.SosEvent event,
+    required List<_ix4iatm0.EmergencyContact> contacts,
+    required List<_iwv4gkec.Helpline> helplines,
+    required String shareToken,
+  }) = _SosResultImpl;
+
+  factory SosResult.fromJson(Map<String, dynamic> jsonSerialization) {
+    return SosResult(
+      event: _iju8kcvb.Protocol().deserialize<_i7f2funx.SosEvent>(
+        jsonSerialization['event'],
+      ),
+      contacts: _iju8kcvb.Protocol()
+          .deserialize<List<_ix4iatm0.EmergencyContact>>(
+            jsonSerialization['contacts'],
+          ),
+      helplines: _iju8kcvb.Protocol().deserialize<List<_iwv4gkec.Helpline>>(
+        jsonSerialization['helplines'],
+      ),
+      shareToken: jsonSerialization['shareToken'] as String,
+    );
+  }
+
+  _i7f2funx.SosEvent event;
+
+  List<_ix4iatm0.EmergencyContact> contacts;
+
+  List<_iwv4gkec.Helpline> helplines;
+
+  String shareToken;
+
+  /// Returns a shallow copy of this [SosResult]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  SosResult copyWith({
+    _i7f2funx.SosEvent? event,
+    List<_ix4iatm0.EmergencyContact>? contacts,
+    List<_iwv4gkec.Helpline>? helplines,
+    String? shareToken,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'SosResult',
+      'event': event.toJson(),
+      'contacts': contacts.toJson(valueToJson: (v) => v.toJson()),
+      'helplines': helplines.toJson(valueToJson: (v) => v.toJson()),
+      'shareToken': shareToken,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'SosResult',
+      'event': event.toJsonForProtocol(),
+      'contacts': contacts.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'helplines': helplines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'shareToken': shareToken,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _SosResultImpl extends SosResult {
+  _SosResultImpl({
+    required _i7f2funx.SosEvent event,
+    required List<_ix4iatm0.EmergencyContact> contacts,
+    required List<_iwv4gkec.Helpline> helplines,
+    required String shareToken,
+  }) : super._(
+         event: event,
+         contacts: contacts,
+         helplines: helplines,
+         shareToken: shareToken,
+       );
+
+  /// Returns a shallow copy of this [SosResult]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  SosResult copyWith({
+    _i7f2funx.SosEvent? event,
+    List<_ix4iatm0.EmergencyContact>? contacts,
+    List<_iwv4gkec.Helpline>? helplines,
+    String? shareToken,
+  }) {
+    return SosResult(
+      event: event ?? this.event.copyWith(),
+      contacts: contacts ?? this.contacts.map((e0) => e0.copyWith()).toList(),
+      helplines:
+          helplines ?? this.helplines.map((e0) => e0.copyWith()).toList(),
+      shareToken: shareToken ?? this.shareToken,
+    );
+  }
+}

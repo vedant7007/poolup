@@ -1,0 +1,22 @@
+### Live safety state of one trip (crew ride or live pool): last position,
+### speed monitoring and SOS flag. tripKey is "ride:<id>" or "live:<id>".
+class: TripSafety
+table: trip_safety
+fields:
+  tripKey: String
+  driverId: int
+  lastLat: double?
+  lastLng: double?
+  lastSpeedKmh: double, default=0
+  lastAt: DateTime?
+  maxSpeedKmh: double, default=0
+  overspeedSince: DateTime?
+  overspeedActive: bool, default=false
+  overspeedEvents: int, default=0
+  flagged: bool, default=false
+  sosCount: int, default=0
+  ended: bool, default=false
+indexes:
+  trip_safety_key_idx:
+    fields: tripKey
+    unique: true

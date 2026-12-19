@@ -1,0 +1,11 @@
+### Rider or driver view of one live request.
+class: LivePoolView
+fields:
+  request: LiveRequest
+  secondsLeft: int
+  driver: DriverCard?
+  rider: DriverCard?
+  driversNearby: int
+  transit: List<TransitOption>
+  pickupKm: double
+  nightRule: bool

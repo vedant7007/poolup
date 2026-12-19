@@ -1,0 +1,11 @@
+### Up to 3 people a rider wants alerted in an SOS.
+class: EmergencyContact
+table: emergency_contact
+fields:
+  riderId: int
+  name: String
+  phone: String
+  relation: String?
+indexes:
+  emergency_contact_rider_idx:
+    fields: riderId

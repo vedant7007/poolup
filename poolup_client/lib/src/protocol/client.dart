@@ -18,9 +18,15 @@ import 'package:poolup_client/src/protocol/commute_plan.dart' as _i51d3sal;
 import 'package:poolup_client/src/protocol/crew.dart' as _igshvjrx;
 import 'package:poolup_client/src/protocol/dashboard.dart' as _ir1tm3cq;
 import 'package:poolup_client/src/protocol/dispute.dart' as _iijctvkf;
+import 'package:poolup_client/src/protocol/driver_card.dart' as _i9ky0jb5;
+import 'package:poolup_client/src/protocol/driver_profile.dart' as _i6v189m3;
+import 'package:poolup_client/src/protocol/emergency_contact.dart' as _i3828ffl;
 import 'package:poolup_client/src/protocol/impact_stats.dart' as _ike5dra3;
+import 'package:poolup_client/src/protocol/invite_info.dart' as _itckfs0h;
 import 'package:poolup_client/src/protocol/join_request.dart' as _iicwvbtt;
 import 'package:poolup_client/src/protocol/leaderboard_entry.dart' as _i140jrf8;
+import 'package:poolup_client/src/protocol/live_pool_view.dart' as _ijpzt3rz;
+import 'package:poolup_client/src/protocol/live_request.dart' as _ikh1sggp;
 import 'package:poolup_client/src/protocol/match_result.dart' as _ikf5d7f0;
 import 'package:poolup_client/src/protocol/org.dart' as _ia2uuooz;
 import 'package:poolup_client/src/protocol/points_entry.dart' as _irstatm8;
@@ -32,7 +38,10 @@ import 'package:poolup_client/src/protocol/ride_member.dart' as _i7ctujkf;
 import 'package:poolup_client/src/protocol/ride_summary.dart' as _ipaorojb;
 import 'package:poolup_client/src/protocol/rider.dart' as _igizvojt;
 import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
+import 'package:poolup_client/src/protocol/sos_result.dart' as _izrxo454;
 import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
+import 'package:poolup_client/src/protocol/trip_safety.dart' as _iu5y5ttf;
+import 'package:poolup_client/src/protocol/trip_share.dart' as _i8ud1nmd;
 import 'package:poolup_client/src/protocol/vehicle_type.dart' as _ik1qp4d9;
 import 'package:poolup_client/src/protocol/voice_prompt.dart' as _iw0ry7qo;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
@@ -352,6 +361,136 @@ class EndpointGame extends _isc.EndpointRef {
       );
 }
 
+/// Live pool: "I missed my bus, is anyone driving my way now?"
+/// {@category Endpoint}
+class EndpointLive extends _isc.EndpointRef {
+  EndpointLive(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'live';
+
+  /// Posts a live request valid for 20 minutes. A rider has at most one
+  /// open request; posting again replaces the old one.
+  _ida.Future<_ijpzt3rz.LivePoolView> requestNow(
+    int riderId,
+    String fromLabel,
+    double fromLat,
+    double fromLng,
+    String toLabel,
+    double toLat,
+    double toLng,
+  ) => caller.callServerEndpoint<_ijpzt3rz.LivePoolView>(
+    'live',
+    'requestNow',
+    {
+      'riderId': riderId,
+      'fromLabel': fromLabel,
+      'fromLat': fromLat,
+      'fromLng': fromLng,
+      'toLabel': toLabel,
+      'toLat': toLat,
+      'toLng': toLng,
+    },
+  );
+
+  /// Rider polls this every few seconds.
+  _ida.Future<_ijpzt3rz.LivePoolView> status(
+    int riderId,
+    int requestId,
+  ) => caller.callServerEndpoint<_ijpzt3rz.LivePoolView>(
+    'live',
+    'status',
+    {
+      'riderId': riderId,
+      'requestId': requestId,
+    },
+  );
+
+  /// The rider's latest live request from the last hour, if any.
+  _ida.Future<_ijpzt3rz.LivePoolView?> current(int riderId) =>
+      caller.callServerEndpoint<_ijpzt3rz.LivePoolView?>(
+        'live',
+        'current',
+        {'riderId': riderId},
+      );
+
+  _ida.Future<_ijpzt3rz.LivePoolView> cancel(
+    int riderId,
+    int requestId,
+  ) => caller.callServerEndpoint<_ijpzt3rz.LivePoolView>(
+    'live',
+    'cancel',
+    {
+      'riderId': riderId,
+      'requestId': requestId,
+    },
+  );
+
+  /// Driver: switch "driving now" on for 60 minutes, or off. While on,
+  /// live requests along any of the driver's offering routes show up.
+  _ida.Future<_i6v189m3.DriverProfile> setDrivingNow(
+    int driverId,
+    bool on,
+  ) => caller.callServerEndpoint<_i6v189m3.DriverProfile>(
+    'live',
+    'setDrivingNow',
+    {
+      'driverId': driverId,
+      'on': on,
+    },
+  );
+
+  /// Driver: open live requests this driver can take right now.
+  _ida.Future<List<_ijpzt3rz.LivePoolView>> openForDriver(int driverId) =>
+      caller.callServerEndpoint<List<_ijpzt3rz.LivePoolView>>(
+        'live',
+        'openForDriver',
+        {'driverId': driverId},
+      );
+
+  /// Driver accepts. First accept wins: the update only succeeds while the
+  /// request is still searching and unexpired, in one SQL statement.
+  _ida.Future<_ijpzt3rz.LivePoolView> accept(
+    int driverId,
+    int requestId,
+  ) => caller.callServerEndpoint<_ijpzt3rz.LivePoolView>(
+    'live',
+    'accept',
+    {
+      'driverId': driverId,
+      'requestId': requestId,
+    },
+  );
+
+  /// Driver (or rider) marks the live trip done. Ends sharing.
+  _ida.Future<_ikh1sggp.LiveRequest> complete(
+    int riderId,
+    int requestId,
+  ) => caller.callServerEndpoint<_ikh1sggp.LiveRequest>(
+    'live',
+    'complete',
+    {
+      'riderId': riderId,
+      'requestId': requestId,
+    },
+  );
+
+  /// Rider rates the driver after a live trip (1 to 5).
+  _ida.Future<_i9ky0jb5.DriverCard> rateDriver(
+    int riderId,
+    int requestId,
+    int stars,
+  ) => caller.callServerEndpoint<_i9ky0jb5.DriverCard>(
+    'live',
+    'rateDriver',
+    {
+      'riderId': riderId,
+      'requestId': requestId,
+      'stars': stars,
+    },
+  );
+}
+
 /// Splits, "I paid" / "received" confirmation and disputes (PRD 6.6).
 /// {@category Endpoint}
 class EndpointPayment extends _isc.EndpointRef {
@@ -620,6 +759,148 @@ class EndpointRide extends _isc.EndpointRef {
       );
 }
 
+/// Safety: SOS, emergency contacts, live trip share, speed pings, driver
+/// cards and the invite screen.
+/// {@category Endpoint}
+class EndpointSafety extends _isc.EndpointRef {
+  EndpointSafety(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'safety';
+
+  _ida.Future<List<_i3828ffl.EmergencyContact>> contacts(int riderId) =>
+      caller.callServerEndpoint<List<_i3828ffl.EmergencyContact>>(
+        'safety',
+        'contacts',
+        {'riderId': riderId},
+      );
+
+  /// Adds an emergency contact. At most 3 per rider; same phone twice is
+  /// rejected.
+  _ida.Future<List<_i3828ffl.EmergencyContact>> addContact(
+    int riderId,
+    String name,
+    String phone,
+    String? relation,
+  ) => caller.callServerEndpoint<List<_i3828ffl.EmergencyContact>>(
+    'safety',
+    'addContact',
+    {
+      'riderId': riderId,
+      'name': name,
+      'phone': phone,
+      'relation': relation,
+    },
+  );
+
+  _ida.Future<List<_i3828ffl.EmergencyContact>> removeContact(
+    int riderId,
+    int contactId,
+  ) => caller.callServerEndpoint<List<_i3828ffl.EmergencyContact>>(
+    'safety',
+    'removeContact',
+    {
+      'riderId': riderId,
+      'contactId': contactId,
+    },
+  );
+
+  /// SOS on a trip ("ride:ID" or "live:ID"). Records the event, flags the
+  /// trip, makes sure a share link exists, and returns who to call. The
+  /// app shows call buttons; it never dials by itself.
+  _ida.Future<_izrxo454.SosResult> sos(
+    int riderId,
+    String tripKey,
+    double lat,
+    double lng,
+  ) => caller.callServerEndpoint<_izrxo454.SosResult>(
+    'safety',
+    'sos',
+    {
+      'riderId': riderId,
+      'tripKey': tripKey,
+      'lat': lat,
+      'lng': lng,
+    },
+  );
+
+  /// Share link token for a live trip. The plain JSON view is served at
+  /// GET /share?token=... and stops working when the trip ends.
+  _ida.Future<_i8ud1nmd.TripShare> shareTrip(
+    int riderId,
+    String tripKey,
+  ) => caller.callServerEndpoint<_i8ud1nmd.TripShare>(
+    'safety',
+    'shareTrip',
+    {
+      'riderId': riderId,
+      'tripKey': tripKey,
+    },
+  );
+
+  _ida.Future<void> stopShare(
+    int riderId,
+    String token,
+  ) => caller.callServerEndpoint<void>(
+    'safety',
+    'stopShare',
+    {
+      'riderId': riderId,
+      'token': token,
+    },
+  );
+
+  /// Driver app sends position and speed every few seconds. Over 80 km/h
+  /// for more than 10 s counts as one overspeed event and lowers the
+  /// driver's safety score.
+  _ida.Future<_iu5y5ttf.TripSafety> ping(
+    int driverId,
+    String tripKey,
+    double lat,
+    double lng,
+    double speedKmh,
+  ) => caller.callServerEndpoint<_iu5y5ttf.TripSafety>(
+    'safety',
+    'ping',
+    {
+      'driverId': driverId,
+      'tripKey': tripKey,
+      'lat': lat,
+      'lng': lng,
+      'speedKmh': speedKmh,
+    },
+  );
+
+  /// Current safety state of a trip (for the rider screen).
+  _ida.Future<_iu5y5ttf.TripSafety?> tripSafety(
+    int riderId,
+    String tripKey,
+  ) => caller.callServerEndpoint<_iu5y5ttf.TripSafety?>(
+    'safety',
+    'tripSafety',
+    {
+      'riderId': riderId,
+      'tripKey': tripKey,
+    },
+  );
+
+  _ida.Future<_i9ky0jb5.DriverCard> driverCard(int driverId) =>
+      caller.callServerEndpoint<_i9ky0jb5.DriverCard>(
+        'safety',
+        'driverCard',
+        {'driverId': driverId},
+      );
+
+  /// Invite screen: referral code, share text and progress. Rewards are
+  /// PoolPoints for both people, never cash.
+  _ida.Future<_itckfs0h.InviteInfo> invite(int riderId) =>
+      caller.callServerEndpoint<_itckfs0h.InviteInfo>(
+        'safety',
+        'invite',
+        {'riderId': riderId},
+      );
+}
+
 /// Gnani.ai voice agent integration (PRD 6.11). The same logic is also
 /// exposed as a plain JSON webhook at POST /voice/confirm and
 /// GET /voice/reminders (see web/routes/voice_webhook_route.dart).
@@ -708,11 +989,15 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointGame game = EndpointGame(this);
 
+  late final EndpointLive live = EndpointLive(this);
+
   late final EndpointPayment payment = EndpointPayment(this);
 
   late final EndpointPlan plan = EndpointPlan(this);
 
   late final EndpointRide ride = EndpointRide(this);
+
+  late final EndpointSafety safety = EndpointSafety(this);
 
   late final EndpointVoice voice = EndpointVoice(this);
 
@@ -722,9 +1007,11 @@ class Client extends _isc.ServerpodClientShared {
     'auth': auth,
     'crew': crew,
     'game': game,
+    'live': live,
     'payment': payment,
     'plan': plan,
     'ride': ride,
+    'safety': safety,
     'voice': voice,
   };
 
