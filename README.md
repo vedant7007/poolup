@@ -44,6 +44,21 @@ docs/             PRD, API contract, frontend requirements, team workflow
 - [Frontend requirements](docs/FRONTEND_REQUIREMENTS.md): every screen and its states
 - [Team workflow](docs/TEAM_WORKFLOW.md): branches, commits, AI prompts, timeline
 
+## Live (Serverpod Cloud)
+- API: https://poolup.api.serverpod.space
+- Web app: https://poolup.serverpod.space
+- Insights: https://poolup.insights.serverpod.space
+
+Load the demo data: `curl -X POST https://poolup.api.serverpod.space/admin/seed -H "Content-Type: application/json" -d "{}"`
+Demo login: Ravi Kumar, phone `9000000001`, OTP `1234`. Driver: Sai Teja, `9000000002`.
+
+Run the Flutter app against the live backend:
+`flutter run -d chrome --dart-define=SERVER_URL=https://poolup.api.serverpod.space/`
+
+Redeploy the backend (from `poolup_server/`): `serverpod cloud deploy poolup`
+
+Gnani voice webhook: `POST https://poolup.serverpod.space/voice/confirm` with JSON `{"phone":"9000000001","answer":"avunu"}`. Who to call tonight: `GET https://poolup.serverpod.space/voice/reminders`
+
 ## Run locally
 Open the project in **Serverpod App Studio** and press Run. It starts Postgres, the server and the Flutter app.
 
