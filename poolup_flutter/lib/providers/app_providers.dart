@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,8 +50,9 @@ final sessionProvider =
 
 final dashboardProvider = FutureProvider<Dashboard>((ref) async {
   final session = ref.watch(sessionProvider);
+  if (session.riderId == null) return Completer<Dashboard>().future;
   final repo = ref.watch(repoProvider);
-  return repo.dashboard(session.riderId ?? 1);
+  return repo.dashboard(session.riderId!);
 });
 
 final orgsProvider = FutureProvider<List<Org>>((ref) async {
@@ -58,17 +61,20 @@ final orgsProvider = FutureProvider<List<Org>>((ref) async {
 
 final myCrewProvider = FutureProvider<Crew?>((ref) async {
   final session = ref.watch(sessionProvider);
-  return ref.watch(repoProvider).myCrew(session.riderId ?? 1);
+  if (session.riderId == null) return Completer<Crew?>().future;
+  return ref.watch(repoProvider).myCrew(session.riderId!);
 });
 
 final mySplitsProvider = FutureProvider<List<Split>>((ref) async {
   final session = ref.watch(sessionProvider);
-  return ref.watch(repoProvider).mySplits(session.riderId ?? 1);
+  if (session.riderId == null) return Completer<List<Split>>().future;
+  return ref.watch(repoProvider).mySplits(session.riderId!);
 });
 
 final myDisputesProvider = FutureProvider<List<Dispute>>((ref) async {
   final session = ref.watch(sessionProvider);
-  return ref.watch(repoProvider).myDisputes(session.riderId ?? 1);
+  if (session.riderId == null) return Completer<List<Dispute>>().future;
+  return ref.watch(repoProvider).myDisputes(session.riderId!);
 });
 
 final rewardsProvider = FutureProvider<List<Reward>>((ref) async {
@@ -77,5 +83,6 @@ final rewardsProvider = FutureProvider<List<Reward>>((ref) async {
 
 final pendingRequestsProvider = FutureProvider<List<JoinRequest>>((ref) async {
   final session = ref.watch(sessionProvider);
-  return ref.watch(repoProvider).pendingRequests(session.riderId ?? 1);
+  if (session.riderId == null) return Completer<List<JoinRequest>>().future;
+  return ref.watch(repoProvider).pendingRequests(session.riderId!);
 });

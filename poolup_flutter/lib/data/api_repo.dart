@@ -1,4 +1,4 @@
-﻿import 'package:poolup_client/poolup_client.dart' as p;
+import 'package:poolup_client/poolup_client.dart' as p;
 
 import '../client.dart';
 import '../models/models.dart';
@@ -117,8 +117,21 @@ class ApiRepo implements Repo {
       sameOrg: m.sameOrg,
       estShare: m.estShare,
       orgName: orgName,
+      // Match DNA: each part of the server's score as a percentage
+      // (core/matching.dart: pickup/drop within 3 km, time within the
+      // combined flex window, shared days, same org, reliability).
+      pickupPct: _pct(1 - m.pickupKm / 3),
+      dropPct: _pct(1 - m.dropKm / 3),
+      timePct: _pct(1 - m.timeDiffMin / (m.plan.flexMinutes * 2)),
+      daysPct: _pct(
+        m.sharedDays.length / (m.plan.days.isEmpty ? 1 : m.plan.days.length),
+      ),
+      orgPct: m.sameOrg ? 100 : 0,
+      reliabilityPct: m.rider.reliability,
     );
   }
+
+  static int _pct(double x) => (x.clamp(0, 1) * 100).round();
 
   static Crew _crew(p.Crew c) => Crew(
     id: c.id!,

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/impact/city_impact_screen.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../screens/admin_screen.dart';
@@ -94,6 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const ProfileScreen(),
               ),
             ],
+          ),
+          GoRoute(
+            path: '/impact',
+            builder: (_, _) => const CityImpactScreen(),
           ),
           GoRoute(
             path: '/plan/new',

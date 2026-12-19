@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/errors.dart';
+import '../features/voice/voice_reminder_card.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -70,11 +71,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 16),
                 _buildTodayRideCard(context, dash),
                 const SizedBox(height: 16),
+                if (dash.crew != null) ...[
+                  const VoiceReminderCard(),
+                  const SizedBox(height: 16),
+                ],
                 if (dash.nudges.isNotEmpty) ...[
                   _buildNudgesCarousel(context, dash.nudges),
                   const SizedBox(height: 16),
                 ],
                 _buildImpactRow(context, dash.rider),
+                const SizedBox(height: 10),
+                Card(
+                  child: ListTile(
+                    leading: const Text('🌆', style: TextStyle(fontSize: 26)),
+                    title: const Text('Hyderabad impact'),
+                    subtitle: const Text('What every PoolUp rider saved together'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/impact'),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 _buildQuestsSection(context, dash.weekQuests),
               ],
