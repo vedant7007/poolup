@@ -11,11 +11,10 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:poolup_client/src/protocol/commute_plan.dart' as _i51d3sal;
-import 'package:poolup_client/src/protocol/join_request.dart' as _iicwvbtt;
 import 'package:poolup_client/src/protocol/match_result.dart' as _ikf5d7f0;
-import 'package:poolup_client/src/protocol/org.dart' as _ia2uuooz;
-import 'package:poolup_client/src/protocol/rider.dart' as _igizvojt;
+import 'package:poolup_client/src/protocol/ride.dart' as _idum5y8f;
+import 'package:poolup_client/src/protocol/ride_member.dart' as _i7ctujkf;
+import 'package:poolup_client/src/protocol/ride_summary.dart' as _ipaorojb;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'badge.dart' as _i55tj3uz;
 import 'commute_plan.dart' as _inzpjabo;
@@ -152,12 +151,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ii805qkz.Nudge>>,
           _isc.getType<List<_ipwrhial.QuestProgress>>,
           _isc.getType<List<_i55tj3uz.Badge>>,
-          _isc.getType<Map<String, double>>,
-          _isc.getType<List<_ia2uuooz.Org>>,
-          _isc.getType<List<_iicwvbtt.JoinRequest>>,
-          _isc.getType<List<_igizvojt.Rider>>,
-          _isc.getType<List<_i51d3sal.CommutePlan>>,
+          _isc.getType<List<_ipaorojb.RideSummary>>,
           _isc.getType<List<_ikf5d7f0.MatchResult>>,
+          _isc.getType<List<_idum5y8f.Ride>>,
+          _isc.getType<List<_i7ctujkf.RideMember>>,
         ],
         modules: const [],
         classNames: const [
@@ -411,35 +408,25 @@ class Protocol extends _isc.SerializationManager
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
           as T;
     }
-    if (t == Map<String, double>) {
-      return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<double>(v)),
-          )
-          as T;
-    }
-    if (t == List<_ia2uuooz.Org>) {
-      return (data as List).map((e) => deserialize<_ia2uuooz.Org>(e)).toList()
-          as T;
-    }
-    if (t == List<_iicwvbtt.JoinRequest>) {
+    if (t == List<_ipaorojb.RideSummary>) {
       return (data as List)
-              .map((e) => deserialize<_iicwvbtt.JoinRequest>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_igizvojt.Rider>) {
-      return (data as List).map((e) => deserialize<_igizvojt.Rider>(e)).toList()
-          as T;
-    }
-    if (t == List<_i51d3sal.CommutePlan>) {
-      return (data as List)
-              .map((e) => deserialize<_i51d3sal.CommutePlan>(e))
+              .map((e) => deserialize<_ipaorojb.RideSummary>(e))
               .toList()
           as T;
     }
     if (t == List<_ikf5d7f0.MatchResult>) {
       return (data as List)
               .map((e) => deserialize<_ikf5d7f0.MatchResult>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idum5y8f.Ride>) {
+      return (data as List).map((e) => deserialize<_idum5y8f.Ride>(e)).toList()
+          as T;
+    }
+    if (t == List<_i7ctujkf.RideMember>) {
+      return (data as List)
+              .map((e) => deserialize<_i7ctujkf.RideMember>(e))
               .toList()
           as T;
     }

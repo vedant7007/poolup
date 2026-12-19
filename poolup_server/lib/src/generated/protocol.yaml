@@ -1,23 +1,11 @@
-admin:
-  - seed:
-  - metrics:
-auth:
-  - requestOtp:
-  - verifyOtp:
-  - register:
-  - listOrgs:
-  - verifyOrgEmail:
-  - updateProfile:
-crew:
-  - createCrew:
-  - requestJoin:
-  - pendingRequests:
-  - respond:
-  - myCrew:
-  - crewMembers:
-  - leaveCrew:
-plan:
-  - savePlan:
-  - myPlans:
-  - deletePlan:
-  - findMatches:
+ride:
+  - dashboard:
+  - todayRide:
+  - confirmTomorrow:
+  - startRide:
+  - checkIn:
+  - completeRide:
+  - cancel:
+  - markNoShow:
+  - history:
+  - members:
