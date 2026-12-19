@@ -14,6 +14,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import 'geo.dart';
 import 'identity.dart';
+import 'ride_engine.dart';
 import 'rules.dart';
 
 class Seed {
@@ -32,7 +33,22 @@ class Seed {
   static Future<void> run(Session session, {DateTime? now}) async {
     await session.db.transaction((tx) async {
       await wipe(session, tx);
-      await _Builder(session, tx, now ?? DateTime.now().toUtc()).build();
+      final at = now ?? DateTime.now().toUtc();
+      await _Builder(session, tx, at).build();
+      // Open today's ride for the hero crew so the demo starts ready.
+      final hero = await Crew.db.findFirstRow(
+        session,
+        where: (t) => t.name.equals('Kompally → CMRTC 8:30 AM'),
+        transaction: tx,
+      );
+      if (hero != null) {
+        await RideEngine.ensureRide(
+          session,
+          hero,
+          Rules.todayIst(at),
+          transaction: tx,
+        );
+      }
     });
   }
 
@@ -444,6 +460,9 @@ const _suresh = 15, _bhavana = 16, _kiran = 17, _anil = 18, _swathi = 19;
 
 const _weekdays = [1, 2, 3, 4, 5];
 
+// Hero crew rides every day so the weekend demo always has a ride.
+const _everyDay = [1, 2, 3, 4, 5, 6, 7];
+
 class _PlanDef {
   final int rider;
   final PlanRole role;
@@ -469,8 +488,8 @@ const _off = PlanRole.offering, _seek = PlanRole.seeking;
 
 const _plans = [
   // 0..1: the hero's crew.
-  _PlanDef(_ravi, _seek, 'Kompally', 'CMRTC', 510),
-  _PlanDef(_sai, _off, 'Kompally', 'CMRTC', 510),
+  _PlanDef(_ravi, _seek, 'Kompally', 'CMRTC', 510, days: _everyDay),
+  _PlanDef(_sai, _off, 'Kompally', 'CMRTC', 510, days: _everyDay),
   // 2..4: Priya's crew, one seat still free.
   _PlanDef(_priya, _off, 'Pet Basheerabad', 'CMRTC', 500, seats: 3),
   _PlanDef(_ananya, _seek, 'Pet Basheerabad', 'CMRTC', 500),

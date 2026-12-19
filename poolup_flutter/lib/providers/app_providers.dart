@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show SnackBar, Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/errors.dart';
 import '../data/repo.dart';
 import '../models/models.dart';
 
@@ -28,8 +30,28 @@ class SessionNotifier extends Notifier<SessionState> {
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
-    final id = prefs.getInt(_kRiderIdKey);
+    var id = prefs.getInt(_kRiderIdKey);
+    if (id != null) {
+      try {
+        await ref.read(repoProvider).getRider(id);
+      } catch (e) {
+        // Saved id from before a re-seed: drop it. Network errors keep it.
+        if (isRiderGone(e)) {
+          await prefs.remove(_kRiderIdKey);
+          id = null;
+        }
+      }
+    }
     state = SessionState(riderId: id, initialized: true);
+  }
+
+  /// Called when any request says the signed-in rider no longer exists.
+  Future<void> expire() async {
+    if (state.riderId == null) return;
+    await logout();
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      const SnackBar(content: Text('Session expired, please sign in again')),
+    );
   }
 
   Future<void> login(int riderId) async {

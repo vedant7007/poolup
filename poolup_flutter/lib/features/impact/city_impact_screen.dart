@@ -33,15 +33,15 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
           }
           if (!snap.hasData) return const ListSkeleton(count: 4);
           final c = snap.data!;
-          final tiles = <(String, String, double, int, String)>[
-            ('💰', 'Money saved', c.moneySaved, 0, '₹'),
-            ('🌱', 'kg CO₂ cut', c.co2SavedKg, 1, ''),
-            ('🚗', 'Car trips avoided', c.carTripsAvoided.toDouble(), 0, ''),
-            ('🛣️', 'km pooled', c.kmPooled, 0, ''),
-            ('🌳', 'Trees equivalent', c.treesEquivalent, 1, ''),
-            ('🚦', 'Cars off road / day', c.carsOffRoadDaily, 1, ''),
-            ('🧑‍🤝‍🧑', 'Riders', c.riders.toDouble(), 0, ''),
-            ('🔥', 'Avg crew streak', c.avgCrewStreak, 1, ''),
+          final tiles = <(IconData, String, double, int, String)>[
+            (Icons.savings_rounded, 'Money saved', c.moneySaved, 0, '₹'),
+            (Icons.eco_rounded, 'kg CO₂ cut', c.co2SavedKg, 1, ''),
+            (Icons.directions_car_rounded, 'Car trips avoided', c.carTripsAvoided.toDouble(), 0, ''),
+            (Icons.route_rounded, 'km pooled', c.kmPooled, 0, ''),
+            (Icons.park_rounded, 'Trees equivalent', c.treesEquivalent, 1, ''),
+            (Icons.traffic_rounded, 'Cars off road / day', c.carsOffRoadDaily, 1, ''),
+            (Icons.groups_rounded, 'Riders', c.riders.toDouble(), 0, ''),
+            (Icons.local_fire_department_rounded, 'Avg crew streak', c.avgCrewStreak, 1, ''),
           ];
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -67,7 +67,7 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
                 crossAxisSpacing: 10,
                 childAspectRatio: 1.4,
                 children: [
-                  for (final t in tiles)
+                  for (final (i, t) in tiles.indexed)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
@@ -75,7 +75,18 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(t.$1, style: const TextStyle(fontSize: 22)),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _tints[i % 3].withAlpha(28),
+                                border: Border.all(
+                                    color: _tints[i % 3].withAlpha(100)),
+                              ),
+                              child: Icon(t.$1,
+                                  color: _tints[i % 3], size: 18),
+                            ),
                             FittedBox(
                               child: AnimatedDoubleCounter(
                                 value: t.$3,
@@ -104,3 +115,9 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
     );
   }
 }
+
+const _tints = [
+  PoolUpColors.primaryGreen,
+  PoolUpColors.streakOrange,
+  PoolUpColors.info,
+];

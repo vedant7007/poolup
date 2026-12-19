@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../design/glyphs.dart';
 import '../theme/app_theme.dart';
 
 class SkeletonBox extends StatelessWidget {
@@ -18,13 +19,13 @@ class SkeletonBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE2E8F0),
-      highlightColor: const Color(0xFFF8FAFC),
+      baseColor: PoolUpColors.raised,
+      highlightColor: PoolUpColors.border,
       child: Container(
         height: height,
         width: width ?? double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: PoolUpColors.raised,
           borderRadius: BorderRadius.circular(radius),
         ),
       ),
@@ -103,7 +104,7 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(icon, style: const TextStyle(fontSize: 48)),
+            GlyphBadge(icon, size: 72),
             const SizedBox(height: 14),
             Text(
               title,
