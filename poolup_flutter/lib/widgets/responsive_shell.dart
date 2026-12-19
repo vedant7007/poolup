@@ -4,30 +4,58 @@ import 'package:go_router/go_router.dart';
 import '../design/metro.dart';
 import '../theme/app_theme.dart';
 
-/// Centers the mobile-shaped app at max 480px on desktop viewports.
+/// Phone-shaped app. Narrow screens: fills the screen. Wider: a centred
+/// 430 x min(viewport, 900) frame (radius 32) on a neutral backdrop.
 class ResponsiveMobileFrame extends StatelessWidget {
   final Widget child;
 
   const ResponsiveMobileFrame({super.key, required this.child});
 
+  static const _maxW = 430.0, _maxH = 900.0;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final mq = MediaQuery.of(context);
+    final size = mq.size;
+    if (size.width <= 500) return MetroBackground(child: child);
+    final h = size.height < _maxH ? size.height : _maxH;
+    final framed = size.height > h + 32;
+    final frameH = framed ? h : size.height;
+    final radius = BorderRadius.circular(framed ? 32 : 0);
+    return ColoredBox(
       color: PoolUpColors.isDark
           ? const Color(0xFF05070B)
-          : PoolUpColors.raised,
-      alignment: Alignment.center,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+          : const Color(0xFFEDEDE8),
+      child: Center(
         child: Container(
+          width: _maxW,
+          height: frameH,
           decoration: BoxDecoration(
-            color: PoolUpColors.background,
-            border: Border.symmetric(
-              vertical: BorderSide(color: PoolUpColors.border),
+            borderRadius: radius,
+            border: Border.all(color: PoolUpColors.cardBorder),
+            boxShadow: PoolUpColors.isDark
+                ? const [BoxShadow(color: Color(0x66000000), blurRadius: 40)]
+                : const [
+                    BoxShadow(
+                      color: Color(0x140B0D12),
+                      blurRadius: 40,
+                      offset: Offset(0, 16),
+                    ),
+                  ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            // Screens see a phone-sized viewport with no desktop insets.
+            child: MediaQuery(
+              data: mq.copyWith(
+                size: Size(_maxW, frameH),
+                padding: EdgeInsets.zero,
+                viewPadding: EdgeInsets.zero,
+                viewInsets: EdgeInsets.zero,
+              ),
+              child: MetroBackground(child: child),
             ),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: MetroBackground(child: child),
         ),
       ),
     );
@@ -87,72 +115,18 @@ class MainTabShell extends StatelessWidget {
     final index = _selectedIndex(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      extendBody: true,
       body: child,
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        child: Container(
-          height: 64,
-          decoration: BoxDecoration(
-            color:
-                (PoolUpColors.isDark
-                        ? PoolUpColors.raised
-                        : PoolUpColors.surface)
-                    .withAlpha(235),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: PoolUpColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: PoolUpColors.isDark
-                    ? const Color(0x99000000)
-                    : const Color(0x1F0F172A),
-                blurRadius: 24,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < _tabs.length; i++)
-                Expanded(
-                  child: InkResponse(
-                    onTap: () => _onTap(context, i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          _tabs[i].$1,
-                          size: 22,
-                          color: i == index
-                              ? PoolUpColors.limeInk
-                              : PoolUpColors.textMuted,
-                        ),
-                        const SizedBox(height: 4),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: i == index ? 6 : 0,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: PoolUpColors.limeInk,
-                            shape: BoxShape.circle,
-                            boxShadow: PoolUpColors.limeGlow,
-                          ),
-                        ),
-                        Text(
-                          _tabs[i].$2,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: i == index
-                                ? PoolUpColors.textPrimary
-                                : PoolUpColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: PoolUpColors.cardBorder)),
+        ),
+        child: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (i) => _onTap(context, i),
+          destinations: [
+            for (final t in _tabs)
+              NavigationDestination(icon: Icon(t.$1), label: t.$2),
+          ],
         ),
       ),
     );

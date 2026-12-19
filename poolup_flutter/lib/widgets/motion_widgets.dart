@@ -67,52 +67,19 @@ class AnimatedDoubleCounter extends StatelessWidget {
   }
 }
 
-class PulsingFlame extends StatefulWidget {
+/// Streak flame icon. Static (no pulsing); [active] kept for API compat.
+class PulsingFlame extends StatelessWidget {
   final double size;
   final bool active;
 
   const PulsingFlame({super.key, this.size = 32, this.active = true});
 
   @override
-  State<PulsingFlame> createState() => _PulsingFlameState();
-}
-
-class _PulsingFlameState extends State<PulsingFlame>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-    if (widget.active) {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.active) {
-      return Icon(Icons.local_fire_department_rounded,
-          color: PoolUpColors.streakOrange, size: widget.size);
-    }
-    return ScaleTransition(
-      scale: Tween<double>(begin: 0.94, end: 1.12).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-      ),
-      child: Icon(Icons.local_fire_department_rounded,
-          color: PoolUpColors.streakOrange, size: widget.size),
-    );
-  }
+  Widget build(BuildContext context) => Icon(
+    Icons.local_fire_department_rounded,
+    color: PoolUpColors.streakOrange,
+    size: size,
+  );
 }
 
 /// Lightweight animated route line: Pickup ●──── car ────● Destination
@@ -141,8 +108,8 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
+      duration: const Duration(milliseconds: 900),
+    )..forward();
   }
 
   @override
@@ -194,7 +161,8 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
               return AnimatedBuilder(
                 animation: _controller,
                 builder: (context, _) {
-                  final x = 8 + (w - 36) * _controller.value;
+                  final x = 8 + (w - 36) * 0.5 *
+                      Curves.easeOutCubic.transform(_controller.value);
                   return Stack(
                     alignment: Alignment.centerLeft,
                     children: [

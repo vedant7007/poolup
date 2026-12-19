@@ -30,6 +30,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   String? _error;
 
+  bool _demoStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // /login?demo=rider|driver signs straight into a demo account.
+    if (_demoStarted) return;
+    final demo = GoRouterState.of(context).uri.queryParameters['demo'];
+    final phone = switch (demo) {
+      'rider' => '9000000001',
+      'driver' => '9000000002',
+      _ => null,
+    };
+    if (phone == null) return;
+    _demoStarted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _useDemo(phone));
+  }
+
   @override
   void dispose() {
     _phoneController.dispose();

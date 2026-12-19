@@ -112,12 +112,12 @@ final pendingRequestsProvider = FutureProvider<List<JoinRequest>>((ref) async {
 
 const _kThemeKey = 'poolup_theme';
 
-/// 'system' | 'light' | 'dark', persisted. Defaults to system.
+/// 'system' | 'light' | 'dark', persisted. Defaults to light.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
     _restore();
-    return ThemeMode.system;
+    return ThemeMode.light;
   }
 
   Future<void> _restore() async {

@@ -16,7 +16,6 @@ Future<void> main() async {
   // Preload fonts (incl. emoji) so the first frames don't show boxes.
   GoogleFonts.unbounded();
   GoogleFonts.spaceGrotesk();
-  GoogleFonts.plusJakartaSans();
   GoogleFonts.inter();
   GoogleFonts.notoColorEmoji();
   try {

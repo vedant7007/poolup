@@ -1,313 +1,148 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../design/metro.dart';
+import '../features/onboarding/intro_video.dart';
 
-class IntroScreen extends StatefulWidget {
+// Logged-in users never land here: app_router redirects /intro → home.
+class IntroScreen extends StatelessWidget {
   const IntroScreen({super.key});
 
   @override
-  State<IntroScreen> createState() => _IntroScreenState();
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final screenH = MediaQuery.of(context).size.height;
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  IntroVideo(height: (screenH * 0.48).clamp(280.0, 440.0)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Pool daily. Keep the streak.',
+                    style: tt.displaySmall?.copyWith(color: cs.onSurface),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Daily carpools for Hyderabad colleges and offices.',
+                    style: tt.bodyLarge
+                        ?.copyWith(color: cs.onSurface.withAlpha(170)),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      shape: shape,
+                      textStyle: tt.labelLarge,
+                    ),
+                    onPressed: () => context.go('/signup'),
+                    child: const Text('Create account'),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      shape: shape,
+                      textStyle: tt.labelLarge,
+                    ),
+                    onPressed: () => context.go('/login'),
+                    child: const Text('I have an account'),
+                  ),
+                  const SizedBox(height: 24),
+                  const Row(
+                    children: [
+                      Expanded(
+                        child: _DemoCard(
+                          icon: Icons.person_pin_circle_rounded,
+                          title: 'Try rider demo',
+                          subtitle: 'Ravi · Rider',
+                          route: '/login?demo=rider',
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _DemoCard(
+                          icon: Icons.directions_car_filled_rounded,
+                          title: 'Try driver demo',
+                          subtitle: 'Sai Teja · Driver',
+                          route: '/login?demo=driver',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _IntroScreenState extends State<IntroScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
-  bool _showSplash = true;
-  Timer? _splashTimer;
+class _DemoCard extends StatelessWidget {
+  const _DemoCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.route,
+  });
 
-  @override
-  void initState() {
-    super.initState();
-    _splashTimer = Timer(const Duration(milliseconds: 1100), () {
-      if (mounted) setState(() => _showSplash = false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _splashTimer?.cancel();
-    _pageController.dispose();
-    super.dispose();
-  }
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String route;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 500),
-        child: _showSplash ? _buildSplash(context) : _buildOnboarding(context),
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(16);
+    return Material(
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: cs.outline.withAlpha(80)),
       ),
-    );
-  }
-
-  Widget _buildSplash(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('splash'),
-      width: double.infinity,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.7, end: 1.0),
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.elasticOut,
-            builder: (_, scale, child) =>
-                Transform.scale(scale: scale, child: child),
-            child: const PoolUpMark(size: 92),
-          ),
-          const SizedBox(height: 24),
-          Text('PoolUp', style: displayStyle(36)),
-          const SizedBox(height: 10),
-          Text('POOL DAILY. KEEP THE STREAK.', style: overline()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOnboarding(BuildContext context) {
-    final slides = [
-      _IntroSlide(
-        caption: 'DAILY ROUTE',
-        lead: 'Pool daily. Save ',
-        keyword: '₹3,000',
-        tail: '/month.',
-        subtitle:
-            'Match with verified Hyderabad commuters on your exact daily route and split fuel fairly.',
-        visual: HairCard(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => context.go(route),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const MetroLine(
-                stations: ['Kompally', 'Suchitra', 'CMR Campus'],
-                lit: 1,
-                glyph: Icons.directions_car_rounded,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16A34A).withAlpha(28),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: const Color(0xFF16A34A)),
               ),
-              const SizedBox(height: 14),
-              Text('≈ ₹48/RIDE · COST-SHARING ONLY',
-                  style: overline(color: M.limeInk)),
+              const SizedBox(height: 12),
+              Text(title,
+                  style: tt.labelLarge?.copyWith(color: cs.onSurface)),
+              const SizedBox(height: 2),
+              Text(subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall
+                      ?.copyWith(color: cs.onSurface.withAlpha(160))),
             ],
           ),
         ),
       ),
-      _IntroSlide(
-        caption: 'COMMUTE CREW',
-        lead: 'Keep the ',
-        keyword: 'streak',
-        tail: ' with your crew.',
-        subtitle:
-            'Join a recurring Commute Crew. Show up on time with your 4-digit ride PIN and build your streak together.',
-        visual: Column(
-          children: [
-            _TintCircle(
-              icon: Icons.local_fire_department_rounded,
-              color: M.streakOrange,
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text('6', style: displayStyle(56, color: M.streakOrange)),
-                const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('DAY CREW\nSTREAK', style: overline()),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      _IntroSlide(
-        caption: 'POOLPOINTS',
-        lead: 'Earn ',
-        keyword: 'rewards',
-        tail: ' for every ride.',
-        subtitle:
-            'Collect PoolPoints, unlock badges, climb your college or office leaderboard, and redeem real vouchers.',
-        visual: Column(
-          children: [
-            Text('+120', style: displayStyle(56, color: M.limeInk)),
-            const SizedBox(height: 6),
-            Text('POOLPOINTS THIS WEEK', style: overline()),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                SignalChip('₹100 Fuel', color: M.streakOrange),
-                SignalChip('Chai on us', color: M.warning),
-                SignalChip('Metro ₹50', color: M.info),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ];
-
-    return SafeArea(
-      key: const ValueKey('onboarding'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const PoolUpMark(size: 56),
-                    const SizedBox(width: 12),
-                    Text('PoolUp', style: heading(22)),
-                  ],
-                ),
-                TextButton(
-                  onPressed: () => context.go('/login'),
-                  child: Text('Skip', style: heading(15, color: M.textMuted)),
-                ),
-              ],
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: slides.length,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (context, index) {
-                  final s = slides[index];
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 420),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Center(child: s.visual),
-                          const SizedBox(height: 32),
-                          Text(s.caption,
-                              style: overline(color: M.limeInk)),
-                          const SizedBox(height: 10),
-                          Text.rich(
-                            TextSpan(
-                              style: displayStyle(34)
-                                  .copyWith(height: 1.12),
-                              children: [
-                                TextSpan(text: s.lead),
-                                TextSpan(
-                                  text: s.keyword,
-                                  style: TextStyle(
-                                      color: M.limeInk),
-                                ),
-                                TextSpan(text: s.tail),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            s.subtitle,
-                            style: TextStyle(
-                              color: M.textSecondary,
-                              fontSize: 15,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(slides.length, (i) {
-                final active = _currentPage == i;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                  width: active ? 14 : 10,
-                  height: active ? 14 : 10,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active ? M.primaryGreen.withAlpha(40) : null,
-                    border: Border.all(
-                      color: active ? M.limeInk : M.border,
-                      width: 2.5,
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: LimeButton(
-                label: _currentPage < slides.length - 1
-                    ? 'Next'
-                    : 'Get started',
-                icon: Icons.arrow_forward_rounded,
-                onPressed: () {
-                  if (_currentPage < slides.length - 1) {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOutCubic,
-                    );
-                  } else {
-                    context.go('/login');
-                  }
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: () => context.go('/login'),
-              child: Text('I have an account',
-                  style: heading(15, color: M.textSecondary)),
-            ),
-          ],
-        ),
-      ),
     );
   }
-}
-
-class _TintCircle extends StatelessWidget {
-  const _TintCircle({required this.icon, required this.color});
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 112,
-        height: 112,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withAlpha(28),
-          border: Border.all(color: color.withAlpha(110)),
-        ),
-        child: Icon(icon, color: color, size: 56),
-      );
-}
-
-class _IntroSlide {
-  final String caption;
-  final String lead;
-  final String keyword;
-  final String tail;
-  final String subtitle;
-  final Widget visual;
-
-  const _IntroSlide({
-    required this.caption,
-    required this.lead,
-    required this.keyword,
-    required this.tail,
-    required this.subtitle,
-    required this.visual,
-  });
 }
