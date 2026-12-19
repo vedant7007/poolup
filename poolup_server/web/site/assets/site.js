@@ -128,6 +128,7 @@
     sCost: one("sCost"),
     hint: one("hint"),
     map: one("map"),
+    mapHaze: one("mapHaze"),
     stops: kids("stops"),
     kmNow: one("kmNow"),
     kmBar: one("kmBar"),
@@ -290,8 +291,8 @@
 
   var update = {
     story: story,
-    route: function (dp) {
-      var p = easeInOut(clamp((dp - 0.06) / 0.86));
+    route: function (dp, t) {
+      var p = routeP(dp);
       $.stops.forEach(function (li, i) {
         var on = p >= +li.dataset.at - 0.001;
         li.toggleAttribute("data-on", on);
@@ -299,7 +300,7 @@
       });
       $.kmNow.textContent = (p * ROUTE_KM).toFixed(1) + " km";
       tf($.kmBar, "scaleX(" + p.toFixed(4) + ")");
-      moveRoute(dp, p);
+      moveRoute(dp, p, t);
     },
     rider: function (dp) { demo(demos.rider, dp); },
     driver: function (dp) { demo(demos.driver, dp); },
@@ -332,7 +333,9 @@
 
   /* ----- the route on a real map (MapLibre, loaded only when the scene comes near) ----- */
   var ROUTE_KM = 8.7;
-  var route = { map: null, ready: false, loading: false, coords: null, cum: null, car: null, carCount: null, pins: [], style: null, overview: null, lastIdx: -1 };
+  var LIME = "#c6ff3d";
+  var STOP_AT = $.stops.map(function (li) { return +li.dataset.at; });
+  var route = { map: null, ready: false, loading: false, off: false, busy: false, force: true, narrow: false, coords: null, cum: null, pins: [], style: null, cam: null, flat: null };
 
   function loadAsset(tag, attrs) {
     return new Promise(function (res, rej) {
@@ -345,47 +348,144 @@
   }
 
   // The street style, made calmer for a product page: no POIs, shields or arrows. Dark recolours it.
-  var DROP = /^(poi_|road_one_way|highway-shield|road_shield|airport|natural_earth|waterway_line_label|water_name)/;
+  // The building layer becomes real extrusions that rise as the camera comes down to street level.
+  var DROP = /^(poi_|road_one_way|highway-shield|road_shield|airport|natural_earth|waterway_line_label|water_name)|asphalt/;
   function themedStyle(theme) {
     var st = JSON.parse(JSON.stringify(route.style));
+    var dark = theme === "dark";
     st.layers = st.layers.filter(function (l) { return !DROP.test(l.id); });
-    if (theme !== "dark") return st;
     st.layers.forEach(function (l) {
       var id = l.id, p = (l.paint = l.paint || {});
-      if (l.type === "background") p["background-color"] = "#0b0d12";
+      if (!dark) {
+        if (l.type === "background") p["background-color"] = "#e9ebe4";
+        else if (l.type === "line" && /^(road|bridge|tunnel)_(trunk_primary|motorway)(_link)?$/.test(id)) p["line-color"] = "#fbf3d2";
+        else if (l.type === "fill" && id === "building") p["fill-color"] = "#dcd9cf";
+        return;
+      }
+      if (l.type === "background") p["background-color"] = "#0c0f15";
       else if (l.type === "fill") {
-        p["fill-color"] = /water/.test(id) ? "#0a1520" : /park|wood|grass/.test(id) ? "#0e1812" : /building/.test(id) ? "#15181f" : "#0e1016";
+        p["fill-color"] = /water/.test(id) ? "#0b1826" : /park|wood|grass/.test(id) ? "#101c15" : /building/.test(id) ? "#171b25" : "#0f1218";
         delete p["fill-pattern"];
         p["fill-outline-color"] = "rgba(0,0,0,0)";
-      } else if (l.type === "fill-extrusion") {
-        p["fill-extrusion-color"] = "#1b1f29";
-        p["fill-extrusion-opacity"] = 0.92;
       } else if (l.type === "line") {
-        p["line-color"] = /water/.test(id) ? "#0a1520" : /casing/.test(id) ? "#07080b" : /boundary/.test(id) ? "#3a3f4c" :
-          /motorway|trunk|primary/.test(id) ? "#2e3340" : /secondary|tertiary/.test(id) ? "#252935" : /rail/.test(id) ? "#20232c" : "#1b1e26";
+        p["line-color"] = /water/.test(id) ? "#0b1826" : /casing/.test(id) ? "#07080b" : /boundary/.test(id) ? "#3a3f4c" :
+          /motorway|trunk|primary/.test(id) ? "#434c61" : /secondary|tertiary/.test(id) ? "#343c4d" : /rail/.test(id) ? "#262b37" : "#272d3a";
         delete p["line-pattern"];
       } else if (l.type === "symbol") {
-        p["text-color"] = "#8a91a3";
+        p["text-color"] = "#8f97aa";
         p["text-halo-color"] = "#07080b";
         p["icon-opacity"] = 0.5;
       }
     });
+    // Street names go under the route and the buildings, so nothing is printed across the lime line.
+    var names = st.layers.filter(function (l) { return /^highway-name/.test(l.id); });
+    st.layers = st.layers.filter(function (l) { return names.indexOf(l) < 0; });
+    var flat = st.layers.map(function (l) { return l.id; }).indexOf("building");
+    if (flat >= 0) Array.prototype.splice.apply(st.layers, [flat, 0].concat(names));
+    else st.layers = st.layers.concat(names);
+    var tall = ["*", 1.7, ["max", 4, ["coalesce", ["get", "render_height"], 7]]];
+    var z0 = route.narrow ? 14.6 : 14;
+    st.layers.forEach(function (l, i) {
+      if (l.id !== "building-3d") return;
+      route.aboveBuildings = st.layers[i + 1] ? st.layers[i + 1].id : undefined;
+      l.minzoom = z0;
+      l.layout = { visibility: "visible" };
+      l.paint = {
+        "fill-extrusion-color": dark
+          ? ["interpolate", ["linear"], tall, 6, "#232a37", 30, "#2e3747", 90, "#3d485c"]
+          : ["interpolate", ["linear"], tall, 6, "#e4e0d6", 30, "#efede6", 90, "#fbfaf6"],
+        "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1.5, tall],
+        "fill-extrusion-base": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1.5, ["*", 1.7, ["coalesce", ["get", "render_min_height"], 0]]],
+        "fill-extrusion-opacity": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1, 1],
+        "fill-extrusion-vertical-gradient": true,
+      };
+    });
+    st.light = { anchor: "map", position: [1.4, 215, 42], color: "#ffffff", intensity: dark ? 0.32 : 0.45 };
+    st.sky = dark
+      ? { "sky-color": "#0a0c11", "horizon-color": "#1b2231", "fog-color": "#0c0f15", "sky-horizon-blend": 0.8, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.6, "atmosphere-blend": 0 }
+      : { "sky-color": "#cfe1f2", "horizon-color": "#f1f2ec", "fog-color": "#eef0ea", "sky-horizon-blend": 0.8, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.6, "atmosphere-blend": 0 };
     return st;
   }
 
+  // The car is a real object in the scene: a handful of extruded boxes (wheels, body, glass, roof,
+  // lamps) in metres, nose along +y, turned to the road heading and scaled to stay readable.
+  var chamfer = function (hw, y0, y1, c) {
+    return [[-hw + c, y0], [hw - c, y0], [hw, y0 + c], [hw, y1 - c], [hw - c, y1], [-hw + c, y1], [-hw, y1 - c], [-hw, y0 + c]];
+  };
+  var slab = function (x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; };
+  var CAR_PARTS = [
+    { k: "s", c: "#000000", b: 0, h: 0, o: chamfer(1.3, -2.7, 2.6, 0.8) },
+    { k: "x", c: "#14181c", b: 0, h: 0.74, o: slab(-1.0, 1.02, -0.66, 1.82) },
+    { k: "x", c: "#14181c", b: 0, h: 0.74, o: slab(0.66, 1.02, 1.0, 1.82) },
+    { k: "x", c: "#14181c", b: 0, h: 0.74, o: slab(-1.0, -1.82, -0.66, -1.02) },
+    { k: "x", c: "#14181c", b: 0, h: 0.74, o: slab(0.66, -1.82, 1.0, -1.02) },
+    { k: "x", c: LIME, b: 0.3, h: 1.02, o: chamfer(0.94, -2.25, 2.25, 0.32) },
+    { k: "x", c: "#1b2733", b: 1.02, h: 1.52, o: chamfer(0.83, -1.62, 0.72, 0.24) },
+    { k: "x", c: LIME, b: 1.52, h: 1.63, o: chamfer(0.77, -1.44, 0.5, 0.22) },
+    { k: "x", c: "#fff4b8", b: 0.6, h: 0.88, o: slab(-0.86, 2.2, -0.4, 2.3) },
+    { k: "x", c: "#fff4b8", b: 0.6, h: 0.88, o: slab(0.4, 2.2, 0.86, 2.3) },
+    { k: "x", c: "#ff5a3c", b: 0.64, h: 0.9, o: slab(-0.86, -2.3, -0.42, -2.2) },
+    { k: "x", c: "#ff5a3c", b: 0.64, h: 0.9, o: slab(0.42, -2.3, 0.86, -2.2) },
+  ];
+  var M_LAT = 111320, M_LNG = 111320 * 0.9533;
+  function carData(pt, heading, scale) {
+    var r = heading * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+    return {
+      type: "FeatureCollection",
+      features: CAR_PARTS.map(function (part) {
+        var ring = part.o.map(function (q) {
+          var x = q[0] * scale, y = q[1] * scale;
+          return [pt[0] + (x * cs + y * sn) / M_LNG, pt[1] + (y * cs - x * sn) / M_LAT];
+        });
+        ring.push(ring[0]);
+        return { type: "Feature", properties: { k: part.k, c: part.c, b: part.b * scale, h: part.h * scale }, geometry: { type: "Polygon", coordinates: [ring] } };
+      }),
+    };
+  }
+  var mpp = function (zoom) { return 78271.517 * 0.9533 / Math.pow(2, zoom); };
+  var carPx = function (fly, narrow) { return lerp(6, narrow ? 15 : 19, fly); };
+
   function addRouteLayers() {
-    var m = route.map;
-    var line = { type: "Feature", geometry: { type: "LineString", coordinates: route.coords } };
-    m.addSource("pool-route", { type: "geojson", data: line });
-    m.addSource("pool-done", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: route.coords.slice(0, 2) } } });
-    var dark = doc.dataset.theme === "dark";
-    m.addLayer({ id: "pool-casing", type: "line", source: "pool-route", layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": dark ? "#000000" : "#15221a", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 7, 16, 16], "line-opacity": 0.9 } });
-    m.addLayer({ id: "pool-ahead", type: "line", source: "pool-route", layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2.5, 16, 7], "line-dasharray": [1.2, 1.6], "line-opacity": 0.85 } });
-    m.addLayer({ id: "pool-done", type: "line", source: "pool-done", layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#c6ff3d", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 10] } });
-    route.lastIdx = -1;
+    var m = route.map, dark = doc.dataset.theme === "dark";
+    var under = m.getLayer("building-3d") ? "building-3d" : undefined;
+    var ends = { "line-cap": "round", "line-join": "round" };
+    var wide = function (a, b, c) { return ["interpolate", ["exponential", 1.5], ["zoom"], 11, a, 14, b, 17, c]; };
+    var glow = ["coalesce", ["feature-state", "g"], 0];
+    var reached = ["boolean", ["feature-state", "on"], false];
+    var pose = route.pose || { pt: route.coords[0], h: headingAt(route.hCar, 0), s: carPx(0) * mpp(12.5) };
+    m.addSource("pool-route", { type: "geojson", lineMetrics: true, data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route.coords } } });
+    m.addSource("pool-stops", { type: "geojson", data: { type: "FeatureCollection", features: STOP_AT.map(function (s, i) {
+      return { type: "Feature", id: i + 1, properties: {}, geometry: { type: "Point", coordinates: kerbAt(s) } };
+    }) } });
+    m.addSource("pool-car", { type: "geojson", tolerance: 0, maxzoom: 15, data: carData(pose.pt, pose.h, pose.s) });
+    m.addLayer({ id: "pool-casing", type: "line", source: "pool-route", layout: ends,
+      paint: { "line-color": dark ? "#000000" : "#15221a", "line-width": wide(7, 12, 34), "line-opacity": 0.9 } }, under);
+    m.addLayer({ id: "pool-ahead", type: "line", source: "pool-route", layout: ends,
+      paint: { "line-color": "#ffffff", "line-width": wide(2.5, 4, 6), "line-dasharray": [1.2, 1.6], "line-opacity": 0.85 } }, under);
+    m.addLayer({ id: "pool-done", type: "line", source: "pool-route", layout: ends,
+      paint: { "line-color": LIME, "line-width": wide(4, 7.5, 24), "line-gradient": doneRamp(route.pose ? route.pose.p : 0) } }, under);
+    m.addLayer({ id: "pool-stops", type: "circle", source: "pool-stops",
+      paint: {
+        "circle-pitch-alignment": "map",
+        "circle-radius": ["interpolate", ["exponential", 1.5], ["zoom"], 11, ["+", 4, ["*", 4, glow]], 17, ["+", 15, ["*", 20, glow]]],
+        "circle-color": ["case", reached, LIME, "#ffffff"],
+        "circle-opacity": 0.1,
+        "circle-stroke-color": ["case", reached, LIME, dark ? "#ffffff" : "#15221a"],
+        "circle-stroke-width": 2,
+        "circle-stroke-opacity": ["-", 0.9, ["*", 0.55, glow]],
+      } }, under);
+    m.addLayer({ id: "pool-car-shadow", type: "fill", source: "pool-car", filter: ["==", ["get", "k"], "s"],
+      paint: { "fill-color": "#000000", "fill-opacity": dark ? 0.45 : 0.22, "fill-antialias": false } }, under);
+    m.addLayer({ id: "pool-car", type: "fill-extrusion", source: "pool-car", filter: ["==", ["get", "k"], "x"],
+      paint: { "fill-extrusion-color": ["get", "c"], "fill-extrusion-base": ["get", "b"], "fill-extrusion-height": ["get", "h"], "fill-extrusion-vertical-gradient": true } }, route.aboveBuildings);
+    route.force = true;
+    route.stopState = [];
+  }
+
+  // The driven part of the line: lime up to the car, nothing after it. A paint change, so it is
+  // exact every frame without sending the line back through the worker.
+  function doneRamp(p) {
+    return ["step", ["line-progress"], LIME, clamp(p, 0, 1), "rgba(198,255,61,0)"];
   }
 
   function pointAt(p) {
@@ -395,48 +495,216 @@
     return { pt: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], i: i, bearing: Math.atan2((b[0] - a[0]) * 0.955, b[1] - a[1]) * 180 / Math.PI };
   }
 
-  function overview() {
-    var m = route.map, b = new window.maplibregl.LngLatBounds();
-    route.coords.forEach(function (c) { b.extend(c); });
-    var narrow = window.innerWidth <= 860;
-    var pad = narrow ? { top: window.innerHeight * 0.36, bottom: 30, left: 30, right: 30 } : { top: 90, bottom: 90, left: Math.min(window.innerWidth * 0.42, 560), right: 120 };
-    var cam = null;
-    try { cam = m.cameraForBounds(b, { padding: pad }); } catch (e) {}
-    var c = cam && cam.center ? (cam.center.toArray ? cam.center.toArray() : [cam.center.lng, cam.center.lat]) : null;
-    route.overview = c && isFinite(c[0]) && isFinite(cam.zoom) ? { center: c, zoom: cam.zoom } : { center: [78.485, 17.572], zoom: narrow ? 11.6 : 12.6 };
-    route.followOffset = narrow ? [0, window.innerHeight * 0.18] : [window.innerWidth * 0.16, 0];
+  // Pickups wait at the side of the road, 16 m to the right of the driving line.
+  function kerbAt(p) {
+    var pt = pointAt(p).pt, r = headingAt(route.hCar, p) * Math.PI / 180;
+    return [pt[0] + 16 * Math.cos(r) / M_LNG, pt[1] - 16 * Math.sin(r) / M_LAT];
   }
 
-  function moveRoute(dp, p) {
-    if (!route.ready) return;
-    var m = route.map, at = pointAt(p);
-    route.car.setLngLat(at.pt);
-    // Heading from a little behind to a little ahead, eased, so the car turns smoothly through bends.
-    var a0 = pointAt(Math.max(0, p - 0.008)).pt, a1 = pointAt(Math.min(1, p + 0.008)).pt;
-    var want = Math.atan2((a1[0] - a0[0]) * 0.955, a1[1] - a0[1]) * 180 / Math.PI;
-    if (route.heading === undefined) route.heading = want;
-    var diff = ((want - route.heading + 540) % 360) - 180;
-    route.heading += diff * 0.35;
-    route.car.setRotation(route.heading);
-    var riders = 1 + $.stops.filter(function (li, i) { return i > 0 && i < 3 && li.hasAttribute("data-on"); }).length;
-    setHeads(route.carEl || (route.carEl = route.car.getElement()), riders);
-    if (route.carCount.textContent !== String(riders)) route.carCount.textContent = String(riders);
-    if (at.i !== route.lastIdx) {
-      route.lastIdx = at.i;
-      var done = route.coords.slice(0, at.i);
-      done.push(at.pt);
-      m.getSource("pool-done").setData({ type: "Feature", geometry: { type: "LineString", coordinates: done } });
-    }
-    // Overview first, then the camera rides along, then pulls back to show the whole trip.
-    var f = film ? easeInOut(clamp((dp - 0.04) / 0.14)) * (1 - easeInOut(clamp((dp - 0.86) / 0.12))) : 0;
-    var o = route.overview, oc = o.center;
-    m.jumpTo({
-      center: [lerp(oc[0], at.pt[0], f), lerp(oc[1], at.pt[1], f)],
-      zoom: lerp(o.zoom, 15.1, f),
-      pitch: lerp(film ? 38 : 0, 58, f),
-      bearing: lerp(0, -18, f),
-      padding: { left: route.followOffset[0] * 2 * f, top: route.followOffset[1] * 2 * f, right: 0, bottom: 0 },
+  // Road headings sampled every 12 m and unwrapped, then low-passed twice: lightly for the car,
+  // heavily for the camera, so neither can jitter or spin at a sharp corner.
+  var turn = function (from, to) { return ((to - from) % 360 + 540) % 360 - 180; };
+  function soften(src, r) {
+    return src.map(function (_, i) {
+      var sum = 0, wsum = 0;
+      for (var j = -r; j <= r; j++) {
+        var w = r + 1 - Math.abs(j);
+        sum += src[clamp(i + j, 0, src.length - 1)] * w;
+        wsum += w;
+      }
+      return sum / wsum;
     });
+  }
+  function buildHeadings() {
+    var n = 720, raw = [];
+    for (var i = 0; i <= n; i++) {
+      var a = pointAt(Math.max(0, (i - 0.5) / n)).pt, b = pointAt(Math.min(1, (i + 0.5) / n)).pt;
+      var h = Math.atan2((b[0] - a[0]) * 0.955, b[1] - a[1]) * 180 / Math.PI;
+      raw.push(i ? raw[i - 1] + turn(raw[i - 1], h) : h);
+    }
+    route.hCar = soften(raw, 3);
+    route.hCam = soften(raw, 28);
+  }
+  function headingAt(table, p) {
+    var x = clamp(p) * (table.length - 1), i = Math.min(table.length - 2, Math.floor(x));
+    return lerp(table[i], table[i + 1], x - i);
+  }
+
+  // Fit the whole route into a screen rectangle for a given pitch and bearing. cameraForBounds
+  // ignores pitch, so project the line and correct the centre and zoom a few times.
+  function fitCam(pitch, bearing, box) {
+    var m = route.map, el = m.getContainer(), W = el.clientWidth, H = el.clientHeight;
+    var cam = { center: [78.4853, 17.572], zoom: 12.4, pitch: pitch, bearing: bearing };
+    try {
+      for (var n = 0; n < 7; n++) {
+        m.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: pitch, bearing: bearing, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
+        var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (var i = 0; i < route.coords.length; i += 2) {
+          var s = m.project(route.coords[i]);
+          x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y);
+        }
+        var k = Math.min((box.r - box.l) / Math.max(1, x1 - x0), (box.b - box.t) / Math.max(1, y1 - y0));
+        var ll = m.unproject([W / 2 + (x0 + x1) / 2 - (box.l + box.r) / 2, H / 2 + (y0 + y1) / 2 - (box.t + box.b) / 2]);
+        if (!isFinite(k) || !isFinite(ll.lng) || !isFinite(ll.lat)) break;
+        cam.center = [ll.lng, ll.lat];
+        cam.zoom = clamp(cam.zoom + Math.log(k) / Math.LN2 * 0.9, 9, 15);
+      }
+    } catch (e) {}
+    return cam;
+  }
+
+  function overview() {
+    var W = window.innerWidth, H = window.innerHeight;
+    var narrow = (route.narrow = W <= 860);
+    var box = narrow ? { l: 44, r: W - 44, t: H * 0.44, b: H - 96 } : { l: clamp(W * 0.4, 540, 760), r: W - 150, t: 130, b: H - 110 };
+    // Wide screens turn the map so the north-bound trip reads left to right beside the card.
+    route.ovA = fitCam(film ? (narrow ? 20 : 32) : 0, film && !narrow ? -64 : 0, box);
+    route.ovB = film ? fitCam(narrow ? 30 : 46, narrow ? 0 : -42, box) : route.ovA;
+    route.pad = narrow ? { left: 0, top: H * 0.46 } : { left: W * 0.3, top: H * 0.3 };
+    route.force = true;
+  }
+
+  // Scroll progress to distance along the route. Three legs, each easing in and out a little, so
+  // the car slows for every pickup without ever stopping the scroll.
+  function routeP(dp) {
+    var u = clamp((dp - 0.06) / 0.87), i = 0;
+    while (i < STOP_AT.length - 2 && u >= STOP_AT[i + 1]) i++;
+    var a = STOP_AT[i], b = STOP_AT[i + 1], x = (u - a) / ((b - a) || 1);
+    return a + (b - a) * lerp(x, x * x * (3 - 2 * x), 0.55);
+  }
+  var nearStop = function (p, s, w) { var d = (p - s) / w; return Math.exp(-d * d); };
+
+  function moveRoute(dp, p, t) {
+    var riders = 1 + (p >= STOP_AT[1] - 0.001 ? 1 : 0) + (p >= STOP_AT[2] - 0.001 ? 1 : 0);
+    if (route.off) { flatRoute(p, riders); return; }
+    if (!route.ready || !route.styled) return;
+    var m = route.map, narrow = route.narrow, at = pointAt(p);
+    var dt = clamp(t - (route.t || t), 0.001, 0.05);
+    route.t = t;
+
+    // Where the camera belongs for this scroll position: overview, down into a chase view that
+    // looks a little ahead of the car, then back out over the finished trip.
+    var fly = film ? easeInOut(clamp((dp - 0.04) / 0.16)) * (1 - easeInOut(clamp((dp - 0.87) / 0.11))) : 0;
+    var ov = dp < 0.5 ? route.ovA : route.ovB;
+    var pick = Math.max(nearStop(p, STOP_AT[1], 0.035), nearStop(p, STOP_AT[2], 0.035));
+    var cz = (narrow ? 16.4 : 17) - 0.3 * pick, cp = (narrow ? 50 : 66) - 4 * pick;
+    var cb = headingAt(route.hCam, p) - (narrow ? 0 : 8);
+    var look = pointAt(Math.min(1, p + 0.006)).pt;
+    var zoom = lerp(ov.zoom, cz, fly);
+    var far = Math.pow(2, -ov.zoom), w = fly <= 0 ? 0 : fly >= 1 ? 1 : (far - Math.pow(2, -zoom)) / ((far - Math.pow(2, -cz)) || 1);
+    var want = {
+      lng: lerp(ov.center[0], look[0], w), lat: lerp(ov.center[1], look[1], w), zoom: zoom,
+      pitch: lerp(ov.pitch, cp, fly), bearing: ov.bearing + turn(ov.bearing, cb) * fly, pad: fly,
+    };
+
+    // Damped follow. The centre may trail by at most 70 px, so a fast scroll never loses the car.
+    var c = route.cam, snap = !c || route.force || !film, moved = snap;
+    if (snap) c = route.cam = want;
+    else {
+      var kc = 1 - Math.exp(-dt * 12), kb = 1 - Math.exp(-dt * 4.5);
+      var dx = (want.lng - c.lng) * M_LNG, dy = (want.lat - c.lat) * M_LAT, gap = Math.hypot(dx, dy), px = mpp(c.zoom);
+      var keep = Math.min(1 - kc, gap > 0 ? 70 * px / gap : 1);
+      var db = turn(c.bearing, want.bearing), dz = want.zoom - c.zoom, dpi = want.pitch - c.pitch, dpad = want.pad - c.pad;
+      if (gap < 0.25 * px && Math.abs(db) < 0.03 && Math.abs(dz) < 0.002 && Math.abs(dpi) < 0.02 && Math.abs(dpad) < 0.002) {
+        moved = gap > 0 || db !== 0 || dz !== 0 || dpi !== 0 || dpad !== 0;
+        c = route.cam = want;
+      } else {
+        c.lng = want.lng - dx * keep / M_LNG;
+        c.lat = want.lat - dy * keep / M_LAT;
+        c.zoom += dz * kc;
+        c.pitch += dpi * kc;
+        c.pad += dpad * kc;
+        c.bearing += db * kb;
+        moved = true;
+        route.busy = true;
+      }
+    }
+    if (moved) {
+      m.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing,
+        padding: { left: route.pad.left * c.pad, top: route.pad.top * c.pad, right: 0, bottom: 0 } });
+    }
+
+    // The car: heading eased along the shortest arc, size tied to the zoom so it reads at any height.
+    var pose = route.pose, hw = headingAt(route.hCar, p), size = carPx(c.pad, narrow), scale = size * mpp(c.zoom);
+    var h = pose && !snap ? pose.h + turn(pose.h, hw) * (1 - Math.exp(-dt * 14)) : hw;
+    if (Math.abs(turn(h, hw)) < 0.05) h = hw;
+    else route.busy = true;
+    if (snap || !pose || pose.p !== p || Math.abs(pose.h - h) > 0.02 || Math.abs(pose.s - scale) > pose.s * 0.003) {
+      if (snap || !pose || pose.p !== p) m.setPaintProperty("pool-done", "line-gradient", doneRamp(p), { validate: false });
+      route.pose = { p: p, pt: at.pt, h: h, s: scale };
+      m.getSource("pool-car").setData(carData(at.pt, h, scale));
+      route.badge.setLngLat(at.pt);
+    }
+    var tilt = c.pitch * Math.PI / 180, lift = Math.round(10 + size * (1.7 * Math.sin(tilt) + 1.2 * Math.cos(tilt)));
+    if (lift !== route.lift) route.badge.setOffset([0, -(route.lift = lift)]);
+    if (riders !== route.riders) {
+      var first = route.riders === undefined;
+      route.riders = riders;
+      route.badgeN.textContent = String(riders);
+      if (!first && film && route.badgeEl.animate) route.badgeEl.animate([{ transform: "scale(1.28)" }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }
+
+    // Stops: a ring on the road that swells as the car arrives and turns lime once it is reached.
+    STOP_AT.forEach(function (s, i) {
+      var on = p >= s - 0.001, g = Math.round(nearStop(p, s, 0.022) * 25) / 25, key = (on ? 1 : 0) + g;
+      if (route.stopState[i] === key) return;
+      route.stopState[i] = key;
+      m.setFeatureState({ source: "pool-stops", id: i + 1 }, { on: on, g: g });
+    });
+    op($.mapHaze, c.pad.toFixed(3));
+    route.force = false;
+  }
+
+  // No WebGL, or the map files did not arrive: draw the same trip flat, still driven by the scroll.
+  function mapFallback() {
+    route.off = true;
+    $.map.classList.add("mapOff");
+    if (route.map) { try { route.map.remove(); } catch (e) {} route.map = null; }
+    route.ready = false;
+    if (!route.coords || route.flat) return;
+    var xs = route.coords.map(function (c) { return c[0] * 0.955; }), ys = route.coords.map(function (c) { return -c[1]; });
+    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), k = 1000 / ((Math.max.apply(null, ys) - y0) || 1);
+    var w = (Math.max.apply(null, xs) - x0) * k;
+    var xy = function (c) { return [(c[0] * 0.955 - x0) * k, (-c[1] - y0) * k]; };
+    var pts = route.coords.map(function (c) { var q = xy(c); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+    var svg = '<svg class="mapFlat" viewBox="' + [-60, -60, w + 120, 1120].join(" ") + '" aria-hidden="true">' +
+      '<polyline class="mfCasing" points="' + pts + '"/><polyline class="mfAhead" points="' + pts + '"/>' +
+      '<polyline class="mfDone" pathLength="1" points="' + pts + '"/>' +
+      STOP_AT.map(function (s) { var q = xy(pointAt(s).pt); return '<circle class="mfStop" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="13"/>'; }).join("") +
+      '<g class="mfCar">' + CAR_TOP.replace("<svg ", '<svg x="-15" y="-29" width="30" height="58" ') + "</g></svg>";
+    $.map.innerHTML = svg;
+    route.flat = { xy: xy, done: $.map.querySelector(".mfDone"), car: $.map.querySelector(".mfCar"), stops: Array.prototype.slice.call($.map.querySelectorAll(".mfStop")) };
+    kick();
+  }
+  function flatRoute(p, riders) {
+    var fl = route.flat;
+    if (!fl) return;
+    var q = fl.xy(pointAt(p).pt);
+    fl.done.style.strokeDashoffset = String(1 - p);
+    fl.car.setAttribute("transform", "translate(" + q[0].toFixed(1) + " " + q[1].toFixed(1) + ") rotate(" + headingAt(route.hCar, p).toFixed(1) + ") scale(1.8)");
+    setHeads(fl.car, riders);
+    fl.stops.forEach(function (el, i) { el.toggleAttribute("data-on", p >= STOP_AT[i] - 0.001); });
+  }
+
+  // Warm the browser cache with the street tiles along the route, so the drive does not outrun them.
+  function warmTiles() {
+    var src = route.map && route.map.getSource("openmaptiles"), url = src && src.tiles && src.tiles[0];
+    if (!url || route.warmed) return;
+    route.warmed = true;
+    var n = Math.pow(2, 14), seen = {}, list = [];
+    route.coords.forEach(function (c) {
+      var x = Math.floor((c[0] + 180) / 360 * n), s = Math.sin(c[1] * Math.PI / 180);
+      var y = Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n);
+      [x - 1, x, x + 1].forEach(function (tx) {
+        if (seen[tx + "/" + y]) return;
+        seen[tx + "/" + y] = 1;
+        list.push(url.replace("{z}", 14).replace("{x}", tx).replace("{y}", y));
+      });
+    });
+    (function next() {
+      var u = list.shift();
+      if (u) fetch(u).then(next, next);
+    })();
   }
 
   function initMap() {
@@ -447,18 +715,21 @@
     css.href = "assets/map/maplibre-gl.css";
     document.head.appendChild(css);
     Promise.all([
+      fetch("assets/map/route.json").then(function (r) { return r.json(); }).then(function (data) {
+        route.coords = data.coordinates;
+        ROUTE_KM = Math.round(data.distance / 100) / 10;
+        route.cum = [0];
+        for (var i = 1; i < route.coords.length; i++) {
+          var a = route.coords[i - 1], b = route.coords[i];
+          route.cum.push(route.cum[i - 1] + Math.hypot((b[0] - a[0]) * 0.955, b[1] - a[1]));
+        }
+        buildHeadings();
+      }),
       loadAsset("script", { src: "assets/map/maplibre-gl.js" }),
       fetch("assets/map/streets.json").then(function (r) { return r.json(); }),
-      fetch("assets/map/route.json").then(function (r) { return r.json(); }),
     ]).then(function (res) {
-      route.style = res[1];
-      route.coords = res[2].coordinates;
-      ROUTE_KM = Math.round(res[2].distance / 100) / 10;
-      route.cum = [0];
-      for (var i = 1; i < route.coords.length; i++) {
-        var a = route.coords[i - 1], b = route.coords[i];
-        route.cum.push(route.cum[i - 1] + Math.hypot((b[0] - a[0]) * 0.955, b[1] - a[1]));
-      }
+      route.style = res[2];
+      route.narrow = window.innerWidth <= 860;
       var gl = window.maplibregl;
       var m = (route.map = new gl.Map({
         container: $.map,
@@ -468,39 +739,51 @@
         interactive: false,
         attributionControl: { compact: true },
         fadeDuration: 0,
-        maxPitch: 70,
-        pixelRatio: Math.min(2, window.devicePixelRatio || 1),
+        maxPitch: 72,
+        pixelRatio: Math.min(1.5, window.devicePixelRatio || 1),
+        canvasContextAttributes: { antialias: !route.narrow },
       }));
-      var carEl = document.createElement("div");
-      carEl.className = "mapCar";
-      carEl.innerHTML = CAR_TOP + '<span class="mapCarCount">1</span>';
-      route.carCount = carEl.querySelector(".mapCarCount");
-      route.car = new gl.Marker({ element: carEl, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(route.coords[0]);
+      var badge = (route.badgeEl = document.createElement("div"));
+      badge.className = "carBadge";
+      badge.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.4" r="2.4"/><path d="M1.4 11.2c0-2.6 2-4.2 4.6-4.2s4.6 1.6 4.6 4.2z"/></svg><b>1</b>';
+      route.badgeN = badge.querySelector("b");
+      var holder = document.createElement("div");
+      holder.className = "carBadgeAt";
+      holder.appendChild(badge);
+      route.badge = new gl.Marker({ element: holder, anchor: "bottom" }).setLngLat(route.coords[0]);
       ["A", "+1", "+1", "B"].forEach(function (t, i) {
         var el = document.createElement("div");
         el.className = "stopPin";
         el.textContent = t;
         route.pins.push(el);
-        new gl.Marker({ element: el }).setLngLat(pointAt(+$.stops[i].dataset.at).pt).addTo(m);
+        new gl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(kerbAt(STOP_AT[i])).addTo(m);
       });
       m.on("style.load", function () {
         addRouteLayers();
+        route.styled = true;
         if (!route.ready) {
           route.ready = true;
-          route.car.addTo(m);
+          route.badge.addTo(m);
           overview();
         }
         kick();
       });
+      m.once("load", function () {
+        var credit = $.map.querySelector(".maplibregl-ctrl-attrib");
+        if (credit) { credit.classList.remove("maplibregl-compact-show"); credit.removeAttribute("open"); }
+        setTimeout(warmTiles, 400);
+      });
       m.on("error", function (e) { if (window.console) console.warn("map:", e && e.error && e.error.message); });
       window.addEventListener("resize", function () { if (route.ready) { overview(); kick(); } }, { passive: true });
     }).catch(function () {
-      $.map.classList.add("mapOff");
+      mapFallback();
     });
   }
 
   function restyleMap() {
-    if (route.ready) route.map.setStyle(themedStyle(doc.dataset.theme), { diff: false });
+    if (!route.ready) return;
+    route.styled = false;
+    route.map.setStyle(themedStyle(doc.dataset.theme), { diff: false });
   }
 
 
@@ -565,6 +848,7 @@
     });
     if (!bare && under) tone = under.el.classList.contains("day") ? "day" : "night";
 
+    route.busy = false;
     acts.forEach(function (a) {
       if (!a.on || !update[a.id]) return;
       update[a.id](film ? a.dp : 1, t);
@@ -597,7 +881,7 @@
       root.toggleAttribute("data-navhide", hide);
     }
 
-    if (busy) raf = requestAnimationFrame(frame);
+    if (busy || route.busy) raf = requestAnimationFrame(frame);
     else last = 0;
   }
 
