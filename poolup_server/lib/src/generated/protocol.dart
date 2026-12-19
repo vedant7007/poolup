@@ -30,6 +30,7 @@ import 'package:poolup_server/src/generated/ride_member.dart' as _ihwbe0zi;
 import 'package:poolup_server/src/generated/ride_summary.dart' as _i8gyabhw;
 import 'package:poolup_server/src/generated/rider.dart' as _idpqt5tx;
 import 'package:poolup_server/src/generated/rider_badge.dart' as _ikzj8arw;
+import 'package:poolup_server/src/generated/scheduled_trip.dart' as _ih1jt17w;
 import 'package:poolup_server/src/generated/split.dart' as _ibnp59p5;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -68,11 +69,13 @@ import 'ride_status.dart' as _i68drtv8;
 import 'ride_summary.dart' as _isdt0dzf;
 import 'rider.dart' as _ip9hsy4o;
 import 'rider_badge.dart' as _i7apsmnq;
+import 'scheduled_trip.dart' as _ilxjdb94;
 import 'sos_event.dart' as _i7f2funx;
 import 'sos_result.dart' as _i0g7545w;
 import 'split.dart' as _ixlvpu3w;
 import 'split_status.dart' as _iq9ucdy6;
 import 'transit_option.dart' as _igex4vmh;
+import 'trip_request.dart' as _i34bvq9q;
 import 'trip_safety.dart' as _ijyzq6lb;
 import 'trip_share.dart' as _i7nlz6n7;
 import 'vehicle_type.dart' as _ipxcwtjv;
@@ -112,11 +115,13 @@ export 'ride_status.dart';
 export 'ride_summary.dart';
 export 'rider.dart';
 export 'rider_badge.dart';
+export 'scheduled_trip.dart';
 export 'sos_event.dart';
 export 'sos_result.dart';
 export 'split.dart';
 export 'split_status.dart';
 export 'transit_option.dart';
+export 'trip_request.dart';
 export 'trip_safety.dart';
 export 'trip_share.dart';
 export 'vehicle_type.dart';
@@ -170,11 +175,13 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_isdt0dzf.RideSummary>,
           _is.getType<_ip9hsy4o.Rider>,
           _is.getType<_i7apsmnq.RiderBadge>,
+          _is.getType<_ilxjdb94.ScheduledTrip>,
           _is.getType<_i7f2funx.SosEvent>,
           _is.getType<_i0g7545w.SosResult>,
           _is.getType<_ixlvpu3w.Split>,
           _is.getType<_iq9ucdy6.SplitStatus>,
           _is.getType<_igex4vmh.TransitOption>,
+          _is.getType<_i34bvq9q.TripRequest>,
           _is.getType<_ijyzq6lb.TripSafety>,
           _is.getType<_i7nlz6n7.TripShare>,
           _is.getType<_ipxcwtjv.VehicleType>,
@@ -214,11 +221,13 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_isdt0dzf.RideSummary?>,
           _is.getType<_ip9hsy4o.Rider?>,
           _is.getType<_i7apsmnq.RiderBadge?>,
+          _is.getType<_ilxjdb94.ScheduledTrip?>,
           _is.getType<_i7f2funx.SosEvent?>,
           _is.getType<_i0g7545w.SosResult?>,
           _is.getType<_ixlvpu3w.Split?>,
           _is.getType<_iq9ucdy6.SplitStatus?>,
           _is.getType<_igex4vmh.TransitOption?>,
+          _is.getType<_i34bvq9q.TripRequest?>,
           _is.getType<_ijyzq6lb.TripSafety?>,
           _is.getType<_i7nlz6n7.TripShare?>,
           _is.getType<_ipxcwtjv.VehicleType?>,
@@ -229,6 +238,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<String>>,
           _is.getType<List<_igex4vmh.TransitOption>>,
           _is.getType<List<_i55tj3uz.Badge>>,
+          _is.getType<List<_i34bvq9q.TripRequest>>,
           _is.getType<List<_ix4iatm0.EmergencyContact>>,
           _is.getType<List<_iwv4gkec.Helpline>>,
           _is.getType<Map<String, double>>,
@@ -250,6 +260,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i5f0dm2j.Ride>>,
           _is.getType<List<_ihwbe0zi.RideMember>>,
           _is.getType<List<_iciqi9jf.EmergencyContact>>,
+          _is.getType<List<_ih1jt17w.ScheduledTrip>>,
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
@@ -288,11 +299,13 @@ class Protocol extends _is.DatabaseSerializationManager
           'RideSummary',
           'Rider',
           'RiderBadge',
+          'ScheduledTrip',
           'SosEvent',
           'SosResult',
           'Split',
           'SplitStatus',
           'TransitOption',
+          'TripRequest',
           'TripSafety',
           'TripShare',
           'VehicleType',
@@ -1824,6 +1837,87 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'trip_request',
+      dartName: 'TripRequest',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'requesterId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'requesterPlanId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ownerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ownerPlanId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'trip_request_owner_plan_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'ownerPlanId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'trip_request_requester_plan_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'requesterPlanId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'trip_safety',
       dartName: 'TripSafety',
       schema: 'public',
@@ -2134,6 +2228,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i7apsmnq.RiderBadge) {
       return _i7apsmnq.RiderBadge.fromJson(data) as T;
     }
+    if (t == _ilxjdb94.ScheduledTrip) {
+      return _ilxjdb94.ScheduledTrip.fromJson(data) as T;
+    }
     if (t == _i7f2funx.SosEvent) {
       return _i7f2funx.SosEvent.fromJson(data) as T;
     }
@@ -2148,6 +2245,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _igex4vmh.TransitOption) {
       return _igex4vmh.TransitOption.fromJson(data) as T;
+    }
+    if (t == _i34bvq9q.TripRequest) {
+      return _i34bvq9q.TripRequest.fromJson(data) as T;
     }
     if (t == _ijyzq6lb.TripSafety) {
       return _ijyzq6lb.TripSafety.fromJson(data) as T;
@@ -2272,6 +2372,10 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i7apsmnq.RiderBadge?>()) {
       return (data != null ? _i7apsmnq.RiderBadge.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_ilxjdb94.ScheduledTrip?>()) {
+      return (data != null ? _ilxjdb94.ScheduledTrip.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_i7f2funx.SosEvent?>()) {
       return (data != null ? _i7f2funx.SosEvent.fromJson(data) : null) as T;
     }
@@ -2287,6 +2391,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_igex4vmh.TransitOption?>()) {
       return (data != null ? _igex4vmh.TransitOption.fromJson(data) : null)
           as T;
+    }
+    if (t == _is.getType<_i34bvq9q.TripRequest?>()) {
+      return (data != null ? _i34bvq9q.TripRequest.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ijyzq6lb.TripSafety?>()) {
       return (data != null ? _ijyzq6lb.TripSafety.fromJson(data) : null) as T;
@@ -2324,6 +2431,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == List<_i55tj3uz.Badge>) {
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_i34bvq9q.TripRequest>) {
+      return (data as List)
+              .map((e) => deserialize<_i34bvq9q.TripRequest>(e))
+              .toList()
           as T;
     }
     if (t == List<_ix4iatm0.EmergencyContact>) {
@@ -2442,6 +2555,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ih1jt17w.ScheduledTrip>) {
+      return (data as List)
+              .map((e) => deserialize<_ih1jt17w.ScheduledTrip>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -2492,11 +2611,13 @@ class Protocol extends _is.DatabaseSerializationManager
       _isdt0dzf.RideSummary => 'RideSummary',
       _ip9hsy4o.Rider => 'Rider',
       _i7apsmnq.RiderBadge => 'RiderBadge',
+      _ilxjdb94.ScheduledTrip => 'ScheduledTrip',
       _i7f2funx.SosEvent => 'SosEvent',
       _i0g7545w.SosResult => 'SosResult',
       _ixlvpu3w.Split => 'Split',
       _iq9ucdy6.SplitStatus => 'SplitStatus',
       _igex4vmh.TransitOption => 'TransitOption',
+      _i34bvq9q.TripRequest => 'TripRequest',
       _ijyzq6lb.TripSafety => 'TripSafety',
       _i7nlz6n7.TripShare => 'TripShare',
       _ipxcwtjv.VehicleType => 'VehicleType',
@@ -2585,6 +2706,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Rider';
       case _i7apsmnq.RiderBadge():
         return 'RiderBadge';
+      case _ilxjdb94.ScheduledTrip():
+        return 'ScheduledTrip';
       case _i7f2funx.SosEvent():
         return 'SosEvent';
       case _i0g7545w.SosResult():
@@ -2595,6 +2718,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'SplitStatus';
       case _igex4vmh.TransitOption():
         return 'TransitOption';
+      case _i34bvq9q.TripRequest():
+        return 'TripRequest';
       case _ijyzq6lb.TripSafety():
         return 'TripSafety';
       case _i7nlz6n7.TripShare():
@@ -2722,6 +2847,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'RiderBadge') {
       return deserialize<_i7apsmnq.RiderBadge>(data['data']);
     }
+    if (dataClassName == 'ScheduledTrip') {
+      return deserialize<_ilxjdb94.ScheduledTrip>(data['data']);
+    }
     if (dataClassName == 'SosEvent') {
       return deserialize<_i7f2funx.SosEvent>(data['data']);
     }
@@ -2736,6 +2864,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'TransitOption') {
       return deserialize<_igex4vmh.TransitOption>(data['data']);
+    }
+    if (dataClassName == 'TripRequest') {
+      return deserialize<_i34bvq9q.TripRequest>(data['data']);
     }
     if (dataClassName == 'TripSafety') {
       return deserialize<_ijyzq6lb.TripSafety>(data['data']);
@@ -2805,6 +2936,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _i7f2funx.SosEvent.t;
       case _ixlvpu3w.Split:
         return _ixlvpu3w.Split.t;
+      case _i34bvq9q.TripRequest:
+        return _i34bvq9q.TripRequest.t;
       case _ijyzq6lb.TripSafety:
         return _ijyzq6lb.TripSafety.t;
       case _i7nlz6n7.TripShare:

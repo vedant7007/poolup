@@ -6,6 +6,7 @@ import '../features/impact/city_impact_screen.dart';
 import '../features/map/map_demo_screen.dart';
 import '../features/invite/invite_screen.dart';
 import '../features/live/live_screen.dart';
+import '../features/schedule/schedule_screen.dart';
 import '../features/safety/safety_screen.dart';
 import '../features/voice/voice_assistant_screen.dart';
 import '../models/models.dart';
@@ -160,6 +161,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/live',
             builder: (_, _) => const LiveScreen(),
+          ),
+          GoRoute(
+            path: '/schedule',
+            builder: (_, _) => const ScheduleScreen(),
           ),
           GoRoute(
             path: '/safety',

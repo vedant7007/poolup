@@ -181,9 +181,9 @@ const Map<String, Map<AppLang, String>> extraG = {
     _hi: 'उनकी पहली राइड पूरी होने पर दोनों को {n} PoolPoints।',
   },
   'f_first_free': {
-    _en: 'Their first ride: you cover the fuel share.',
-    _te: 'వారి మొదటి రైడ్: ఇంధన వాటా మీరు భరిస్తారు.',
-    _hi: 'उनकी पहली राइड: ईंधन हिस्सा आप देंगे।',
+    _en: 'Their first ride: the fuel share is on PoolUp.',
+    _te: 'వారి మొదటి రైడ్: ఇంధన వాటా PoolUp భరిస్తుంది.',
+    _hi: 'उनकी पहली राइड: ईंधन हिस्सा PoolUp देगा।',
   },
   'f_progress': {
     _en: '{n} of {goal} friends joined',

@@ -30,6 +30,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   List<p.LivePoolView> _waiting = [];
   bool _busy = false;
   Timer? _poll;
+  Timer? _driverPoll;
+  bool _hasVehicle = false;
+  bool _drivingNow = false;
 
   static HyderabadPlace _place(String prefix) =>
       hyderabadPlaces.firstWhere((x) => x.label.startsWith(prefix));
@@ -45,6 +48,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _driverPoll?.cancel();
     super.dispose();
   }
 
@@ -53,10 +57,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     try {
       final cur = await repo.liveCurrent(_me);
       final waiting = await repo.liveOpenForDriver(_me);
+      final me = await repo.getRider(_me);
       if (!mounted) return;
       setState(() {
         _view = cur;
         _waiting = waiting;
+        _hasVehicle = me.vehicle.name != 'none';
       });
       _schedule();
     } catch (e) {
@@ -135,6 +141,33 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     }
   }
 
+  /// Driver: "driving now" for 60 minutes shows riders waiting on any of
+  /// the driver's routes, not only in the 30 minutes before departure.
+  Future<void> _setDrivingNow(bool on) async {
+    setState(() => _drivingNow = on);
+    try {
+      await ref.read(repoProvider).liveSetDrivingNow(_me, on);
+      _driverPoll?.cancel();
+      if (on) {
+        _driverPoll = Timer.periodic(
+          const Duration(seconds: 6),
+          (_) => _refreshWaiting(),
+        );
+      }
+      await _refreshWaiting();
+    } catch (e) {
+      if (mounted) setState(() => _drivingNow = !on);
+      showError(e);
+    }
+  }
+
+  Future<void> _refreshWaiting() async {
+    try {
+      final w = await ref.read(repoProvider).liveOpenForDriver(_me);
+      if (mounted) setState(() => _waiting = w);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = _view;
@@ -151,6 +184,23 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         if (v != null && v.nightRule) ...[
           const SizedBox(height: Gap.s12),
           Text(ref.t('f_night_rule'), style: AppText.caption(context)),
+        ],
+        if (_hasVehicle) ...[
+          const SizedBox(height: Gap.s24),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.s16),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _drivingNow,
+              onChanged: _setDrivingNow,
+              title: Text(ref.t('i_driving_now')),
+              subtitle: Text(ref.t('i_driving_now_sub')),
+            ),
+          ),
+          if (_drivingNow && _waiting.isEmpty) ...[
+            const SizedBox(height: Gap.s8),
+            Text(ref.t('i_no_waiting'), style: AppText.caption(context)),
+          ],
         ],
         if (_waiting.isNotEmpty) ..._driverList(context),
       ],
@@ -173,6 +223,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       icon: Icons.directions_car_outlined,
       loading: _busy,
       onPressed: _from.label == _to.label ? null : _request,
+    ),
+    const SizedBox(height: Gap.s12),
+    ListRow(
+      title: ref.t('i_schedule_tile'),
+      subtitle: ref.t('i_schedule_tile_sub'),
+      icon: Icons.event_outlined,
+      onTap: () => context.push('/schedule'),
     ),
     const SizedBox(height: Gap.s16),
   ];
@@ -272,6 +329,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
             label: ref.t('f_safety'),
             icon: Icons.shield_outlined,
             onPressed: () => context.push('/safety?trip=live:${r.id}'),
+          ),
+          const SizedBox(height: Gap.s12),
+          TextLink(
+            ref.t('f_cancel'),
+            icon: Icons.close_rounded,
+            onTap: _busy ? null : _cancel,
           ),
         ];
       default:

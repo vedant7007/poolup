@@ -745,6 +745,40 @@ class ApiRepo implements Repo {
       client.live.accept(driverId, requestId);
 
   @override
+  Future<p.DriverProfile> liveSetDrivingNow(int driverId, bool on) =>
+      client.live.setDrivingNow(driverId, on);
+
+  @override
+  Future<p.CommutePlan> scheduleSave(p.CommutePlan plan) =>
+      client.schedule.saveTrip(plan);
+
+  @override
+  Future<List<p.ScheduledTrip>> scheduleUpcoming(int riderId) =>
+      client.schedule.upcoming(riderId);
+
+  @override
+  Future<List<p.MatchResult>> scheduleMatches(int planId) =>
+      client.schedule.matches(planId);
+
+  @override
+  Future<p.TripRequest> scheduleRequest(
+    int riderId,
+    int myPlanId,
+    int theirPlanId,
+  ) => client.schedule.requestSeat(riderId, myPlanId, theirPlanId);
+
+  @override
+  Future<p.TripRequest> scheduleRespond(
+    int riderId,
+    int requestId,
+    bool accept,
+  ) => client.schedule.respond(riderId, requestId, accept);
+
+  @override
+  Future<bool> scheduleCancel(int riderId, int planId) =>
+      client.schedule.cancelTrip(riderId, planId);
+
+  @override
   Future<List<p.EmergencyContact>> emergencyContacts(int riderId) =>
       client.safety.contacts(riderId);
 

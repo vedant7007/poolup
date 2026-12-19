@@ -77,6 +77,13 @@ safety:
   - tripSafety:
   - driverCard:
   - invite:
+schedule:
+  - saveTrip:
+  - upcoming:
+  - matches:
+  - requestSeat:
+  - respond:
+  - cancelTrip:
 voice:
   - remindersForTomorrow:
   - reminderScript:

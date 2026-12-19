@@ -23,6 +23,7 @@ import '../endpoints/payment_endpoint.dart' as _i529mnhp;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/ride_endpoint.dart' as _irslfrr6;
 import '../endpoints/safety_endpoint.dart' as _ipwa84iq;
+import '../endpoints/schedule_endpoint.dart' as _iywcnzta;
 import '../endpoints/voice_endpoint.dart' as _iq0gswfc;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -86,6 +87,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'safety',
+          null,
+        ),
+      'schedule': _iywcnzta.ScheduleEndpoint()
+        ..initialize(
+          server,
+          'schedule',
           null,
         ),
       'voice': _iq0gswfc.VoiceEndpoint()
@@ -1764,6 +1771,156 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).invite(
                     session,
                     params['riderId'],
+                  ),
+        ),
+      },
+    );
+    connectors['schedule'] = _is.EndpointConnector(
+      name: 'schedule',
+      endpoint: endpoints['schedule']!,
+      methodConnectors: {
+        'saveTrip': _is.MethodConnector(
+          name: 'saveTrip',
+          params: {
+            'plan': _is.ParameterDescription(
+              name: 'plan',
+              type: _is.getType<_ihcx7epa.CommutePlan>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .saveTrip(
+                    session,
+                    params['plan'],
+                  ),
+        ),
+        'upcoming': _is.MethodConnector(
+          name: 'upcoming',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .upcoming(
+                    session,
+                    params['riderId'],
+                  ),
+        ),
+        'matches': _is.MethodConnector(
+          name: 'matches',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint).matches(
+                    session,
+                    params['planId'],
+                  ),
+        ),
+        'requestSeat': _is.MethodConnector(
+          name: 'requestSeat',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'myPlanId': _is.ParameterDescription(
+              name: 'myPlanId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'theirPlanId': _is.ParameterDescription(
+              name: 'theirPlanId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .requestSeat(
+                    session,
+                    params['riderId'],
+                    params['myPlanId'],
+                    params['theirPlanId'],
+                  ),
+        ),
+        'respond': _is.MethodConnector(
+          name: 'respond',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'accept': _is.ParameterDescription(
+              name: 'accept',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint).respond(
+                    session,
+                    params['riderId'],
+                    params['requestId'],
+                    params['accept'],
+                  ),
+        ),
+        'cancelTrip': _is.MethodConnector(
+          name: 'cancelTrip',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['schedule'] as _iywcnzta.ScheduleEndpoint)
+                  .cancelTrip(
+                    session,
+                    params['riderId'],
+                    params['planId'],
                   ),
         ),
       },

@@ -1,0 +1,19 @@
+### A seat request on a scheduled (one-time) trip. The requester and the
+### owner hold plans with opposite roles on the same date.
+### status: pending | accepted | declined | cancelled
+class: TripRequest
+table: trip_request
+fields:
+  requesterId: int
+  requesterPlanId: int
+  ownerId: int
+  ownerPlanId: int
+  status: String
+  createdAt: DateTime
+  requesterName: String?, !persist
+  ownerName: String?, !persist
+indexes:
+  trip_request_owner_plan_idx:
+    fields: ownerPlanId
+  trip_request_requester_plan_idx:
+    fields: requesterPlanId

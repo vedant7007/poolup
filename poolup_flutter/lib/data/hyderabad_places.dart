@@ -85,4 +85,10 @@ const List<HyderabadPlace> hyderabadPlaces = [
     lat: 17.4156,
     lng: 78.3426,
   ),
+  HyderabadPlace(
+    label: 'RGIA Airport',
+    area: 'Shamshabad',
+    lat: 17.2403,
+    lng: 78.4294,
+  ),
 ];

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,11 +94,15 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
       final token =
           _sos?.shareToken ??
           (await ref.read(repoProvider).shareTrip(_me, trip)).token;
-      final base = (await serverUrl).replaceAll(RegExp(r'/+$'), '');
-      final url = '$base/share?token=$token';
-      await SharePlus.instance.share(
-        ShareParams(text: _t('f_share_trip_text', {'url': url})),
-      );
+      final url = '${shareBase(await serverUrl)}/share?token=$token';
+      final text = _t('f_share_trip_text', {'url': url});
+      if (kIsWeb) {
+        // Browsers without a share sheet: copy the link instead.
+        await Clipboard.setData(ClipboardData(text: text));
+        showError(Exception(), _t('f_copied'));
+        return;
+      }
+      await SharePlus.instance.share(ShareParams(text: text));
     } catch (e) {
       showError(e);
     }
@@ -342,4 +347,14 @@ class _SosHoldButtonState extends State<_SosHoldButton>
       ),
     );
   }
+}
+
+/// The share link lives on the web server, not the API server:
+/// poolup.api.serverpod.space -> poolup.serverpod.space, and locally
+/// port 8080 -> 8082.
+String shareBase(String apiUrl) {
+  final u = Uri.parse(apiUrl.replaceAll(RegExp(r'/+$'), ''));
+  var host = u.host.replaceFirst('.api.serverpod.space', '.serverpod.space');
+  final port = u.hasPort && u.port == 8080 ? 8082 : (u.hasPort ? u.port : null);
+  return Uri(scheme: u.scheme, host: host, port: port).toString();
 }

@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import 'geo.dart';
 import 'rules.dart';
+import 'schedule_rules.dart';
 import 'errors.dart';
 
 /// Matching engine (MT-01). Scores every active plan with the opposite
@@ -42,6 +43,10 @@ class Matching {
 
     final results = <MatchResult>[];
     for (final c in candidates) {
+      if (c.type == PlanType.oneTime &&
+          !ScheduleRules.isUpcoming(c, DateTime.now().toUtc())) {
+        continue;
+      }
       final other = riders[c.riderId];
       if (other == null || excludeRiderIds.contains(other.id)) continue;
       // Safety: "verified only" riders only see people whose college or
@@ -92,10 +97,13 @@ class Matching {
     );
     if (pickupKm > Rules.maxMatchKm || dropKm > Rules.maxMatchKm) return null;
 
+    // Daily commutes match daily commutes on shared weekdays; scheduled
+    // (one-time) trips match only trips on the same calendar date.
+    if (mine.type != theirs.type) return null;
     final shared = mine.days.where(theirs.days.contains).toList()..sort();
-    if (mine.type == PlanType.daily &&
-        theirs.type == PlanType.daily &&
-        shared.isEmpty) {
+    if (mine.type == PlanType.daily && shared.isEmpty) return null;
+    if (mine.type == PlanType.oneTime &&
+        !ScheduleRules.sameDate(mine.oneTimeDate, theirs.oneTimeDate)) {
       return null;
     }
 

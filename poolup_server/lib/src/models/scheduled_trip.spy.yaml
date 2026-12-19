@@ -1,0 +1,6 @@
+### One upcoming scheduled trip with the seat requests on it.
+class: ScheduledTrip
+fields:
+  plan: CommutePlan
+  requests: List<TripRequest>
+  seatsTaken: int

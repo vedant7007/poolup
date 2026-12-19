@@ -110,6 +110,22 @@ abstract class Repo {
   Future<p.LivePoolView> liveCancel(int riderId, int requestId);
   Future<List<p.LivePoolView>> liveOpenForDriver(int driverId);
   Future<p.LivePoolView> liveAccept(int driverId, int requestId);
+  Future<p.DriverProfile> liveSetDrivingNow(int driverId, bool on);
+  // Scheduled trips (one-time future pools)
+  Future<p.CommutePlan> scheduleSave(p.CommutePlan plan);
+  Future<List<p.ScheduledTrip>> scheduleUpcoming(int riderId);
+  Future<List<p.MatchResult>> scheduleMatches(int planId);
+  Future<p.TripRequest> scheduleRequest(
+    int riderId,
+    int myPlanId,
+    int theirPlanId,
+  );
+  Future<p.TripRequest> scheduleRespond(
+    int riderId,
+    int requestId,
+    bool accept,
+  );
+  Future<bool> scheduleCancel(int riderId, int planId);
   Future<List<p.EmergencyContact>> emergencyContacts(int riderId);
   Future<List<p.EmergencyContact>> addEmergencyContact(
     int riderId,
@@ -1873,6 +1889,66 @@ class MockRepo implements Repo {
   @override
   Future<p.LivePoolView> liveAccept(int driverId, int requestId) async =>
       _needsServer();
+
+  @override
+  Future<p.DriverProfile> liveSetDrivingNow(int driverId, bool on) async =>
+      p.DriverProfile(
+        riderId: driverId,
+        drivingNowUntil: on
+            ? DateTime.now().toUtc().add(const Duration(minutes: 60))
+            : null,
+      );
+
+  final List<p.CommutePlan> _trips = [];
+
+  @override
+  Future<p.CommutePlan> scheduleSave(p.CommutePlan plan) async {
+    final saved = plan.copyWith(id: 900 + _trips.length, active: true);
+    _trips.add(saved);
+    return saved;
+  }
+
+  @override
+  Future<List<p.ScheduledTrip>> scheduleUpcoming(int riderId) async => [
+    for (final t in _trips)
+      if (t.riderId == riderId && t.active)
+        p.ScheduledTrip(plan: t, requests: [], seatsTaken: 0),
+  ];
+
+  @override
+  Future<List<p.MatchResult>> scheduleMatches(int planId) async => [];
+
+  @override
+  Future<p.TripRequest> scheduleRequest(
+    int riderId,
+    int myPlanId,
+    int theirPlanId,
+  ) async => p.TripRequest(
+    requesterId: riderId,
+    requesterPlanId: myPlanId,
+    ownerId: 0,
+    ownerPlanId: theirPlanId,
+    status: 'pending',
+    createdAt: DateTime.now().toUtc(),
+  );
+
+  @override
+  Future<p.TripRequest> scheduleRespond(
+    int riderId,
+    int requestId,
+    bool accept,
+  ) async => throw p.PoolUpException(
+    code: 'not_found',
+    message: 'Request not found',
+  );
+
+  @override
+  Future<bool> scheduleCancel(int riderId, int planId) async {
+    final i = _trips.indexWhere((t) => t.id == planId);
+    if (i < 0) return false;
+    _trips[i] = _trips[i].copyWith(active: false);
+    return true;
+  }
 
   @override
   Future<List<p.EmergencyContact>> emergencyContacts(int riderId) async =>

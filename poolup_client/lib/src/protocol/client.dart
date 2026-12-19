@@ -38,8 +38,10 @@ import 'package:poolup_client/src/protocol/ride_member.dart' as _i7ctujkf;
 import 'package:poolup_client/src/protocol/ride_summary.dart' as _ipaorojb;
 import 'package:poolup_client/src/protocol/rider.dart' as _igizvojt;
 import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
+import 'package:poolup_client/src/protocol/scheduled_trip.dart' as _i62b4vr3;
 import 'package:poolup_client/src/protocol/sos_result.dart' as _izrxo454;
 import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
+import 'package:poolup_client/src/protocol/trip_request.dart' as _i8nvtaal;
 import 'package:poolup_client/src/protocol/trip_safety.dart' as _iu5y5ttf;
 import 'package:poolup_client/src/protocol/trip_share.dart' as _i8ud1nmd;
 import 'package:poolup_client/src/protocol/vehicle_type.dart' as _ik1qp4d9;
@@ -901,6 +903,85 @@ class EndpointSafety extends _isc.EndpointRef {
       );
 }
 
+/// Scheduled pooling: one-time future trips ("Sat 6 PM, Kompally to the
+/// airport") as a rider seeking a seat or a driver offering seats.
+/// {@category Endpoint}
+class EndpointSchedule extends _isc.EndpointRef {
+  EndpointSchedule(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'schedule';
+
+  /// Saves a one-time trip. The server forces the plan type and checks
+  /// the date is today (IST) or up to 30 days ahead.
+  _ida.Future<_i51d3sal.CommutePlan> saveTrip(_i51d3sal.CommutePlan plan) =>
+      caller.callServerEndpoint<_i51d3sal.CommutePlan>(
+        'schedule',
+        'saveTrip',
+        {'plan': plan},
+      );
+
+  /// The rider's upcoming trips, soonest first, with their seat requests.
+  _ida.Future<List<_i62b4vr3.ScheduledTrip>> upcoming(int riderId) =>
+      caller.callServerEndpoint<List<_i62b4vr3.ScheduledTrip>>(
+        'schedule',
+        'upcoming',
+        {'riderId': riderId},
+      );
+
+  /// Matching trips on the same date: 3 km pickup and drop, overlapping
+  /// time windows, safety filters, and only drivers with a free seat.
+  _ida.Future<List<_ikf5d7f0.MatchResult>> matches(int planId) =>
+      caller.callServerEndpoint<List<_ikf5d7f0.MatchResult>>(
+        'schedule',
+        'matches',
+        {'planId': planId},
+      );
+
+  /// Asks to pair [myPlanId] with [theirPlanId] (either role).
+  _ida.Future<_i8nvtaal.TripRequest> requestSeat(
+    int riderId,
+    int myPlanId,
+    int theirPlanId,
+  ) => caller.callServerEndpoint<_i8nvtaal.TripRequest>(
+    'schedule',
+    'requestSeat',
+    {
+      'riderId': riderId,
+      'myPlanId': myPlanId,
+      'theirPlanId': theirPlanId,
+    },
+  );
+
+  /// The owner of the requested trip accepts or declines.
+  _ida.Future<_i8nvtaal.TripRequest> respond(
+    int riderId,
+    int requestId,
+    bool accept,
+  ) => caller.callServerEndpoint<_i8nvtaal.TripRequest>(
+    'schedule',
+    'respond',
+    {
+      'riderId': riderId,
+      'requestId': requestId,
+      'accept': accept,
+    },
+  );
+
+  /// Cancels the rider's trip and every open request on it.
+  _ida.Future<bool> cancelTrip(
+    int riderId,
+    int planId,
+  ) => caller.callServerEndpoint<bool>(
+    'schedule',
+    'cancelTrip',
+    {
+      'riderId': riderId,
+      'planId': planId,
+    },
+  );
+}
+
 /// Gnani.ai voice agent integration (PRD 6.11). The same logic is also
 /// exposed as a plain JSON webhook at POST /voice/confirm and
 /// GET /voice/reminders (see web/routes/voice_webhook_route.dart).
@@ -999,6 +1080,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointSafety safety = EndpointSafety(this);
 
+  late final EndpointSchedule schedule = EndpointSchedule(this);
+
   late final EndpointVoice voice = EndpointVoice(this);
 
   @override
@@ -1012,6 +1095,7 @@ class Client extends _isc.ServerpodClientShared {
     'plan': plan,
     'ride': ride,
     'safety': safety,
+    'schedule': schedule,
     'voice': voice,
   };
 

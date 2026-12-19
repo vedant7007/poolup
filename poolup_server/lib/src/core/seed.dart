@@ -133,6 +133,12 @@ class Seed {
       transaction: tx,
       noReturn: true,
     );
+    await TripRequest.db.deleteWhere(
+      session,
+      where: (_) => all,
+      transaction: tx,
+      noReturn: true,
+    );
     await JoinRequest.db.deleteWhere(
       session,
       where: (_) => all,
@@ -350,6 +356,7 @@ class Seed {
     'Kandlakoya': (17.5990, 78.4890),
     'Kompally X Roads': (17.5370, 78.4840),
     'Vasavi College': (17.3846, 78.3843),
+    'RGIA Airport': (17.2403, 78.4294),
   };
 }
 
@@ -831,6 +838,71 @@ class _Builder {
     }
     await Rider.db.update(session, updated, transaction: tx);
     await _safetyData(riderIds);
+    await _scheduledTrips(riderIds);
+  }
+
+  /// Two scheduled (one-time) trips so the Schedule screen has matches:
+  /// Priya drives Kompally to RGIA airport next Saturday 6 PM with 2 free
+  /// seats, and Ananya needs a seat Kompally to HITEC City next Sunday
+  /// 10 AM. Dates are the next Saturday and Sunday after today (IST).
+  Future<void> _scheduledTrips(List<int> riderIds) async {
+    DateTime next(int weekday) {
+      final ahead = (weekday - today.weekday + 7) % 7;
+      return today.add(Duration(days: ahead == 0 ? 7 : ahead));
+    }
+
+    CommutePlan trip(
+      int rider,
+      PlanRole role,
+      String from,
+      String to,
+      DateTime date,
+      int depart,
+      int seats,
+    ) {
+      final a = Seed.places[from]!;
+      final b = Seed.places[to]!;
+      return CommutePlan(
+        riderId: riderIds[rider],
+        role: role,
+        type: PlanType.oneTime,
+        vehicle: role == PlanRole.offering ? _riders[rider].vehicle : _none,
+        seats: seats,
+        pickupLabel: from,
+        pickupLat: a.$1,
+        pickupLng: a.$2,
+        dropLabel: to,
+        dropLat: b.$1,
+        dropLng: b.$2,
+        departMinutes: depart,
+        flexMinutes: 30,
+        days: [date.weekday],
+        oneTimeDate: date,
+        distanceKm: roadKm(a.$1, a.$2, b.$1, b.$2),
+        active: true,
+      );
+    }
+
+    await CommutePlan.db.insert(session, [
+      trip(
+        _priya,
+        PlanRole.offering,
+        'Kompally',
+        'RGIA Airport',
+        next(6),
+        18 * 60,
+        2,
+      ),
+      trip(
+        _ananya,
+        PlanRole.seeking,
+        'Kompally',
+        'HITEC City',
+        next(7),
+        10 * 60,
+        1,
+      ),
+    ], transaction: tx);
   }
 
   /// Driver cards for everyone with a vehicle, Ravi's emergency contacts
