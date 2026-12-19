@@ -128,8 +128,9 @@
             <li data-at="1"><span class="stopDot"></span><div><b>CMR Technical Campus</b><span>3 people, 1 car · about 2 kg CO₂ saved</span></div></li>
           </ol>
           <div class="meter mono"><span data-t="kmNow">0.0 km</span><i><b data-t="kmBar"></b></i><span>8.7 km</span></div>
+          <div class="mapMode mono" role="group" aria-label="Map view"><button type="button" data-mode="sat" aria-pressed="true">Satellite</button><button type="button" data-mode="map" aria-pressed="false">Map</button></div>
         </div>
-        <p class="mapCredit mono">Road route from OpenStreetMap · map tiles OpenFreeMap</p>
+        <p class="mapCredit mono">Road route from OpenStreetMap · map tiles OpenFreeMap · Imagery: Esri, Maxar, Earthstar Geographics</p>
       </div>
     </section>
 
@@ -146,80 +147,94 @@
         </div>
         <div class="phoneWrap">
           <div class="phone" data-phone>
-            <div class="notch" aria-hidden="true"></div>
-            <div class="screens" data-screens aria-hidden="true">
-              <!-- 1 plan -->
-              <div class="scr">
-                <p class="sK">New commute</p>
-                <div class="sField"><span>From</span><b>Kompally</b></div>
-                <div class="sField"><span>To</span><b>CMRTC campus</b></div>
-                <div class="sRow"><div class="sField"><span>Leave</span><b>8:30 AM</b></div><div class="sField"><span>Flex</span><b>±15 min</b></div></div>
-                <div class="days"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i>S</i><i>S</i></div>
-                <div class="sSeg"><span class="on">Seeking a ride</span><span>Offering seats</span></div>
-                <div class="sBtn">Find my crew</div>
-              </div>
-              <!-- 2 match -->
-              <div class="scr">
-                <p class="sK">Best matches</p>
-                <div class="match">
-                  <div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100"/></svg><b>92</b></div>
-                  <div><b>Sai Teja · Car</b><span>3 seats · Kompally → CMRTC</span></div>
+            <i class="pKey pKeyAct" aria-hidden="true"></i><i class="pKey pKeyUp" aria-hidden="true"></i><i class="pKey pKeyDn" aria-hidden="true"></i><i class="pKey pKeyPwr" aria-hidden="true"></i>
+            <div class="pGlass">
+              <div class="pStatus" aria-hidden="true"><span>8:27</span><svg viewBox="0 0 76 14" fill="currentColor"><rect x="0" y="9" width="3.2" height="4" rx="1"/><rect x="5" y="6.6" width="3.2" height="6.4" rx="1"/><rect x="10" y="4" width="3.2" height="9" rx="1"/><rect x="15" y="1.2" width="3.2" height="11.8" rx="1"/><path d="M25.3 5.6a11 11 0 0 1 15.4 0M28.1 8.5a7 7 0 0 1 9.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="11.6" r="1.5"/><rect x="48.6" y="1.6" width="22.8" height="10.8" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="50.3" y="3.3" width="16" height="7.4" rx="1.9"/><rect x="72.8" y="4.9" width="1.6" height="4.2" rx=".8" fill-opacity=".45"/></svg></div>
+              <div class="notch" aria-hidden="true"></div>
+              <div class="screens" data-screens aria-hidden="true">
+                <!-- 1 plan -->
+                <div class="scr" data-tab="1">
+                  <div class="sHead"><p class="sK">New commute</p><p class="sBig">Plan your ride</p></div>
+                  <div class="sCard sRoute"><div class="sField"><span>From</span><b>Kompally</b></div><div class="sField"><span>To</span><b>CMRTC campus</b></div></div>
+                  <div class="sRow"><div class="sCard sField"><span>Leave</span><b>8:30 AM</b></div><div class="sCard sField"><span>Flex</span><b>±15 min</b></div></div>
+                  <p class="sLabel">Repeat on</p>
+                  <div class="days"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i>S</i><i>S</i></div>
+                  <div class="sSeg"><span class="on">Seeking a ride</span><span>Offering seats</span></div>
+                  <div class="sCard sPill"><span>Estimated fuel share</span><b>about ₹48</b></div>
+                  <div class="sBtn">Find my crew</div>
                 </div>
-                <div class="dna">
-                  <p><span>Pickup</span><i style="--w:.94"></i></p>
-                  <p><span>Drop</span><i style="--w:.98"></i></p>
-                  <p><span>Time</span><i style="--w:.86"></i></p>
-                  <p><span>Days</span><i style="--w:1"></i></p>
-                  <p><span>Same college</span><i style="--w:1"></i></p>
+                <!-- 2 match -->
+                <div class="scr" data-tab="1">
+                  <div class="sHead"><p class="sK">Kompally → CMRTC · 8:30 AM</p><p class="sBig">Best matches</p></div>
+                  <p class="sLabel">Top match</p>
+                  <div class="sCard matchCard">
+                    <div class="match"><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100"/></svg><b>92</b></div><div><b>Sai Teja · Car</b><span>3 seats · Kompally → CMRTC</span></div></div>
+                    <div class="dna">
+                      <p><span>Pickup</span><i style="--w:.94"></i><em>94</em></p>
+                      <p><span>Drop</span><i style="--w:.98"></i><em>98</em></p>
+                      <p><span>Time</span><i style="--w:.86"></i><em>86</em></p>
+                      <p><span>Days</span><i style="--w:1"></i><em>100</em></p>
+                      <p><span>Same college</span><i style="--w:1"></i><em>100</em></p>
+                    </div>
+                    <div class="sChips"><span>Mon to Fri</span><span>Leaves 8:30 AM</span><span>Reliability 96</span></div>
+                  </div>
+                  <p class="sLabel">Also on your route</p>
+                  <div class="sCard match dim"><div class="ring small"><b>81</b></div><div><b>Priya · Bike</b><span>1 seat · Suchitra → CMRTC</span></div></div>
+                  <div class="sBtn">Ask to join</div>
                 </div>
-                <div class="match dim"><div class="ring small"><b>81</b></div><div><b>Priya · Bike</b><span>1 seat · Suchitra → CMRTC</span></div></div>
-                <div class="sBtn">Ask to join</div>
+                <!-- 3 crew -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Your crew</p><p class="sBig">Kompally Express</p></div>
+                  <div class="sCard sTrip"><p class="sWhen"><b>Leaves 8:30 AM</b><span>Mon to Fri</span></p><div class="line3"><i class="st"></i><i class="dash"></i><i class="car"></i><i class="dash"></i><i class="en"></i></div><p class="sEnds"><span>Kompally</span><span>CMRTC campus</span></p></div>
+                  <ul class="sCard crewList">
+                    <li><span class="av" style="--c:#c6ff3d">S</span><b>Sai Teja</b><em>Driver</em></li>
+                    <li><span class="av" style="--c:#ffd3b5">R</span><b>Ravi</b><em class="tag">You</em></li>
+                    <li><span class="av" style="--c:#c5e9fb">A</span><b>Anusha</b><em>Rider</em></li>
+                    <li><span class="av" style="--c:#fbd0df">K</span><b>Kiran</b><em>Rider</em></li>
+                  </ul>
+                  <div class="sCard sPill"><span>Crew streak</span><b>6 days</b></div>
+                  <div class="sBtn">I'm in for tomorrow</div>
+                </div>
+                <!-- 4 pin -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Today's ride</p><p class="sBig">Enter the ride PIN</p></div>
+                  <p class="sSmall">Ask your driver for today's 4-digit PIN.</p>
+                  <div class="pin" data-t="pin"><span>5</span><span>4</span><span>3</span><span>6</span></div>
+                  <p class="sOk" data-t="pinOk">Checked in. Ride verified.</p>
+                  <div class="pad"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i></i><i>0</i><i><svg viewBox="0 0 24 24"><path d="M9 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5-6zM12 10l4 4m0-4-4 4"/></svg></i></div>
+                  <div class="sBtn">Check in</div>
+                </div>
+                <!-- 5 split -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Fair split</p><p class="sBig">₹48 <small>your share</small></p></div>
+                  <ul class="sCard bill">
+                    <li><span>Fuel · 19 km ÷ 15 km/l × ₹115.69</span><b>₹146</b></li>
+                    <li><span>Tolls</span><b>₹0</b></li>
+                    <li><span>Detour · 1.2 km</span><b>₹9</b></li>
+                    <li class="tot"><span>Total ÷ 4 people (rounded)</span><b>₹48</b></li>
+                  </ul>
+                  <p class="sLabel">Split between</p>
+                  <ul class="sCard sSplit"><li><span class="av" style="--c:#c6ff3d">S</span><b>₹48</b>Sai</li><li><span class="av" style="--c:#ffd3b5">R</span><b>₹48</b>You</li><li><span class="av" style="--c:#c5e9fb">A</span><b>₹48</b>Anusha</li><li><span class="av" style="--c:#fbd0df">K</span><b>₹48</b>Kiran</li></ul>
+                  <p class="sSmall sFoot">Cost-sharing only. Never more than the real cost.</p>
+                  <div class="upi"><span>UPI</span>Pay ₹48 to Sai Teja</div>
+                </div>
+                <!-- 6 streak -->
+                <div class="scr" data-tab="4">
+                  <div class="sHead"><p class="sK">Kompally Express</p><p class="sBig">Crew streak</p></div>
+                  <div class="sCard streakCard">
+                    <div class="streak"><b data-t="streakN">7</b><span>days</span></div>
+                    <p class="sSmall">Every weekday since last Monday</p>
+                    <div class="days big"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i class="on">M</i><i class="now">T</i></div>
+                  </div>
+                  <div class="sCard badgeUnlock"><span class="bIc">7</span><div><b>7-Day Streak</b><span>Badge unlocked · +10 points</span></div></div>
+                  <div class="sRow stats"><p class="sCard"><b>₹1,240</b><span>saved</span></p><p class="sCard"><b>38 kg</b><span>CO₂ saved</span></p></div>
+                  <div class="sCard sQuest"><p><b>Weekly quest</b><span>5 of 5 rides</span></p><div class="sBar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+                  <div class="sBtn">See rewards</div>
+                </div>
               </div>
-              <!-- 3 crew -->
-              <div class="scr">
-                <p class="sK">Your crew</p>
-                <p class="sBig">Kompally Express</p>
-                <div class="line3"><i class="st"></i><i class="dash"></i><i class="car"></i><i class="dash"></i><i class="en"></i></div>
-                <ul class="crewList">
-                  <li><span class="av" style="--c:#C6FF3D">S</span><b>Sai Teja</b><em>Driver</em></li>
-                  <li><span class="av" style="--c:#FF7A2F">R</span><b>Ravi</b><em>You</em></li>
-                  <li><span class="av" style="--c:#3DD6FF">A</span><b>Anusha</b><em>Rider</em></li>
-                  <li><span class="av" style="--c:#FF4D8D">K</span><b>Kiran</b><em>Rider</em></li>
-                </ul>
-                <div class="sPill">Leaves 8:30 AM · Mon to Fri</div>
-              </div>
-              <!-- 4 pin -->
-              <div class="scr">
-                <p class="sK">Today's ride</p>
-                <p class="sBig">Enter the ride PIN</p>
-                <p class="sSmall">Ask your driver for today's 4-digit PIN.</p>
-                <div class="pin" data-t="pin"><span>5</span><span>4</span><span>3</span><span>6</span></div>
-                <div class="sBtn">Check in</div>
-                <p class="sOk" data-t="pinOk">Checked in. Ride verified.</p>
-              </div>
-              <!-- 5 split -->
-              <div class="scr">
-                <p class="sK">Fair split</p>
-                <p class="sBig">₹48 <small>your share</small></p>
-                <ul class="bill">
-                  <li><span>Fuel · 19 km ÷ 15 km/l × ₹115.69</span><b>₹146</b></li>
-                  <li><span>Tolls</span><b>₹0</b></li>
-                  <li><span>Detour · 1.2 km</span><b>₹9</b></li>
-                  <li class="tot"><span>Total ÷ 4 people (rounded)</span><b>₹48</b></li>
-                </ul>
-                <div class="upi"><span>UPI</span>Pay ₹48 to Sai Teja</div>
-                <p class="sSmall">Cost-sharing only. Never more than the real cost.</p>
-              </div>
-              <!-- 6 streak -->
-              <div class="scr">
-                <p class="sK">Crew streak</p>
-                <div class="streak"><b data-t="streakN">7</b><span>days</span></div>
-                <div class="days big"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i class="on">M</i><i class="now">T</i></div>
-                <div class="badgeUnlock"><span class="bIc"></span><div><b>7-Day Streak</b><span>Badge unlocked · +10 points</span></div></div>
-                <div class="sRow stats"><p><b>₹1,240</b><span>saved</span></p><p><b>38 kg</b><span>CO₂ saved</span></p></div>
-              </div>
+              <div class="tabbar" aria-hidden="true"><span><i class="tiHome"></i>Home</span><span><i class="tiRides"></i>Rides</span><span><i class="tiRanks"></i>Ranks</span><span><i class="tiRewards"></i>Rewards</span><span><i class="tiProfile"></i>Profile</span></div>
+              <i class="pHome" aria-hidden="true"></i>
             </div>
-            <div class="tabbar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>
       </div>
@@ -238,64 +253,91 @@
         </div>
         <div class="phoneWrap">
           <div class="phone" data-phone>
-            <div class="notch" aria-hidden="true"></div>
-            <div class="screens" data-screens aria-hidden="true">
-              <!-- 1 offer -->
-              <div class="scr">
-                <p class="sK">Offer seats</p>
-                <p class="sBig">Your daily drive</p>
-                <div class="sField"><span>Route</span><b>Kompally → CMRTC</b></div>
-                <div class="sRow"><div class="sField"><span>Vehicle</span><b>Car · 15 km/l</b></div><div class="sField"><span>Seats</span><b>3 free</b></div></div>
-                <div class="days"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i>S</i><i>S</i></div>
-                <div class="sSeg"><span>Seeking a ride</span><span class="on">Offering seats</span></div>
-                <div class="sBtn">Publish my route</div>
+            <i class="pKey pKeyAct" aria-hidden="true"></i><i class="pKey pKeyUp" aria-hidden="true"></i><i class="pKey pKeyDn" aria-hidden="true"></i><i class="pKey pKeyPwr" aria-hidden="true"></i>
+            <div class="pGlass">
+              <div class="pStatus" aria-hidden="true"><span>8:27</span><svg viewBox="0 0 76 14" fill="currentColor"><rect x="0" y="9" width="3.2" height="4" rx="1"/><rect x="5" y="6.6" width="3.2" height="6.4" rx="1"/><rect x="10" y="4" width="3.2" height="9" rx="1"/><rect x="15" y="1.2" width="3.2" height="11.8" rx="1"/><path d="M25.3 5.6a11 11 0 0 1 15.4 0M28.1 8.5a7 7 0 0 1 9.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="11.6" r="1.5"/><rect x="48.6" y="1.6" width="22.8" height="10.8" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="50.3" y="3.3" width="16" height="7.4" rx="1.9"/><rect x="72.8" y="4.9" width="1.6" height="4.2" rx=".8" fill-opacity=".45"/></svg></div>
+              <div class="notch" aria-hidden="true"></div>
+              <div class="screens" data-screens aria-hidden="true">
+                <!-- 1 offer -->
+                <div class="scr" data-tab="1">
+                  <div class="sHead"><p class="sK">Offer seats</p><p class="sBig">Your daily drive</p></div>
+                  <div class="sCard sRoute"><div class="sField"><span>From</span><b>Kompally</b></div><div class="sField"><span>To</span><b>CMRTC campus</b></div></div>
+                  <div class="sRow"><div class="sCard sField"><span>Vehicle</span><b>Car · 15 km/l</b></div><div class="sCard sField"><span>Seats</span><b>3 free</b></div></div>
+                  <p class="sLabel">Repeat on</p>
+                  <div class="days"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i>S</i><i>S</i></div>
+                  <div class="sSeg"><span>Seeking a ride</span><span class="on">Offering seats</span></div>
+                  <div class="sRow"><div class="sCard sField"><span>Leave</span><b>8:30 AM</b></div><div class="sCard sField"><span>Flex</span><b>±15 min</b></div></div>
+                  <div class="sBtn">Publish my route</div>
+                </div>
+                <!-- 2 requests -->
+                <div class="scr" data-tab="1">
+                  <div class="sHead"><p class="sK">Join requests</p><p class="sBig">2 riders want in</p></div>
+                  <div class="sCard sPill"><span>Your route</span><b>Kompally → CMRTC</b></div>
+                  <div class="sCard reqCard">
+                    <div class="req"><span class="av" style="--c:#ffd3b5">R</span><div><b>Ravi</b><span>Pickup 0.4 km off your route</span></div><em>92% match</em></div>
+                    <div class="sChips"><span>Mon to Fri</span><span>8:30 AM</span><span>CMRTC</span></div>
+                    <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
+                  </div>
+                  <div class="sCard reqCard">
+                    <div class="req"><span class="av" style="--c:#c5e9fb">A</span><div><b>Anusha</b><span>Same college · reliability 98</span></div><em>96% match</em></div>
+                    <div class="sChips"><span>Mon to Fri</span><span>8:30 AM</span><span>CMRTC</span></div>
+                    <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
+                  </div>
+                  <p class="sLabel">Your crew</p>
+                  <div class="sCard sSeats"><b>3 of 4 seats filled</b><span class="av" style="--c:#c6ff3d">S</span><span class="av" style="--c:#ffd3b5">R</span><span class="av" style="--c:#c5e9fb">A</span><span class="av free"></span></div>
+                </div>
+                <!-- 3 pin -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Today's ride · 8:30 AM</p><p class="sBig">Show riders this PIN</p></div>
+                  <div class="sCard sTrip"><p class="sWhen"><b>Leaves 8:30 AM</b><span>Kompally Express</span></p><div class="line3"><i class="st"></i><i class="dash"></i><i class="car"></i><i class="dash"></i><i class="en"></i></div><p class="sEnds"><span>Kompally</span><span>CMRTC campus</span></p></div>
+                  <div class="sCard pinCard"><div class="pinBig"><span>5</span><span>4</span><span>3</span><span>6</span></div></div>
+                  <p class="sLabel">Boarding</p>
+                  <ul class="sCard crewList">
+                    <li><span class="av" style="--c:#ffd3b5">R</span><b>Ravi</b><em>Waiting</em></li>
+                    <li><span class="av" style="--c:#c5e9fb">A</span><b>Anusha</b><em>Waiting</em></li>
+                  </ul>
+                  <p class="sCard sSmall sInfo">A new PIN every day. It proves the ride really happened, so nobody earns points for a fake ride.</p>
+                </div>
+                <!-- 4 check-ins -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Check-ins</p><p class="sBig">Everyone is in</p></div>
+                  <div class="sCard sQuest"><p><b>3 of 3 on board</b><span>PIN verified</span></p><div class="sBar"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+                  <ul class="sCard crewList">
+                    <li><span class="av" style="--c:#c6ff3d">S</span><b>You</b><em>Driver</em></li>
+                    <li><span class="av" style="--c:#ffd3b5">R</span><b>Ravi</b><em class="tag ok">Checked in</em></li>
+                    <li><span class="av" style="--c:#c5e9fb">A</span><b>Anusha</b><em class="tag ok">Checked in</em></li>
+                  </ul>
+                  <div class="sCard sTrip"><p class="sWhen"><b>Left 8:30 AM</b><span>Kompally Express</span></p><div class="line3"><i class="st"></i><i class="dash"></i><i class="car"></i><i class="dash"></i><i class="en"></i></div><p class="sEnds"><span>Kompally</span><span>CMRTC campus</span></p></div>
+                  <div class="sCard sPill"><span>Points on completion</span><b>+16</b></div>
+                  <div class="sBtn">Complete ride</div>
+                </div>
+                <!-- 5 paid -->
+                <div class="scr" data-tab="2">
+                  <div class="sHead"><p class="sK">Fuel recovered</p><p class="sBig">₹96 <small>back for today</small></p></div>
+                  <div class="sCard sQuest"><p><b>2 of 2 riders paid</b><span>over UPI</span></p><div class="sBar"><i class="on"></i><i class="on"></i></div></div>
+                  <ul class="sCard bill people">
+                    <li><span class="av" style="--c:#ffd3b5">R</span><span>Ravi<small>Paid over UPI</small></span><b>₹48</b></li>
+                    <li><span class="av" style="--c:#c5e9fb">A</span><span>Anusha<small>Paid over UPI</small></span><b>₹48</b></li>
+                    <li class="tot"><span class="av" style="--c:#c6ff3d">S</span><span>You<small>Your own share</small></span><b>₹48</b></li>
+                  </ul>
+                  <div class="sRow stats"><p class="sCard"><b>3 people</b><span>in 1 car</span></p><p class="sCard"><b>about 2 kg</b><span>CO₂ saved</span></p></div>
+                  <p class="sSmall sFoot">Cost-sharing only. Capped at the real fuel cost, never a fare.</p>
+                  <div class="sBtn">Done</div>
+                </div>
+                <!-- 6 captain -->
+                <div class="scr" data-tab="3">
+                  <div class="sHead"><p class="sK">Kompally Express</p><p class="sBig">Crew captain</p></div>
+                  <div class="sCard streakCard"><div class="streak"><b>+16</b><span>points today</span></div><p class="sSmall">Ride verified by PIN, crew of three</p></div>
+                  <div class="sCard badgeUnlock"><span class="bIc"><svg viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/></svg></span><div><b>Crew Captain</b><span>Drove a crew of three or more</span></div></div>
+                  <div class="sRow stats"><p class="sCard"><b>96</b><span>reliability</span></p><p class="sCard"><b>#2</b><span>CMRTC drivers</span></p></div>
+                  <div class="sCard sPill"><span>Crew streak</span><b>7 days</b></div>
+                  <div class="sCard sQuest"><p><b>Weekly quest</b><span>5 of 5 rides</span></p><div class="sBar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+                  <div class="sBtn">See ranks</div>
+                </div>
               </div>
-              <!-- 2 requests -->
-              <div class="scr">
-                <p class="sK">Join requests</p>
-                <div class="req"><span class="av" style="--c:#FF7A2F">R</span><div><b>Ravi · 92% match</b><span>Pickup 0.4 km off your route</span></div></div>
-                <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
-                <div class="req"><span class="av" style="--c:#3DD6FF">A</span><div><b>Anusha · 96% match</b><span>Same college · reliability 98</span></div></div>
-                <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
-                <div class="sPill">Crew: 3 of 4 seats filled</div>
-              </div>
-              <!-- 3 pin -->
-              <div class="scr">
-                <p class="sK">Today's ride · 8:30 AM</p>
-                <p class="sBig">Show riders this PIN</p>
-                <div class="pinBig"><span>5</span><span>4</span><span>3</span><span>6</span></div>
-                <p class="sSmall">A new PIN every day. It proves the ride really happened, so nobody earns points for a fake ride.</p>
-              </div>
-              <!-- 4 check-ins -->
-              <div class="scr">
-                <p class="sK">Check-ins</p>
-                <ul class="crewList">
-                  <li><span class="av" style="--c:#C6FF3D">S</span><b>You</b><em class="ok">Driver</em></li>
-                  <li><span class="av" style="--c:#FF7A2F">R</span><b>Ravi</b><em class="ok">Checked in</em></li>
-                  <li><span class="av" style="--c:#3DD6FF">A</span><b>Anusha</b><em class="ok">Checked in</em></li>
-                </ul>
-                <div class="sBtn">Complete ride</div>
-              </div>
-              <!-- 5 paid -->
-              <div class="scr">
-                <p class="sK">Fuel recovered</p>
-                <p class="sBig">₹96 <small>back for today</small></p>
-                <ul class="bill">
-                  <li><span>Ravi · paid over UPI</span><b>₹48</b></li>
-                  <li><span>Anusha · paid over UPI</span><b>₹48</b></li>
-                  <li class="tot"><span>Your own share</span><b>₹48</b></li>
-                </ul>
-                <p class="sSmall">Cost-sharing only. Capped at the real fuel cost, never a fare.</p>
-              </div>
-              <!-- 6 captain -->
-              <div class="scr">
-                <p class="sK">Crew captain</p>
-                <div class="streak"><b>+16</b><span>points today</span></div>
-                <div class="badgeUnlock"><span class="bIc"></span><div><b>Crew Captain</b><span>Drove a crew of three or more</span></div></div>
-                <div class="sRow stats"><p><b>96</b><span>reliability</span></p><p><b>#2</b><span>CMRTC drivers</span></p></div>
-              </div>
+              <div class="tabbar" aria-hidden="true"><span><i class="tiHome"></i>Home</span><span><i class="tiRides"></i>Rides</span><span><i class="tiRanks"></i>Ranks</span><span><i class="tiRewards"></i>Rewards</span><span><i class="tiProfile"></i>Profile</span></div>
+              <i class="pHome" aria-hidden="true"></i>
             </div>
-            <div class="tabbar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>
       </div>

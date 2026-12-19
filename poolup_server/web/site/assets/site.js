@@ -277,7 +277,7 @@
     }
     var local = clamp(dp * n - i);
     var narrow = window.innerWidth <= 860;
-    var ry = narrow ? 0 : (d.flip ? 8 : -8) * (1 - Math.abs(local - 0.5));
+    var ry = narrow ? 0 : (d.flip ? 5 : -5) * (1 - Math.abs(local - 0.5));
     tf(d.phone, "rotateY(" + ry.toFixed(2) + "deg)");
     if (d.pin.length) {
       var shown = i === 3 ? Math.floor(clamp((local - 0.1) / 0.6) * 4.999) : i > 3 ? 4 : -1;
@@ -350,12 +350,46 @@
   // The street style, made calmer for a product page: no POIs, shields or arrows. Dark recolours it.
   // The building layer becomes real extrusions that rise as the camera comes down to street level.
   var DROP = /^(poi_|road_one_way|highway-shield|road_shield|airport|natural_earth|waterway_line_label|water_name)|asphalt/;
+  // Satellite mode: Esri World Imagery under semi-transparent major roads, labels and concrete buildings.
+  var SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  route.sat = true;
+  try { route.sat = localStorage.getItem("poolup-mapmode") !== "map"; } catch (e) {}
+  var MAJOR = /^(road|bridge|tunnel)_(trunk_primary|motorway|secondary_tertiary)(_link)?$/;
+  function satStyle(st, dark) {
+    st.sources.esri = { type: "raster", tiles: [SAT_URL], tileSize: 256, maxzoom: 19,
+      attribution: "Imagery: Esri, Maxar, Earthstar Geographics" };
+    st.layers = st.layers.filter(function (l) {
+      if (l.id === "building-3d" || l.type === "symbol" || l.type === "background") return true;
+      return l.type === "line" && MAJOR.test(l.id);
+    });
+    st.layers.forEach(function (l) {
+      var p = (l.paint = l.paint || {});
+      if (l.type === "background") p["background-color"] = dark ? "#0c0f15" : "#7d8073";
+      else if (l.type === "line") {
+        p["line-color"] = dark ? "#e8ecf4" : "#fffbe8";
+        p["line-opacity"] = dark ? 0.16 : 0.24;
+        delete p["line-pattern"];
+      } else if (l.type === "symbol") {
+        p["text-color"] = "#ffffff";
+        p["text-halo-color"] = "rgba(0,0,0,0.85)";
+        p["text-halo-width"] = 1.4;
+        p["icon-opacity"] = 0;
+      }
+    });
+    st.layers.splice(1, 0, { id: "sat", type: "raster", source: "esri", paint: {
+      "raster-brightness-max": dark ? 0.62 : 1, "raster-saturation": dark ? -0.25 : 0.05,
+      "raster-contrast": dark ? 0.08 : 0.06, "raster-fade-duration": 0, "raster-resampling": "linear" } });
+    return st;
+  }
+
   function themedStyle(theme) {
     var st = JSON.parse(JSON.stringify(route.style));
     var dark = theme === "dark";
     st.layers = st.layers.filter(function (l) { return !DROP.test(l.id); });
+    if (route.sat) st = satStyle(st, dark);
     st.layers.forEach(function (l) {
       var id = l.id, p = (l.paint = l.paint || {});
+      if (route.sat) return;
       if (!dark) {
         if (l.type === "background") p["background-color"] = "#e9ebe4";
         else if (l.type === "line" && /^(road|bridge|tunnel)_(trunk_primary|motorway)(_link)?$/.test(id)) p["line-color"] = "#fbf3d2";
@@ -390,7 +424,15 @@
       route.aboveBuildings = st.layers[i + 1] ? st.layers[i + 1].id : undefined;
       l.minzoom = z0;
       l.layout = { visibility: "visible" };
-      l.paint = {
+      l.paint = route.sat ? {
+        "fill-extrusion-color": dark
+          ? ["interpolate", ["linear"], tall, 6, "#6d6f72", 30, "#85878a", 90, "#a3a5a8"]
+          : ["interpolate", ["linear"], tall, 6, "#b9b6ae", 30, "#cfcdc6", 90, "#e6e5e0"],
+        "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1.5, tall],
+        "fill-extrusion-base": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1.5, ["*", 1.7, ["coalesce", ["get", "render_min_height"], 0]]],
+        "fill-extrusion-opacity": ["interpolate", ["linear"], ["zoom"], z0, 0, z0 + 1, 0.85],
+        "fill-extrusion-vertical-gradient": true,
+      } : {
         "fill-extrusion-color": dark
           ? ["interpolate", ["linear"], tall, 6, "#232a37", 30, "#2e3747", 90, "#3d485c"]
           : ["interpolate", ["linear"], tall, 6, "#e4e0d6", 30, "#efede6", 90, "#fbfaf6"],
@@ -785,6 +827,23 @@
     route.styled = false;
     route.map.setStyle(themedStyle(doc.dataset.theme), { diff: false });
   }
+
+  // Satellite / Map switch on the map card, remembered between visits.
+  var modeBtns = Array.prototype.slice.call(root.querySelectorAll(".mapMode button"));
+  function paintModeBtns() {
+    modeBtns.forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.mode === "sat") === route.sat)); });
+  }
+  modeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sat = b.dataset.mode === "sat";
+      if (sat === route.sat) return;
+      route.sat = sat;
+      try { localStorage.setItem("poolup-mapmode", sat ? "sat" : "map"); } catch (e) {}
+      paintModeBtns();
+      restyleMap();
+    });
+  });
+  paintModeBtns();
 
 
   var routeAct = acts.filter(function (a) { return a.id === "route"; })[0];
