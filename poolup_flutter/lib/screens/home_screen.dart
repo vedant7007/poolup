@@ -177,6 +177,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         const LangChip(),
         IconButton(
+          tooltip: ref.t('v_open'),
+          constraints: const BoxConstraints(minWidth: Gap.minTap, minHeight: Gap.minTap),
+          onPressed: () => context.push('/voice'),
+          icon: Icon(Icons.mic_none_rounded, color: M.secondary),
+        ),
+        IconButton(
           tooltip: ref.t(M.isDark ? 'h_theme_light' : 'h_theme_dark'),
           constraints: const BoxConstraints(
             minWidth: Gap.minTap,
