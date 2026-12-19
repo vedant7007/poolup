@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features · PoolUp</title>
+  <meta name="description" content="Matching, fair UPI cost split, reliability, verified communities, crew streaks, rewards and Gnani voice reminders.">
+  <meta name="theme-color" content="#16a34a">
+  <meta property="og:title" content="Features · PoolUp">
+  <meta property="og:description" content="Matching, fair UPI cost split, reliability, verified communities, crew streaks, rewards and Gnani voice reminders.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html" aria-label="PoolUp home"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Pool<b>Up</b></span></a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html" aria-current="page">Features</a></li>
+        <li><a href="impact.html">Impact</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://github.com/vedant7007/poolup" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="https://poolup.serverpod.space/">Open the app</a>
+      <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero">
+  <div class="container">
+    <span class="kicker">Features</span>
+    <h1>Built for the daily commute, not the one-off ride.</h1>
+    <p class="lead">Matching, fair money, reliability, community and a habit loop that makes people come back. All the rules run on the server, so points, streaks and splits can't be faked.</p>
+    <div class="tag-row">
+      <a class="pill" href="#matching">Matching</a>
+      <a class="pill" href="#split">Cost split</a>
+      <a class="pill" href="#reliability">Reliability</a>
+      <a class="pill" href="#community">Community</a>
+      <a class="pill orange" href="#habit">Habit loop</a>
+      <a class="pill" href="#voice">Voice</a>
+      <a class="pill" href="#safety">Safety</a>
+    </div>
+  </div>
+</section>
+
+<section id="matching">
+  <div class="container split">
+    <div class="reveal">
+      <span class="kicker">MT-01 · Matching</span>
+      <h2>A match score you can read.</h2>
+      <p class="muted">Plan a daily or one-time commute with pickup, drop, time, a ±15, 30 or 45 minute flex window and your days. Offer seats or look for a ride. PoolUp ranks every possible partner from 0 to 100 and shows you why.</p>
+      <ul class="checklist">
+        <li>Partial routes match: a rider within 2 km of the driver's route still fits</li>
+        <li>Vehicle rules: a bike carries 1 rider, a car up to 4</li>
+        <li>Return trip toggle creates the evening plan for you</li>
+        <li>Low-reliability riders rank lower and see a warning</li>
+      </ul>
+    </div>
+    <div class="card reveal" style="padding:28px">
+      <h3>Match score breakdown</h3>
+      <p style="margin-bottom:18px">Kondapur → HITEC City, 8:30 AM, Mon to Fri</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Signal</th><th>Weight</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Pickup closeness</td><td>35%</td><td>0.6 km apart</td></tr>
+            <tr><td>Drop closeness</td><td>25%</td><td>Same tech park</td></tr>
+            <tr><td>Time overlap</td><td>20%</td><td>Inside both windows</td></tr>
+            <tr><td>Days overlap</td><td>10%</td><td>5 of 5 days</td></tr>
+            <tr><td>Same org</td><td>5%</td><td>Both verified</td></tr>
+            <tr><td>Reliability</td><td>5%</td><td>Score 94</td></tr>
+            <tr class="us"><td>Match score</td><td></td><td>92 / 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="split" class="section-soft">
+  <div class="container split reverse">
+    <div class="reveal">
+      <span class="kicker">MT-02 · Cost split</span>
+      <h2>Fair money, zero awkwardness.</h2>
+      <p class="muted">Nobody likes asking a friend for petrol money. PoolUp does the maths, shows every line, and opens any UPI app with the exact amount filled in.</p>
+      <ul class="checklist">
+        <li>Fuel = distance ÷ mileage × petrol price (₹115.69 by default, editable)</li>
+        <li>Total = fuel + tolls + detour, split equally across everyone in the vehicle</li>
+        <li>UPI deep link on mobile, a QR code on the web, then mark as paid</li>
+        <li>Raise a dispute with a reason. If accepted, the split is recalculated</li>
+        <li>Weekly settle-up: one payment for the whole week</li>
+      </ul>
+      <p class="note mt-lg">PoolUp is cost-sharing only. A share is capped at the actual cost of the trip, so drivers recover fuel and tolls, never a profit fare.</p>
+    </div>
+    <div class="receipt reveal">
+      <h3>Today's split <span class="pill green">Paid ✓</span></h3>
+      <div class="line"><span>Kondapur → HITEC City</span><span>30 km round trip</span></div>
+      <div class="line"><span>Car mileage</span><span>15 km/l</span></div>
+      <div class="line"><span>Fuel</span><span>₹231.38</span></div>
+      <div class="line"><span>Tolls</span><span>₹0.00</span></div>
+      <div class="line"><span>Detour (0.8 km for pickup)</span><span>₹6.17</span></div>
+      <div class="line"><span>Split between</span><span>3 people</span></div>
+      <div class="total"><span>Each share</span><span>₹79.18</span></div>
+      <code>upi://pay?pa=sai@upi&amp;pn=Sai&amp;am=79.18&amp;cu=INR&amp;tn=PoolUp ride 19 Dec</code>
+    </div>
+  </div>
+</section>
+
+<section id="reliability">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">MT-03 · Reliability</span>
+      <h2>One no-show is enough to lose a rider. So we fixed no-shows.</h2>
+      <p>Every rider starts with a reliability score of 80. It moves with what you actually do.</p>
+    </div>
+    <div class="grid-4">
+      <div class="stat reveal"><strong style="color:var(--green)">+2</strong><p>for every completed ride</p></div>
+      <div class="stat reveal"><strong style="color:#dc2626">−10</strong><p>for a no-show</p></div>
+      <div class="stat reveal"><strong style="color:var(--orange)">−5</strong><p>for cancelling less than 2 hours before</p></div>
+      <div class="stat reveal"><strong style="color:var(--muted)">−1</strong><p>for cancelling with more than 2 hours' notice</p></div>
+    </div>
+    <div class="grid-3 mt-lg">
+      <div class="card reveal"><div class="icon">🔢</div><h3>Ride PIN check-in</h3><p>The driver's screen shows a 4-digit PIN. Each rider enters it to check in, which proves the ride happened.</p></div>
+      <div class="card reveal"><div class="icon">🔁</div><h3>Backup matches</h3><p>When someone cancels, riders immediately see the next three best matches for that slot.</p></div>
+      <div class="card reveal"><div class="icon">🚗</div><h3>Crew fallback</h3><p>If a driver drops out, the crew is offered the next best driver on the same route.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="community" class="section-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">MT-04 · Community</span>
+      <h2>Pool with your own people.</h2>
+      <p>People trust their classmates and colleagues. PoolUp grows through verified colleges and offices, one campus at a time.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal"><div class="icon">✅</div><h3>Verified org groups</h3><p>Verify with an email on your college or office domain to get a badge and join its group page with rides, members and CO₂ saved.</p></div>
+      <div class="card reveal"><div class="icon">🎟️</div><h3>Referral codes</h3><p>Every rider has a code. When a friend signs up with it, both of you get 100 PoolPoints.</p></div>
+      <div class="card reveal"><div class="icon">📣</div><h3>Campus ambassadors</h3><p>Ambassadors get a badge, a dashboard of their referrals and bonus points for every active rider they bring.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="habit" class="section-dark">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">MT-05 · The habit loop</span>
+      <h2>Day 30 should feel better than day 1.</h2>
+      <p>Most pooling apps stop at the match. PoolUp rewards the habit: every completed ride moves your streak, points, tier and impact forward.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal"><div class="icon orange">🔥</div><h3>Crew streaks</h3><p>The whole crew shares one streak. One no-show breaks it for everyone, which is why people show up. Earn a weekly streak freeze with a 5-day run.</p></div>
+      <div class="card reveal"><div class="icon">⭐</div><h3>PoolPoints</h3><p>+10 per ride, +5 for an on-time check-in, +3 to the driver for each rider, +100 per referral. Bonuses at 5, 10, 22 and 50-day streaks.</p></div>
+      <div class="card reveal"><div class="icon">🎯</div><h3>Weekly quests</h3><p>"Pool 4 days this week" (+50), "Bring a new rider" (+100), "Settle every split on time" (+30).</p></div>
+    </div>
+
+    <div class="split mt-lg" style="margin-top:56px">
+      <div class="reveal">
+        <h3>Badges</h3>
+        <div class="badges">
+          <div class="badge"><span class="em">🚀</span><b>First Pool</b><small>Your first ride</small></div>
+          <div class="badge"><span class="em">🔥</span><b>7-Day Streak</b><small>A full week</small></div>
+          <div class="badge"><span class="em">💎</span><b>30-Day Streak</b><small>A habit</small></div>
+          <div class="badge"><span class="em">🎯</span><b>Zero No-Show</b><small>A perfect week</small></div>
+          <div class="badge"><span class="em">🧑‍✈️</span><b>Crew Captain</b><small>Lead a crew</small></div>
+          <div class="badge"><span class="em">🏆</span><b>Campus Champion</b><small>Top of your org</small></div>
+          <div class="badge"><span class="em">🌱</span><b>100 kg CO₂</b><small>Saved</small></div>
+          <div class="badge"><span class="em">🌅</span><b>Early Bird</b><small>5 rides before 8 AM</small></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3>Tiers and rewards</h3>
+        <p class="muted">Climb tiers with your points, then spend them in the rewards store on fuel vouchers, café coupons, metro card top-ups or priority matching.</p>
+        <div class="tiers">
+          <div class="tier"><b>🥉 Bronze</b><small>0 pts</small></div>
+          <div class="tier"><b>🥈 Silver</b><small>500 pts</small></div>
+          <div class="tier"><b>🥇 Gold</b><small>1,500 pts</small></div>
+          <div class="tier"><b>🌿 Green Hero</b><small>4,000 pts</small></div>
+        </div>
+        <p class="note" style="color:#a9bdb2;margin-top:16px">Partner rewards are mocked for the hackathon demo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="voice">
+  <div class="container split">
+    <div class="reveal">
+      <span class="kicker">Voice · Gnani.ai</span>
+      <h2>A reminder that speaks your language.</h2>
+      <p class="muted">The night before a ride, PoolUp asks each rider if they're coming, in Telugu, Hindi or English. The answer goes straight to our Serverpod webhook and updates the crew. A "no" starts the backup flow before anyone is left waiting.</p>
+      <ul class="checklist">
+        <li>Speech-to-text and text-to-speech by Gnani.ai</li>
+        <li>Yes / no answer updates the member's status live</li>
+        <li>Built for riders who would rather talk than type</li>
+      </ul>
+    </div>
+    <div class="voice reveal" aria-label="Example voice reminder">
+      <div class="bubble bot"><small>PoolUp · 8:00 PM</small>Hi Ravi, your PoolUp crew leaves at 8:30 tomorrow from Kondapur. Are you coming?<div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="bubble user"><small>Ravi</small>Avunu, vastanu! 👍</div>
+      <div class="bubble bot"><small>PoolUp</small>Great, you're confirmed. Sai and Anil will see you at 8:30. Your 🔥 7-day streak is safe.</div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" class="section-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Safety and privacy</span>
+      <h2>Trust is a feature.</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal"><div class="icon">🪪</div><h3>Verified riders</h3><p>Org email verification shows who someone studies or works with before you ride.</p></div>
+      <div class="card reveal"><div class="icon">🙈</div><h3>Masked numbers</h3><p>Other riders only ever see your first name and a masked phone number.</p></div>
+      <div class="card reveal"><div class="icon">👩</div><h3>Women-only pooling</h3><p>Choose to match only with women riders and drivers.</p></div>
+      <div class="card reveal"><div class="icon">🔢</div><h3>PIN check-in</h3><p>Rides only count when every rider checks in with the driver's PIN.</p></div>
+      <div class="card reveal"><div class="icon">⚖️</div><h3>Disputes</h3><p>Wrong distance, toll not taken or didn't ride? Raise it, the other side responds, and admin reviews if needed.</p></div>
+      <div class="card reveal"><div class="icon">🧾</div><h3>Server-side rules</h3><p>Points, streaks and splits are calculated on the server only. The app shows them and can't change them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="cta reveal">
+      <div>
+        <h2>Ride with your crew tomorrow.</h2>
+        <p>Plan your commute, find a crew on your route and start a streak. The live demo is running on Serverpod Cloud right now.</p>
+        <div class="demo-box">Demo login: phone <code>9000000001</code> · OTP <code>1234</code></div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light btn-lg" href="https://poolup.serverpod.space/">Open the app</a>
+        <a class="btn btn-outline-light btn-lg" href="https://github.com/vedant7007/poolup" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Pool<b>Up</b></span></a>
+        <p class="mt-lg" style="margin-top:16px;max-width:320px">Pool daily. Keep the streak. Car and bike pooling for Hyderabad, built as a daily habit.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="features.html#split">Fair cost split</a></li>
+          <li><a href="features.html#habit">Streaks and rewards</a></li>
+          <li><a href="features.html#safety">Safety</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Why</h4>
+        <ul>
+          <li><a href="impact.html">Impact and SDG 11</a></li>
+          <li><a href="impact.html#calculator">Savings calculator</a></li>
+          <li><a href="about.html">About the team</a></li>
+          <li><a href="about.html#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Live</h4>
+        <ul>
+          <li><a href="https://poolup.serverpod.space/">Web app</a></li>
+          <li><a href="https://poolup.api.serverpod.space/">API (Serverpod Cloud)</a></li>
+          <li><a href="https://github.com/vedant7007/poolup" target="_blank" rel="noopener">GitHub repo</a></li>
+          <li><a href="about.html#stack">How it's built</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> PoolUp. Built at YUGMORA '26, CMR Technical Campus, Hyderabad.</span>
+      <span>PoolUp splits costs. It never charges a profit fare.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/main.js"></script>
+</body>
+</html>

@@ -47,6 +47,7 @@ docs/             PRD, API contract, frontend requirements, team workflow
 ## Live (Serverpod Cloud)
 - API: https://poolup.api.serverpod.space
 - Web app: https://poolup.serverpod.space
+- Website: https://poolup.serverpod.space/site
 - Insights: https://poolup.insights.serverpod.space
 
 Load the demo data: `curl -X POST https://poolup.api.serverpod.space/admin/seed -H "Content-Type: application/json" -d "{}"`
