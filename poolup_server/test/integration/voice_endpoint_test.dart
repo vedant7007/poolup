@@ -63,10 +63,13 @@ void main() {
       expect(await tomorrowRide(), isNull);
     });
 
-    test('remindersForTomorrow lists driver and members unmasked', () async {
-      final list = await endpoints.voice.remindersForTomorrow(sb);
-      expect(list.map((r) => r.id), containsAll([driver.id, rider.id]));
-      expect(list.firstWhere((r) => r.id == rider.id).phone, '+91 98480 22222');
-    });
+    test(
+      'remindersForTomorrow lists driver and members with masked phones',
+      () async {
+        final list = await endpoints.voice.remindersForTomorrow(sb);
+        expect(list.map((r) => r.id), containsAll([driver.id, rider.id]));
+        expect(list.firstWhere((r) => r.id == rider.id).phone, '******2222');
+      },
+    );
   });
 }

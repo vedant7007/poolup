@@ -16,6 +16,7 @@ fields:
   workLat: double?
   workLng: double?
   womenOnly: bool, default=false
+  verifiedOnly: bool, default=false
   points: int, default=0
   lifetimePoints: int, default=0
   reliability: int, default=80

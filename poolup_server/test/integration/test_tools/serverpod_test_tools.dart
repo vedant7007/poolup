@@ -14,6 +14,7 @@
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:poolup_server/src/generated/badge.dart' as _id6k7sjm;
+import 'package:poolup_server/src/generated/city_impact.dart' as _ivaeugmv;
 import 'package:poolup_server/src/generated/commute_plan.dart' as _ihcx7epa;
 import 'package:poolup_server/src/generated/crew.dart' as _iazy3hz6;
 import 'package:poolup_server/src/generated/dashboard.dart' as _ij5yehpf;
@@ -35,6 +36,7 @@ import 'package:poolup_server/src/generated/rider.dart' as _idpqt5tx;
 import 'package:poolup_server/src/generated/rider_badge.dart' as _ikzj8arw;
 import 'package:poolup_server/src/generated/split.dart' as _ibnp59p5;
 import 'package:poolup_server/src/generated/vehicle_type.dart' as _i4lrdi8j;
+import 'package:poolup_server/src/generated/voice_prompt.dart' as _ix953ejf;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test/serverpod_test.dart' as _ist;
 import 'package:poolup_server/src/generated/protocol.dart';
@@ -1089,6 +1091,36 @@ class _GameEndpoint {
       }
     });
   }
+
+  _ida.Future<_ivaeugmv.CityImpact> cityImpact(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'game',
+            method: 'cityImpact',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'game',
+          methodName: 'cityImpact',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ivaeugmv.CityImpact>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _PaymentEndpoint {
@@ -1833,6 +1865,41 @@ class _VoiceEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_idpqt5tx.Rider>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ix953ejf.VoicePrompt> reminderScript(
+    _ist.TestSessionBuilder sessionBuilder,
+    int riderId,
+    String language,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'voice',
+            method: 'reminderScript',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'voice',
+          methodName: 'reminderScript',
+          parameters: _ist.testObjectToJson({
+            'riderId': riderId,
+            'language': language,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ix953ejf.VoicePrompt>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

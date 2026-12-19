@@ -4,6 +4,7 @@ import '../core/identity.dart';
 import '../core/rewards_engine.dart';
 import '../core/rules.dart';
 import '../generated/protocol.dart';
+import '../core/errors.dart';
 
 /// A crew is one driver's offering plan plus the riders who joined it.
 class CrewEndpoint extends Endpoint {
@@ -20,12 +21,12 @@ class CrewEndpoint extends Endpoint {
     String? name,
   ) async {
     final plan = await CommutePlan.db.findById(session, planId);
-    if (plan == null || !plan.active) throw ArgumentError('Plan not found');
+    if (plan == null || !plan.active) throw notFound('Plan not found');
     if (plan.riderId != driverId) {
-      throw StateError('Only the plan owner can start a crew');
+      throw notAllowed('Only the plan owner can start a crew');
     }
     if (plan.role != PlanRole.offering) {
-      throw StateError('Only an offering plan can start a crew');
+      throw notAllowed('Only an offering plan can start a crew');
     }
     final existing = await Crew.db.findFirstRow(
       session,
@@ -61,15 +62,15 @@ class CrewEndpoint extends Endpoint {
     int planId,
   ) async {
     final crew = await _activeCrew(session, crewId);
-    if (crew.driverId == riderId) throw StateError('You drive this crew');
+    if (crew.driverId == riderId) throw notAllowed('You drive this crew');
     if (crew.memberIds.contains(riderId)) {
-      throw StateError('You are already in this crew');
+      throw notAllowed('You are already in this crew');
     }
     final rider = await Rider.db.findById(session, riderId);
-    if (rider == null) throw ArgumentError('Rider not found');
+    if (rider == null) throw notFound('Rider not found');
     final plan = await CommutePlan.db.findById(session, planId);
     if (plan == null || plan.riderId != riderId) {
-      throw ArgumentError('Plan not found');
+      throw notFound('Plan not found');
     }
     final dup = await JoinRequest.db.findFirstRow(
       session,
@@ -78,9 +79,9 @@ class CrewEndpoint extends Endpoint {
           t.riderId.equals(riderId) &
           t.status.equals(pending),
     );
-    if (dup != null) throw StateError('You already asked to join this crew');
+    if (dup != null) throw notAllowed('You already asked to join this crew');
     if (crew.memberIds.length >= await _seats(session, crew)) {
-      throw StateError('This crew is full');
+      throw notAllowed('This crew is full');
     }
     return JoinRequest.db.insertRow(
       session,
@@ -123,8 +124,8 @@ class CrewEndpoint extends Endpoint {
         requestId,
         transaction: tx,
       );
-      if (req == null) throw ArgumentError('Request not found');
-      if (req.status != pending) throw StateError('Request already answered');
+      if (req == null) throw notFound('Request not found');
+      if (req.status != pending) throw notAllowed('Request already answered');
       if (!accept) {
         return JoinRequest.db.updateRow(
           session,
@@ -137,11 +138,11 @@ class CrewEndpoint extends Endpoint {
         req.crewId,
         transaction: tx,
       );
-      if (crew == null || !crew.active) throw StateError('Crew is closed');
+      if (crew == null || !crew.active) throw notAllowed('Crew is closed');
       if (!crew.memberIds.contains(req.riderId)) {
         final seats = await _seats(session, crew, tx);
         if (crew.memberIds.length >= seats) {
-          throw StateError('This crew is full');
+          throw notAllowed('This crew is full');
         }
         final wasEmpty = crew.memberIds.isEmpty;
         await Crew.db.updateRow(
@@ -185,7 +186,7 @@ class CrewEndpoint extends Endpoint {
   /// Driver first, then members, with phones masked.
   Future<List<Rider>> crewMembers(Session session, int crewId) async {
     final crew = await Crew.db.findById(session, crewId);
-    if (crew == null) throw ArgumentError('Crew not found');
+    if (crew == null) throw notFound('Crew not found');
     final ids = [crew.driverId, ...crew.memberIds];
     final riders = {
       for (final r in await Rider.db.find(
@@ -221,7 +222,7 @@ class CrewEndpoint extends Endpoint {
 
   static Future<Crew> _activeCrew(Session session, int crewId) async {
     final crew = await Crew.db.findById(session, crewId);
-    if (crew == null || !crew.active) throw ArgumentError('Crew not found');
+    if (crew == null || !crew.active) throw notFound('Crew not found');
     return crew;
   }
 

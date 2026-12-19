@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import 'geo.dart';
 import 'rules.dart';
+import 'errors.dart';
 
 /// Leaderboards (PRD 6.9). Every board returns the top [topN] plus the
 /// caller's own entry with its real rank when it falls outside the top.
@@ -32,7 +33,7 @@ class Leaderboards {
       case 'city':
         return _riders(session, riderId, await Rider.db.find(session));
       default:
-        throw ArgumentError(
+        throw invalid(
           'Unknown leaderboard scope "$scope"; use one of ${scopes.join(', ')}',
         );
     }

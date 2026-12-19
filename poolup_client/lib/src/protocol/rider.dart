@@ -32,6 +32,7 @@ abstract class Rider
     this.workLat,
     this.workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -49,6 +50,7 @@ abstract class Rider
     required this.createdAt,
   }) : orgVerified = orgVerified ?? false,
        womenOnly = womenOnly ?? false,
+       verifiedOnly = verifiedOnly ?? false,
        points = points ?? 0,
        lifetimePoints = lifetimePoints ?? 0,
        reliability = reliability ?? 80,
@@ -78,6 +80,7 @@ abstract class Rider
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -119,6 +122,9 @@ abstract class Rider
       womenOnly: jsonSerialization['womenOnly'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['womenOnly']),
+      verifiedOnly: jsonSerialization['verifiedOnly'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['verifiedOnly']),
       points: jsonSerialization['points'] as int?,
       lifetimePoints: jsonSerialization['lifetimePoints'] as int?,
       reliability: jsonSerialization['reliability'] as int?,
@@ -180,6 +186,8 @@ abstract class Rider
 
   bool womenOnly;
 
+  bool verifiedOnly;
+
   int points;
 
   int lifetimePoints;
@@ -230,6 +238,7 @@ abstract class Rider
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -266,6 +275,7 @@ abstract class Rider
       if (workLat != null) 'workLat': workLat,
       if (workLng != null) 'workLng': workLng,
       'womenOnly': womenOnly,
+      'verifiedOnly': verifiedOnly,
       'points': points,
       'lifetimePoints': lifetimePoints,
       'reliability': reliability,
@@ -304,6 +314,7 @@ abstract class Rider
       if (workLat != null) 'workLat': workLat,
       if (workLng != null) 'workLng': workLng,
       'womenOnly': womenOnly,
+      'verifiedOnly': verifiedOnly,
       'points': points,
       'lifetimePoints': lifetimePoints,
       'reliability': reliability,
@@ -348,6 +359,7 @@ class _RiderImpl extends Rider {
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -380,6 +392,7 @@ class _RiderImpl extends Rider {
          workLat: workLat,
          workLng: workLng,
          womenOnly: womenOnly,
+         verifiedOnly: verifiedOnly,
          points: points,
          lifetimePoints: lifetimePoints,
          reliability: reliability,
@@ -418,6 +431,7 @@ class _RiderImpl extends Rider {
     Object? workLat = _Undefined,
     Object? workLng = _Undefined,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -451,6 +465,7 @@ class _RiderImpl extends Rider {
       workLat: workLat is double? ? workLat : this.workLat,
       workLng: workLng is double? ? workLng : this.workLng,
       womenOnly: womenOnly ?? this.womenOnly,
+      verifiedOnly: verifiedOnly ?? this.verifiedOnly,
       points: points ?? this.points,
       lifetimePoints: lifetimePoints ?? this.lifetimePoints,
       reliability: reliability ?? this.reliability,

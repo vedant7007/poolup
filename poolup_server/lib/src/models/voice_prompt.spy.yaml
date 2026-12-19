@@ -1,0 +1,8 @@
+class: VoicePrompt
+fields:
+  language: String
+  text: String
+  crewName: String?
+  departTime: String?
+  rideDate: DateTime?
+  hasRide: bool

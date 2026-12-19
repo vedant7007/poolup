@@ -32,6 +32,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.workLat,
     this.workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -49,6 +50,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.createdAt,
   }) : orgVerified = orgVerified ?? false,
        womenOnly = womenOnly ?? false,
+       verifiedOnly = verifiedOnly ?? false,
        points = points ?? 0,
        lifetimePoints = lifetimePoints ?? 0,
        reliability = reliability ?? 80,
@@ -78,6 +80,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -119,6 +122,9 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
       womenOnly: jsonSerialization['womenOnly'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['womenOnly']),
+      verifiedOnly: jsonSerialization['verifiedOnly'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['verifiedOnly']),
       points: jsonSerialization['points'] as int?,
       lifetimePoints: jsonSerialization['lifetimePoints'] as int?,
       reliability: jsonSerialization['reliability'] as int?,
@@ -182,6 +188,8 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   bool womenOnly;
 
+  bool verifiedOnly;
+
   int points;
 
   int lifetimePoints;
@@ -235,6 +243,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -271,6 +280,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (workLat != null) 'workLat': workLat,
       if (workLng != null) 'workLng': workLng,
       'womenOnly': womenOnly,
+      'verifiedOnly': verifiedOnly,
       'points': points,
       'lifetimePoints': lifetimePoints,
       'reliability': reliability,
@@ -309,6 +319,7 @@ abstract class Rider implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (workLat != null) 'workLat': workLat,
       if (workLng != null) 'workLng': workLng,
       'womenOnly': womenOnly,
+      'verifiedOnly': verifiedOnly,
       'points': points,
       'lifetimePoints': lifetimePoints,
       'reliability': reliability,
@@ -375,6 +386,7 @@ class _RiderImpl extends Rider {
     double? workLat,
     double? workLng,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -407,6 +419,7 @@ class _RiderImpl extends Rider {
          workLat: workLat,
          workLng: workLng,
          womenOnly: womenOnly,
+         verifiedOnly: verifiedOnly,
          points: points,
          lifetimePoints: lifetimePoints,
          reliability: reliability,
@@ -445,6 +458,7 @@ class _RiderImpl extends Rider {
     Object? workLat = _Undefined,
     Object? workLng = _Undefined,
     bool? womenOnly,
+    bool? verifiedOnly,
     int? points,
     int? lifetimePoints,
     int? reliability,
@@ -478,6 +492,7 @@ class _RiderImpl extends Rider {
       workLat: workLat is double? ? workLat : this.workLat,
       workLng: workLng is double? ? workLng : this.workLng,
       womenOnly: womenOnly ?? this.womenOnly,
+      verifiedOnly: verifiedOnly ?? this.verifiedOnly,
       points: points ?? this.points,
       lifetimePoints: lifetimePoints ?? this.lifetimePoints,
       reliability: reliability ?? this.reliability,
@@ -576,6 +591,11 @@ class RiderUpdateTable extends _is.UpdateTable<RiderTable> {
 
   _is.ColumnValue<bool, bool> womenOnly(bool value) => _is.ColumnValue(
     table.womenOnly,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> verifiedOnly(bool value) => _is.ColumnValue(
+    table.verifiedOnly,
     value,
   );
 
@@ -723,6 +743,11 @@ class RiderTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    verifiedOnly = _is.ColumnBool(
+      'verifiedOnly',
+      this,
+      hasDefault: true,
+    );
     points = _is.ColumnInt(
       'points',
       this,
@@ -828,6 +853,8 @@ class RiderTable extends _is.Table<int?> {
 
   late final _is.ColumnBool womenOnly;
 
+  late final _is.ColumnBool verifiedOnly;
+
   late final _is.ColumnInt points;
 
   late final _is.ColumnInt lifetimePoints;
@@ -876,6 +903,7 @@ class RiderTable extends _is.Table<int?> {
     workLat,
     workLng,
     womenOnly,
+    verifiedOnly,
     points,
     lifetimePoints,
     reliability,

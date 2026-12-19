@@ -623,6 +623,16 @@ class Endpoints extends _is.EndpointDispatch {
                     params['riderId'],
                   ),
         ),
+        'cityImpact': _is.MethodConnector(
+          name: 'cityImpact',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['game'] as _iqgqz3a4.GameEndpoint)
+                  .cityImpact(session),
+        ),
       },
     );
     connectors['payment'] = _is.EndpointConnector(
@@ -1138,6 +1148,31 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['voice'] as _iq0gswfc.VoiceEndpoint)
                   .remindersForTomorrow(session),
+        ),
+        'reminderScript': _is.MethodConnector(
+          name: 'reminderScript',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'language': _is.ParameterDescription(
+              name: 'language',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['voice'] as _iq0gswfc.VoiceEndpoint)
+                  .reminderScript(
+                    session,
+                    params['riderId'],
+                    params['language'],
+                  ),
         ),
         'confirm': _is.MethodConnector(
           name: 'confirm',

@@ -27,6 +27,7 @@ game:
   - impact:
   - orgImpact:
   - referralStats:
+  - cityImpact:
 payment:
   - mySplits:
   - markPaid:
@@ -52,4 +53,5 @@ ride:
   - members:
 voice:
   - remindersForTomorrow:
+  - reminderScript:
   - confirm:

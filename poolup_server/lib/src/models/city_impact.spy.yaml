@@ -1,0 +1,15 @@
+class: CityImpact
+fields:
+  riders: int
+  activeCrews: int
+  orgs: int
+  rides: int
+  seatsShared: int
+  moneySaved: double
+  co2SavedKg: double
+  kmPooled: double
+  carTripsAvoided: int
+  carsOffRoadDaily: double
+  treesEquivalent: double
+  avgCrewStreak: double
+  noShowRate: double

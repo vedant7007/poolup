@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import 'geo.dart';
 import 'rules.dart';
+import 'errors.dart';
 
 /// Matching engine (MT-01). Scores every active plan with the opposite
 /// role against [plan] and returns the best ones first.
@@ -14,7 +15,7 @@ class Matching {
     Set<int> excludeRiderIds = const {},
   }) async {
     final me = await Rider.db.findById(session, plan.riderId);
-    if (me == null) throw ArgumentError('Rider not found');
+    if (me == null) throw notFound('Rider not found');
     final otherRole = plan.role == PlanRole.offering
         ? PlanRole.seeking
         : PlanRole.offering;
@@ -43,6 +44,12 @@ class Matching {
     for (final c in candidates) {
       final other = riders[c.riderId];
       if (other == null || excludeRiderIds.contains(other.id)) continue;
+      // Safety: "verified only" riders only see people whose college or
+      // office email is verified, and are only shown to verified people.
+      if ((me.verifiedOnly && !other.orgVerified) ||
+          (other.verifiedOnly && !me.orgVerified)) {
+        continue;
+      }
       if ((me.womenOnly || other.womenOnly) &&
           !(me.gender == 'female' && other.gender == 'female')) {
         continue;

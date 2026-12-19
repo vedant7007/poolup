@@ -7,6 +7,7 @@ import 'geo.dart';
 import 'matching.dart';
 import 'rewards_engine.dart';
 import 'rules.dart';
+import 'errors.dart';
 
 /// Ride lifecycle logic (MT-03): daily rides, check-in, completion,
 /// cancellations and no-shows. Endpoints stay thin and call into here.
@@ -59,7 +60,7 @@ class RideEngine {
       crew.planId,
       transaction: transaction,
     );
-    if (plan == null) throw Exception('Crew plan not found');
+    if (plan == null) throw notFound('Crew plan not found');
     return plan;
   }
 
@@ -129,7 +130,7 @@ class RideEngine {
       rideId,
       transaction: transaction,
     );
-    if (ride == null) throw Exception('Ride not found');
+    if (ride == null) throw notFound('Ride not found');
     return ride;
   }
 
@@ -143,7 +144,7 @@ class RideEngine {
       ride.crewId,
       transaction: transaction,
     );
-    if (crew == null) throw Exception('Crew not found');
+    if (crew == null) throw notFound('Crew not found');
     return crew;
   }
 
@@ -190,7 +191,7 @@ class RideEngine {
       riderId,
       transaction: transaction,
     );
-    if (r == null) throw Exception('Rider not found');
+    if (r == null) throw notFound('Rider not found');
     return Rider.db.updateRow(
       session,
       r.copyWith(reliability: Rules.clampReliability(r.reliability + delta)),
@@ -208,7 +209,7 @@ class RideEngine {
       crewId,
       transaction: transaction,
     );
-    if (crew == null) throw Exception('Crew not found');
+    if (crew == null) throw notFound('Crew not found');
     if (crew.streak == 0) return crew;
     return Crew.db.updateRow(
       session,
@@ -267,19 +268,19 @@ class RideEngine {
     required double detourKm,
   }) {
     if (tollCost < 0 || detourKm < 0) {
-      throw Exception('Toll and detour cannot be negative');
+      throw notAllowed('Toll and detour cannot be negative');
     }
     return session.db.transaction((tx) async {
       var ride = await rideById(session, rideId, transaction: tx);
       var crew = await crewOf(session, ride, transaction: tx);
       if (crew.driverId != driverId) {
-        throw Exception('Only the driver can complete the ride');
+        throw notAllowed('Only the driver can complete the ride');
       }
       if (ride.status == RideStatus.completed) {
-        throw Exception('Ride already completed');
+        throw notAllowed('Ride already completed');
       }
       if (ride.status == RideStatus.cancelled) {
-        throw Exception('Ride was cancelled');
+        throw notAllowed('Ride was cancelled');
       }
       final plan = await planOf(session, crew, transaction: tx);
       final driver = await Rider.db.findById(
@@ -287,7 +288,7 @@ class RideEngine {
         driverId,
         transaction: tx,
       );
-      if (driver == null) throw Exception('Driver not found');
+      if (driver == null) throw notFound('Driver not found');
 
       final members = await RideMember.db.find(
         session,
@@ -297,7 +298,7 @@ class RideEngine {
       final checkedIn = members
           .where((m) => m.status == MemberStatus.checkedIn)
           .toList();
-      if (checkedIn.isEmpty) throw Exception('No riders checked in');
+      if (checkedIn.isEmpty) throw notAllowed('No riders checked in');
       final n = checkedIn.length;
 
       final distance = ride.distanceKm;
@@ -478,7 +479,7 @@ class RideEngine {
   }) async {
     final tx = transaction;
     final rider = await Rider.db.findById(session, riderId, transaction: tx);
-    if (rider == null) throw Exception('Rider $riderId not found');
+    if (rider == null) throw notFound('Rider $riderId not found');
 
     final st = Rules.nextStreak(
       current: rider.currentStreak,
@@ -629,7 +630,7 @@ class RideEngine {
     String via,
   ) async {
     final crew = await activeCrewFor(session, riderId);
-    if (crew == null) throw Exception('You are not in a crew');
+    if (crew == null) throw notAllowed('You are not in a crew');
     final tomorrow = Rules.todayIst().add(const Duration(days: 1));
 
     return session.db.transaction((tx) async {

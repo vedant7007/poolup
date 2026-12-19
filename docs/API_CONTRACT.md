@@ -61,6 +61,7 @@ fields:
   workLat: double?
   workLng: double?
   womenOnly: bool
+  verifiedOnly: bool      # only match people with a verified org email
   points: int              # PoolPoints balance
   lifetimePoints: int      # drives tier
   reliability: int         # 0..100, start 80
@@ -309,6 +310,40 @@ fields:
   kmPooled: double
 ```
 
+```yaml
+exception: PoolUpException   # every endpoint error; show e.message to the user
+fields:
+  code: String               # invalid_input | not_allowed | not_found
+  message: String
+---
+class: CityImpact            # not a table
+fields:
+  riders: int
+  activeCrews: int
+  orgs: int
+  rides: int
+  seatsShared: int
+  moneySaved: double
+  co2SavedKg: double
+  kmPooled: double
+  carTripsAvoided: int       # checked-in rider trips = solo car trips not made
+  carsOffRoadDaily: double   # carTripsAvoided / ride days
+  treesEquivalent: double    # co2SavedKg / 21 kg per tree per year
+  avgCrewStreak: double
+  noShowRate: double
+---
+class: VoicePrompt           # not a table
+fields:
+  language: String           # en | hi | te
+  text: String               # speak it with the device's TTS
+  crewName: String?
+  departTime: String?        # "8:30 AM"
+  rideDate: DateTime?
+  hasRide: bool
+```
+
+**Errors:** catch `PoolUpException` in the app and show `e.message` (it is written for users, e.g. "Wrong PIN").
+
 ## 2. Endpoints (`poolup_server/lib/src/endpoints/*.dart`)
 
 ### `AuthEndpoint` → `client.auth`
@@ -377,17 +412,19 @@ fields:
 | `impact(int riderId)` | `ImpactStats` |
 | `orgImpact(int orgId)` | `ImpactStats` |
 | `referralStats(int riderId)` | `int` (count of riders referred) |
+| `cityImpact()` | `CityImpact` (public, for the impact screen, website and deck) |
 
 ### `VoiceEndpoint` → Gnani webhook
 | Method | Returns | Notes |
 |---|---|---|
-| `remindersForTomorrow()` | `List<Rider>` | who Gnani should call tonight |
+| `remindersForTomorrow()` | `List<Rider>` | who gets a reminder tonight (phones masked; the Gnani agent uses `GET /voice/reminders` instead) |
+| `reminderScript(int riderId, String language)` | `VoicePrompt` | in-app voice reminder text in en / hi / te for the next crew ride day. Speak it with browser/phone TTS, so no Gnani credits are used |
 | `confirm(String phone, String answer)` | `bool` | answer yes / no. Maps to `confirmTomorrow(via: voice)` |
 
 ### `AdminEndpoint` → `client.admin`
 | Method | Returns |
 |---|---|
-| `seed()` | `bool`: loads 3 orgs, 20 riders, 5 crews, 14 days of history, badges, quests, rewards |
+| `seed()` | `bool`: loads 5 orgs, 20 riders, 5 crews, 14 days of history, badges, quests, rewards |
 | `metrics()` | `Map<String, double>`: rides, active riders, no-show rate, settlement rate |
 
 ## 3. Business rules (server only)
@@ -403,7 +440,7 @@ dayScore    = shared/len(seekerDays)     * 10
 orgBonus    = sameOrg ? 5 : 0
 relBonus    = reliability/100 * 5
 ```
-Drop a candidate if pickupKm > 3, dropKm > 3, there are no shared days, or the vehicle is full. Women-only riders only match women.
+Drop a candidate if pickupKm > 3, dropKm > 3, there are no shared days, or the vehicle is full. Women-only riders only match women. Verified-only riders only match (and are only shown to) riders with a verified org email.
 
 **Split:**
 ```
@@ -424,3 +461,8 @@ Every rider who checked in gets a Split row (payee = driver). UPI link: `upi://p
 **Impact per rider per ride:** soloCost = distance / mileage(15) × petrolPrice. moneySaved += soloCost − perHead. co2 += distance × 0.116. km += distance.
 
 **Tiers:** Bronze 0, Silver 500, Gold 1,500, Green Hero 4,000 (lifetimePoints).
+
+## 4. Plain HTTP routes (web server, for Gnani)
+- `POST https://poolup.serverpod.space/voice/confirm` with JSON `{"phone":"9000000001","answer":"avunu"}` (also accepts `caller`/`to`/`mobile` and `user_response`/`transcript`/`response`/`intent`). Returns `{"ok":true,"understood":true}`.
+- `GET https://poolup.serverpod.space/voice/reminders` returns `[{name, phone, crew, departTime}]` for tomorrow.
+- If the `gnaniWebhookSecret` password is set on Serverpod Cloud, both need the header `x-poolup-secret`.

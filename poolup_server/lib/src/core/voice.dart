@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import 'errors.dart';
 import 'ride_engine.dart';
 import 'rules.dart';
 
@@ -172,5 +173,92 @@ class Voice {
       if (c.memberIds.contains(riderId)) return c;
     }
     return null;
+  }
+
+  static const _dayEn = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+  static const _dayHi = [
+    'सोमवार',
+    'मंगलवार',
+    'बुधवार',
+    'गुरुवार',
+    'शुक्रवार',
+    'शनिवार',
+    'रविवार',
+  ];
+  static const _dayTe = [
+    'సోమవారం',
+    'మంగళవారం',
+    'బుధవారం',
+    'గురువారం',
+    'శుక్రవారం',
+    'శనివారం',
+    'ఆదివారం',
+  ];
+
+  /// The reminder the app speaks with the device's own text-to-speech.
+  /// Covers the next day the rider's crew actually rides.
+  static Future<VoicePrompt> reminderScript(
+    Session session,
+    int riderId,
+    String language, {
+    DateTime? now,
+  }) async {
+    final lang = const {'en', 'hi', 'te'}.contains(language) ? language : 'en';
+    final rider = await Rider.db.findById(session, riderId);
+    if (rider == null) throw notFound('Rider not found');
+    final first = rider.name.split(' ').first;
+    final crew = await activeCrewFor(session, riderId);
+    final plan = crew == null
+        ? null
+        : await CommutePlan.db.findById(session, crew.planId);
+    if (crew == null || plan == null || plan.days.isEmpty) {
+      final text = switch (lang) {
+        'hi' =>
+          'नमस्ते $first! आपकी अभी कोई PoolUp क्रू नहीं है। ऐप में अपना रूट डालिए और आज ही क्रू ढूँढिए।',
+        'te' =>
+          'నమస్తే $first! మీకు ఇంకా PoolUp క్రూ లేదు. యాప్‌లో మీ రూట్ పెట్టి ఈరోజే క్రూ వెతకండి.',
+        _ =>
+          "Hi $first! You don't have a PoolUp crew yet. Add your route in the app and find your crew today.",
+      };
+      return VoicePrompt(language: lang, text: text, hasRide: false);
+    }
+    var day = tomorrowIst(now);
+    var offset = 1;
+    while (!plan.days.contains(day.weekday) && offset < 8) {
+      day = day.add(const Duration(days: 1));
+      offset++;
+    }
+    final time = formatDepart(plan.departMinutes);
+    final i = day.weekday - 1;
+    final streak = rider.currentStreak;
+    final when = switch (lang) {
+      'hi' => offset == 1 ? 'कल' : '${_dayHi[i]} को',
+      'te' => offset == 1 ? 'రేపు' : _dayTe[i],
+      _ => offset == 1 ? 'tomorrow' : 'on ${_dayEn[i]}',
+    };
+    final text = switch (lang) {
+      'hi' =>
+        'नमस्ते $first! आपकी PoolUp क्रू "${crew.name}" $when $time बजे ${plan.pickupLabel} से निकलेगी। आपकी स्ट्रीक $streak दिन की है, इसे टूटने मत दीजिए! क्या आप आ रहे हैं? हाँ या ना बोलिए।',
+      'te' =>
+        'నమస్తే $first! మీ PoolUp క్రూ "${crew.name}" $when $time కి ${plan.pickupLabel} నుండి బయలుదేరుతుంది. మీ స్ట్రీక్ $streak రోజులు, దాన్ని కాపాడుకోండి! మీరు వస్తున్నారా? అవును లేదా లేదు అని చెప్పండి.',
+      _ =>
+        'Hi $first! Your PoolUp crew "${crew.name}" leaves $when at $time from ${plan.pickupLabel}. You\'re on a $streak-day streak, keep it going! Are you coming? Say yes or no.',
+    };
+    return VoicePrompt(
+      language: lang,
+      text: text,
+      crewName: crew.name,
+      departTime: time,
+      rideDate: day,
+      hasRide: true,
+    );
   }
 }

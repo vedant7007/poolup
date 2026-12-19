@@ -6,6 +6,7 @@ import '../core/identity.dart';
 import '../core/rewards_engine.dart';
 import '../core/rules.dart';
 import '../generated/protocol.dart';
+import '../core/errors.dart';
 
 /// Demo phone login, sign-up, org verification and profile edits.
 class AuthEndpoint extends Endpoint {
@@ -14,14 +15,14 @@ class AuthEndpoint extends Endpoint {
   /// Demo: no SMS is sent, the OTP is always [Rules.demoOtp].
   Future<bool> requestOtp(Session session, String phone) async {
     if (!Identity.isValidPhone(phone)) {
-      throw ArgumentError('Enter a valid 10-digit mobile number');
+      throw invalid('Enter a valid 10-digit mobile number');
     }
     return true;
   }
 
   /// Returns the existing rider, or null when the phone is new.
   Future<Rider?> verifyOtp(Session session, String phone, String otp) async {
-    if (otp.trim() != Rules.demoOtp) throw ArgumentError('Wrong OTP');
+    if (otp.trim() != Rules.demoOtp) throw invalid('Wrong OTP');
     final p = Identity.normalizePhone(phone);
     return Rider.db.findFirstRow(session, where: (t) => t.phone.equals(p));
   }
@@ -38,12 +39,12 @@ class AuthEndpoint extends Endpoint {
   ) async {
     final p = Identity.normalizePhone(phone);
     if (!Identity.isValidPhone(p)) {
-      throw ArgumentError('Enter a valid 10-digit mobile number');
+      throw invalid('Enter a valid 10-digit mobile number');
     }
     final cleanName = name.trim();
-    if (cleanName.isEmpty) throw ArgumentError('Name is required');
+    if (cleanName.isEmpty) throw invalid('Name is required');
     if (mileageKmpl != null && mileageKmpl <= 0) {
-      throw ArgumentError('Mileage must be positive');
+      throw invalid('Mileage must be positive');
     }
 
     return session.db.transaction((tx) async {
@@ -53,11 +54,11 @@ class AuthEndpoint extends Endpoint {
         transaction: tx,
       );
       if (existing != null) {
-        throw StateError('This phone number is already registered');
+        throw notAllowed('This phone number is already registered');
       }
       if (orgId != null &&
           await Org.db.findById(session, orgId, transaction: tx) == null) {
-        throw ArgumentError('Unknown organisation');
+        throw invalid('Unknown organisation');
       }
 
       Rider? referrer;
@@ -118,11 +119,11 @@ class AuthEndpoint extends Endpoint {
     String email,
   ) async {
     final rider = await _rider(session, riderId);
-    if (rider.orgId == null) throw StateError('Pick your organisation first');
+    if (rider.orgId == null) throw notAllowed('Pick your organisation first');
     final org = await Org.db.findById(session, rider.orgId!);
-    if (org == null) throw StateError('Organisation not found');
+    if (org == null) throw notFound('Organisation not found');
     if (!Identity.emailMatchesDomain(email, org.emailDomain)) {
-      throw ArgumentError('Use your @${org.emailDomain} email to verify');
+      throw invalid('Use your @${org.emailDomain} email to verify');
     }
     return Rider.db.updateRow(session, rider.copyWith(orgVerified: true));
   }
@@ -130,17 +131,17 @@ class AuthEndpoint extends Endpoint {
   /// Updates only the fields a rider may edit. Points, streaks,
   /// reliability and impact stats are never taken from the client.
   Future<Rider> updateProfile(Session session, Rider rider) async {
-    if (rider.id == null) throw ArgumentError('Rider id is required');
+    if (rider.id == null) throw invalid('Rider id is required');
     final current = await _rider(session, rider.id!);
     final name = rider.name.trim();
-    if (name.isEmpty) throw ArgumentError('Name is required');
+    if (name.isEmpty) throw invalid('Name is required');
     if (rider.mileageKmpl != null && rider.mileageKmpl! <= 0) {
-      throw ArgumentError('Mileage must be positive');
+      throw invalid('Mileage must be positive');
     }
     if (rider.orgId != null &&
         rider.orgId != current.orgId &&
         await Org.db.findById(session, rider.orgId!) == null) {
-      throw ArgumentError('Unknown organisation');
+      throw invalid('Unknown organisation');
     }
     final orgChanged = rider.orgId != current.orgId;
     return Rider.db.updateRow(
@@ -160,6 +161,7 @@ class AuthEndpoint extends Endpoint {
         workLat: rider.workLat,
         workLng: rider.workLng,
         womenOnly: rider.womenOnly,
+        verifiedOnly: rider.verifiedOnly,
         orgId: rider.orgId,
         orgVerified: orgChanged ? false : current.orgVerified,
       ),
@@ -168,7 +170,7 @@ class AuthEndpoint extends Endpoint {
 
   static Future<Rider> _rider(Session session, int id) async {
     final r = await Rider.db.findById(session, id);
-    if (r == null) throw ArgumentError('Rider $id not found');
+    if (r == null) throw notFound('Rider $id not found');
     return r;
   }
 
@@ -176,7 +178,7 @@ class AuthEndpoint extends Endpoint {
     final v = vpa?.trim();
     if (v == null || v.isEmpty) return null;
     if (!RegExp(r'^[\w.\-]{2,}@[a-zA-Z]{2,}$').hasMatch(v)) {
-      throw ArgumentError('Enter a valid UPI id, like name@okaxis');
+      throw invalid('Enter a valid UPI id, like name@okaxis');
     }
     return v;
   }
@@ -199,6 +201,6 @@ class AuthEndpoint extends Endpoint {
       );
       if (clash == 0) return code;
     }
-    throw StateError('Could not create a referral code, try again');
+    throw notAllowed('Could not create a referral code, try again');
   }
 }

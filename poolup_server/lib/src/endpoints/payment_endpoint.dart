@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../core/payments.dart';
 import '../core/rules.dart';
 import '../generated/protocol.dart';
+import '../core/errors.dart';
 
 /// Splits, "I paid" / "received" confirmation and disputes (PRD 6.6).
 class PaymentEndpoint extends Endpoint {
@@ -19,10 +20,10 @@ class PaymentEndpoint extends Endpoint {
   Future<Split> markPaid(Session session, int splitId, int riderId) async {
     final split = await _split(session, splitId);
     if (split.payerId != riderId) {
-      throw ArgumentError('Only the payer can mark this split as paid');
+      throw invalid('Only the payer can mark this split as paid');
     }
     if (split.status != SplitStatus.unpaid) {
-      throw StateError('Split is ${split.status.name}, not unpaid');
+      throw notAllowed('Split is ${split.status.name}, not unpaid');
     }
     return Split.db.updateRow(
       session,
@@ -41,11 +42,11 @@ class PaymentEndpoint extends Endpoint {
   ) async {
     final split = await _split(session, splitId);
     if (split.payeeId != driverId) {
-      throw ArgumentError('Only the payee can confirm this split');
+      throw invalid('Only the payee can confirm this split');
     }
     if (split.status == SplitStatus.settled) return split;
     if (split.status == SplitStatus.disputed) {
-      throw StateError('Split is disputed; resolve the dispute first');
+      throw notAllowed('Split is disputed; resolve the dispute first');
     }
     return Split.db.updateRow(
       session,
@@ -64,11 +65,11 @@ class PaymentEndpoint extends Endpoint {
     String? note,
   ) async {
     if (!Payments.disputeReasons.contains(reason)) {
-      throw ArgumentError('Unknown dispute reason: $reason');
+      throw invalid('Unknown dispute reason: $reason');
     }
     final split = await _split(session, splitId);
     if (split.payerId != riderId && split.payeeId != riderId) {
-      throw ArgumentError('Only the payer or payee can dispute this split');
+      throw invalid('Only the payer or payee can dispute this split');
     }
     final open = await Dispute.db.findFirstRow(
       session,
@@ -76,7 +77,7 @@ class PaymentEndpoint extends Endpoint {
           t.splitId.equals(splitId) & t.status.equals(DisputeStatus.open),
     );
     if (open != null) {
-      throw StateError('This split already has an open dispute');
+      throw notAllowed('This split already has an open dispute');
     }
     return session.db.transaction((tx) async {
       await Split.db.updateRow(
@@ -108,9 +109,9 @@ class PaymentEndpoint extends Endpoint {
     String? resolution,
   ) async {
     final dispute = await Dispute.db.findById(session, disputeId);
-    if (dispute == null) throw ArgumentError('Dispute $disputeId not found');
+    if (dispute == null) throw notFound('Dispute $disputeId not found');
     if (dispute.status != DisputeStatus.open) {
-      throw StateError('Dispute is already ${dispute.status.name}');
+      throw notAllowed('Dispute is already ${dispute.status.name}');
     }
     final split = await _split(session, dispute.splitId);
 
@@ -196,7 +197,7 @@ class PaymentEndpoint extends Endpoint {
 
   Future<Split> _split(Session session, int splitId) async {
     final split = await Split.db.findById(session, splitId);
-    if (split == null) throw ArgumentError('Split $splitId not found');
+    if (split == null) throw notFound('Split $splitId not found');
     return split;
   }
 }

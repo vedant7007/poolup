@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import 'errors.dart';
 
 /// Shared helpers for points and badges. Always call these instead of
 /// editing Rider.points by hand, so the ledger stays correct.
@@ -19,7 +20,7 @@ class RewardsEngine {
       riderId,
       transaction: transaction,
     );
-    if (rider == null) throw ArgumentError('Rider $riderId not found');
+    if (rider == null) throw notFound('Rider $riderId not found');
     final updated = await Rider.db.updateRow(
       session,
       rider.copyWith(

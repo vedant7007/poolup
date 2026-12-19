@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../core/matching.dart';
 import '../core/plan_rules.dart';
 import '../generated/protocol.dart';
+import '../core/errors.dart';
 
 /// Commute plans (offer or seek a seat) and matching.
 class PlanEndpoint extends Endpoint {
@@ -10,15 +11,15 @@ class PlanEndpoint extends Endpoint {
   /// the same rider. The server computes distanceKm.
   Future<CommutePlan> savePlan(Session session, CommutePlan plan) async {
     final rider = await Rider.db.findById(session, plan.riderId);
-    if (rider == null) throw ArgumentError('Rider not found');
+    if (rider == null) throw notFound('Rider not found');
     final clean = PlanRules.normalize(plan);
     if (plan.id == null) {
       return CommutePlan.db.insertRow(session, clean);
     }
     final existing = await CommutePlan.db.findById(session, plan.id!);
-    if (existing == null) throw ArgumentError('Plan not found');
+    if (existing == null) throw notFound('Plan not found');
     if (existing.riderId != plan.riderId) {
-      throw StateError('You can only edit your own plans');
+      throw notAllowed('You can only edit your own plans');
     }
     return CommutePlan.db.updateRow(session, clean);
   }
@@ -43,7 +44,7 @@ class PlanEndpoint extends Endpoint {
   Future<List<MatchResult>> findMatches(Session session, int planId) async {
     final plan = await CommutePlan.db.findById(session, planId);
     if (plan == null || !plan.active) {
-      throw ArgumentError('Plan not found');
+      throw notFound('Plan not found');
     }
     return Matching.findMatches(session, plan);
   }

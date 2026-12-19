@@ -13,6 +13,7 @@
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:poolup_client/src/protocol/badge.dart' as _ig05wsoj;
+import 'package:poolup_client/src/protocol/city_impact.dart' as _i0x47m2z;
 import 'package:poolup_client/src/protocol/commute_plan.dart' as _i51d3sal;
 import 'package:poolup_client/src/protocol/crew.dart' as _igshvjrx;
 import 'package:poolup_client/src/protocol/dashboard.dart' as _ir1tm3cq;
@@ -33,6 +34,7 @@ import 'package:poolup_client/src/protocol/rider.dart' as _igizvojt;
 import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
 import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
 import 'package:poolup_client/src/protocol/vehicle_type.dart' as _ik1qp4d9;
+import 'package:poolup_client/src/protocol/voice_prompt.dart' as _iw0ry7qo;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
 
@@ -318,6 +320,15 @@ class EndpointGame extends _isc.EndpointRef {
     'referralStats',
     {'riderId': riderId},
   );
+
+  /// City-wide impact: ₹ saved, CO₂ cut, car trips avoided, cars off the
+  /// road per day, tree equivalent. Public, no rider needed.
+  _ida.Future<_i0x47m2z.CityImpact> cityImpact() =>
+      caller.callServerEndpoint<_i0x47m2z.CityImpact>(
+        'game',
+        'cityImpact',
+        {},
+      );
 }
 
 /// Splits, "I paid" / "received" confirmation and disputes (PRD 6.6).
@@ -586,14 +597,29 @@ class EndpointVoice extends _isc.EndpointRef {
 
   /// Riders (drivers and members) to call tonight about tomorrow's ride.
   ///
-  /// Phones are NOT masked here on purpose: this is a server-to-server
-  /// call for the voice agent, which needs the real number to dial.
+  /// Phones are masked here because this endpoint is public. The voice
+  /// agent gets real numbers from GET /voice/reminders, which is protected
+  /// by the gnaniWebhookSecret header when that secret is set.
   _ida.Future<List<_igizvojt.Rider>> remindersForTomorrow() =>
       caller.callServerEndpoint<List<_igizvojt.Rider>>(
         'voice',
         'remindersForTomorrow',
         {},
       );
+
+  /// In-app voice reminder: the text the app speaks with the phone's own
+  /// text-to-speech (no Gnani credits used). language: en, hi or te.
+  _ida.Future<_iw0ry7qo.VoicePrompt> reminderScript(
+    int riderId,
+    String language,
+  ) => caller.callServerEndpoint<_iw0ry7qo.VoicePrompt>(
+    'voice',
+    'reminderScript',
+    {
+      'riderId': riderId,
+      'language': language,
+    },
+  );
 
   /// Applies a spoken yes / no (English, Hindi or Telugu) to tomorrow's
   /// ride with confirmedVia 'voice'. Returns true if the answer was

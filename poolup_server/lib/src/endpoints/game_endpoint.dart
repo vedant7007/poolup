@@ -7,6 +7,8 @@ import '../core/geo.dart';
 import '../core/leaderboards.dart';
 import '../core/rewards_engine.dart';
 import '../generated/protocol.dart';
+import '../core/city_impact.dart';
+import '../core/errors.dart';
 
 /// PoolPoints, badges, quests, leaderboards, rewards and impact
 /// (PRD 6.8 and 6.9).
@@ -60,14 +62,14 @@ class GameEndpoint extends Endpoint {
         rewardId,
         transaction: tx,
       );
-      if (reward == null) throw ArgumentError('Reward $rewardId not found');
+      if (reward == null) throw notFound('Reward $rewardId not found');
       if (reward.stock <= 0) {
-        throw StateError('${reward.title} is out of stock');
+        throw notAllowed('${reward.title} is out of stock');
       }
       final rider = await Rider.db.findById(session, riderId, transaction: tx);
-      if (rider == null) throw ArgumentError('Rider $riderId not found');
+      if (rider == null) throw notFound('Rider $riderId not found');
       if (rider.points < reward.cost) {
-        throw StateError(
+        throw notAllowed(
           'Not enough PoolPoints: need ${reward.cost}, have ${rider.points}',
         );
       }
@@ -98,7 +100,7 @@ class GameEndpoint extends Endpoint {
 
   Future<ImpactStats> impact(Session session, int riderId) async {
     final r = await Rider.db.findById(session, riderId);
-    if (r == null) throw ArgumentError('Rider $riderId not found');
+    if (r == null) throw notFound('Rider $riderId not found');
     return ImpactStats(
       rides: r.ridesCompleted,
       moneySaved: r.moneySaved,
@@ -130,4 +132,9 @@ class GameEndpoint extends Endpoint {
   /// 'PU-' plus 6 random uppercase letters or digits.
   static String voucherCode() =>
       'PU-${List.generate(6, (_) => _codeChars[_rng.nextInt(_codeChars.length)]).join()}';
+
+  /// City-wide impact: ₹ saved, CO₂ cut, car trips avoided, cars off the
+  /// road per day, tree equivalent. Public, no rider needed.
+  Future<CityImpact> cityImpact(Session session) =>
+      CityImpacts.compute(session);
 }

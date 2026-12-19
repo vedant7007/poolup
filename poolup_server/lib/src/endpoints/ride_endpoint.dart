@@ -7,6 +7,7 @@ import '../core/quests.dart';
 import '../core/ride_engine.dart';
 import '../core/rules.dart';
 import '../generated/protocol.dart';
+import '../core/errors.dart';
 
 /// Daily rides, check-in, completion and the home dashboard.
 /// See docs/API_CONTRACT.md, RideEndpoint.
@@ -14,7 +15,7 @@ class RideEndpoint extends Endpoint {
   /// Home screen in one call.
   Future<Dashboard> dashboard(Session session, int riderId) async {
     final rider = await Rider.db.findById(session, riderId);
-    if (rider == null) throw Exception('Rider not found');
+    if (rider == null) throw notFound('Rider not found');
     final crew = await RideEngine.activeCrewFor(session, riderId);
     final today = Rules.todayIst();
 
@@ -175,7 +176,7 @@ class RideEndpoint extends Endpoint {
   /// Finds or creates today's ride for the crew, with a new PIN.
   Future<Ride> todayRide(Session session, int crewId) async {
     final crew = await Crew.db.findById(session, crewId);
-    if (crew == null) throw Exception('Crew not found');
+    if (crew == null) throw notFound('Crew not found');
     return session.db.transaction(
       (tx) => RideEngine.ensureRide(
         session,
@@ -199,11 +200,11 @@ class RideEndpoint extends Endpoint {
     final ride = await RideEngine.rideById(session, rideId);
     final crew = await RideEngine.crewOf(session, ride);
     if (crew.driverId != driverId) {
-      throw Exception('Only the driver can start the ride');
+      throw notAllowed('Only the driver can start the ride');
     }
     if (ride.status != RideStatus.scheduled &&
         ride.status != RideStatus.inProgress) {
-      throw Exception('Ride is ${ride.status.name}');
+      throw notAllowed('Ride is ${ride.status.name}');
     }
     return Ride.db.updateRow(
       session,
@@ -221,11 +222,11 @@ class RideEndpoint extends Endpoint {
     final ride = await RideEngine.rideById(session, rideId);
     if (ride.status == RideStatus.completed ||
         ride.status == RideStatus.cancelled) {
-      throw Exception('Ride is ${ride.status.name}');
+      throw notAllowed('Ride is ${ride.status.name}');
     }
     final member = await RideEngine.memberRow(session, rideId, riderId);
-    if (member == null) throw Exception('You are not on this ride');
-    if (pin.trim() != ride.pin) throw Exception('Wrong PIN');
+    if (member == null) throw notAllowed('You are not on this ride');
+    if (pin.trim() != ride.pin) throw notAllowed('Wrong PIN');
     if (member.status == MemberStatus.checkedIn) return member;
     return RideMember.db.updateRow(
       session,
@@ -260,7 +261,7 @@ class RideEndpoint extends Endpoint {
   ) async {
     final ride = await RideEngine.rideById(session, rideId);
     if (ride.status == RideStatus.completed) {
-      throw Exception('Ride already completed');
+      throw notAllowed('Ride already completed');
     }
     final crew = await RideEngine.crewOf(session, ride);
     final plan = await RideEngine.planOf(session, crew);
@@ -292,9 +293,9 @@ class RideEndpoint extends Endpoint {
     }
 
     final member = await RideEngine.memberRow(session, rideId, riderId);
-    if (member == null) throw Exception('You are not on this ride');
+    if (member == null) throw notAllowed('You are not on this ride');
     if (member.status == MemberStatus.checkedIn) {
-      throw Exception('You already checked in');
+      throw notAllowed('You already checked in');
     }
     if (member.status != MemberStatus.cancelled) {
       await session.db.transaction((tx) async {
@@ -330,10 +331,10 @@ class RideEndpoint extends Endpoint {
     final ride = await RideEngine.rideById(session, rideId);
     final crew = await RideEngine.crewOf(session, ride);
     if (crew.driverId != driverId) {
-      throw Exception('Only the driver can mark a no-show');
+      throw notAllowed('Only the driver can mark a no-show');
     }
     final member = await RideEngine.memberRow(session, rideId, riderId);
-    if (member == null) throw Exception('Rider is not on this ride');
+    if (member == null) throw notAllowed('Rider is not on this ride');
     if (member.status == MemberStatus.noShow) return member;
     return session.db.transaction((tx) async {
       final updated = await RideMember.db.updateRow(

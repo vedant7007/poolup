@@ -1,0 +1,4 @@
+exception: PoolUpException
+fields:
+  code: String
+  message: String

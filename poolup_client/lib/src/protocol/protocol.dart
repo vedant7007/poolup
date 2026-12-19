@@ -29,6 +29,7 @@ import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
 import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'badge.dart' as _i55tj3uz;
+import 'city_impact.dart' as _i4jng5j8;
 import 'commute_plan.dart' as _inzpjabo;
 import 'crew.dart' as _i3jf2iu1;
 import 'dashboard.dart' as _iar7vmfg;
@@ -44,6 +45,7 @@ import 'org.dart' as _i39vs1pn;
 import 'plan_role.dart' as _idkmmfoz;
 import 'plan_type.dart' as _i0thmm5k;
 import 'points_entry.dart' as _if2q0175;
+import 'poolup_exception.dart' as _idr2ezaw;
 import 'quest.dart' as _ik9j81j5;
 import 'quest_progress.dart' as _ipwrhial;
 import 'redemption.dart' as _i0o5iace;
@@ -57,7 +59,9 @@ import 'rider_badge.dart' as _i7apsmnq;
 import 'split.dart' as _ixlvpu3w;
 import 'split_status.dart' as _iq9ucdy6;
 import 'vehicle_type.dart' as _ipxcwtjv;
+import 'voice_prompt.dart' as _ifzfmkb5;
 export 'badge.dart';
+export 'city_impact.dart';
 export 'commute_plan.dart';
 export 'crew.dart';
 export 'dashboard.dart';
@@ -73,6 +77,7 @@ export 'org.dart';
 export 'plan_role.dart';
 export 'plan_type.dart';
 export 'points_entry.dart';
+export 'poolup_exception.dart';
 export 'quest.dart';
 export 'quest_progress.dart';
 export 'redemption.dart';
@@ -86,6 +91,7 @@ export 'rider_badge.dart';
 export 'split.dart';
 export 'split_status.dart';
 export 'vehicle_type.dart';
+export 'voice_prompt.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -102,6 +108,7 @@ class Protocol extends _isc.SerializationManager
         this,
         types: const [
           _isc.getType<_i55tj3uz.Badge>,
+          _isc.getType<_i4jng5j8.CityImpact>,
           _isc.getType<_inzpjabo.CommutePlan>,
           _isc.getType<_i3jf2iu1.Crew>,
           _isc.getType<_iar7vmfg.Dashboard>,
@@ -117,6 +124,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_idkmmfoz.PlanRole>,
           _isc.getType<_i0thmm5k.PlanType>,
           _isc.getType<_if2q0175.PointsEntry>,
+          _isc.getType<_idr2ezaw.PoolUpException>,
           _isc.getType<_ik9j81j5.Quest>,
           _isc.getType<_ipwrhial.QuestProgress>,
           _isc.getType<_i0o5iace.Redemption>,
@@ -130,7 +138,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ixlvpu3w.Split>,
           _isc.getType<_iq9ucdy6.SplitStatus>,
           _isc.getType<_ipxcwtjv.VehicleType>,
+          _isc.getType<_ifzfmkb5.VoicePrompt>,
           _isc.getType<_i55tj3uz.Badge?>,
+          _isc.getType<_i4jng5j8.CityImpact?>,
           _isc.getType<_inzpjabo.CommutePlan?>,
           _isc.getType<_i3jf2iu1.Crew?>,
           _isc.getType<_iar7vmfg.Dashboard?>,
@@ -146,6 +156,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_idkmmfoz.PlanRole?>,
           _isc.getType<_i0thmm5k.PlanType?>,
           _isc.getType<_if2q0175.PointsEntry?>,
+          _isc.getType<_idr2ezaw.PoolUpException?>,
           _isc.getType<_ik9j81j5.Quest?>,
           _isc.getType<_ipwrhial.QuestProgress?>,
           _isc.getType<_i0o5iace.Redemption?>,
@@ -159,6 +170,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ixlvpu3w.Split?>,
           _isc.getType<_iq9ucdy6.SplitStatus?>,
           _isc.getType<_ipxcwtjv.VehicleType?>,
+          _isc.getType<_ifzfmkb5.VoicePrompt?>,
           _isc.getType<List<int>>,
           _isc.getType<List<_ii805qkz.Nudge>>,
           _isc.getType<List<_ipwrhial.QuestProgress>>,
@@ -184,6 +196,7 @@ class Protocol extends _isc.SerializationManager
         modules: const [],
         classNames: const [
           'Badge',
+          'CityImpact',
           'CommutePlan',
           'Crew',
           'Dashboard',
@@ -199,6 +212,7 @@ class Protocol extends _isc.SerializationManager
           'PlanRole',
           'PlanType',
           'PointsEntry',
+          'PoolUpException',
           'Quest',
           'QuestProgress',
           'Redemption',
@@ -212,6 +226,7 @@ class Protocol extends _isc.SerializationManager
           'Split',
           'SplitStatus',
           'VehicleType',
+          'VoicePrompt',
         ],
       );
 
@@ -241,6 +256,9 @@ class Protocol extends _isc.SerializationManager
 
     if (t == _i55tj3uz.Badge) {
       return _i55tj3uz.Badge.fromJson(data) as T;
+    }
+    if (t == _i4jng5j8.CityImpact) {
+      return _i4jng5j8.CityImpact.fromJson(data) as T;
     }
     if (t == _inzpjabo.CommutePlan) {
       return _inzpjabo.CommutePlan.fromJson(data) as T;
@@ -287,6 +305,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _if2q0175.PointsEntry) {
       return _if2q0175.PointsEntry.fromJson(data) as T;
     }
+    if (t == _idr2ezaw.PoolUpException) {
+      return _idr2ezaw.PoolUpException.fromJson(data) as T;
+    }
     if (t == _ik9j81j5.Quest) {
       return _ik9j81j5.Quest.fromJson(data) as T;
     }
@@ -326,8 +347,14 @@ class Protocol extends _isc.SerializationManager
     if (t == _ipxcwtjv.VehicleType) {
       return _ipxcwtjv.VehicleType.fromJson(data) as T;
     }
+    if (t == _ifzfmkb5.VoicePrompt) {
+      return _ifzfmkb5.VoicePrompt.fromJson(data) as T;
+    }
     if (t == _isc.getType<_i55tj3uz.Badge?>()) {
       return (data != null ? _i55tj3uz.Badge.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i4jng5j8.CityImpact?>()) {
+      return (data != null ? _i4jng5j8.CityImpact.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_inzpjabo.CommutePlan?>()) {
       return (data != null ? _inzpjabo.CommutePlan.fromJson(data) : null) as T;
@@ -376,6 +403,10 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_if2q0175.PointsEntry?>()) {
       return (data != null ? _if2q0175.PointsEntry.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_idr2ezaw.PoolUpException?>()) {
+      return (data != null ? _idr2ezaw.PoolUpException.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_ik9j81j5.Quest?>()) {
       return (data != null ? _ik9j81j5.Quest.fromJson(data) : null) as T;
     }
@@ -415,6 +446,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_ipxcwtjv.VehicleType?>()) {
       return (data != null ? _ipxcwtjv.VehicleType.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ifzfmkb5.VoicePrompt?>()) {
+      return (data != null ? _ifzfmkb5.VoicePrompt.fromJson(data) : null) as T;
     }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
@@ -531,6 +565,7 @@ class Protocol extends _isc.SerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _i55tj3uz.Badge => 'Badge',
+      _i4jng5j8.CityImpact => 'CityImpact',
       _inzpjabo.CommutePlan => 'CommutePlan',
       _i3jf2iu1.Crew => 'Crew',
       _iar7vmfg.Dashboard => 'Dashboard',
@@ -546,6 +581,7 @@ class Protocol extends _isc.SerializationManager
       _idkmmfoz.PlanRole => 'PlanRole',
       _i0thmm5k.PlanType => 'PlanType',
       _if2q0175.PointsEntry => 'PointsEntry',
+      _idr2ezaw.PoolUpException => 'PoolUpException',
       _ik9j81j5.Quest => 'Quest',
       _ipwrhial.QuestProgress => 'QuestProgress',
       _i0o5iace.Redemption => 'Redemption',
@@ -559,6 +595,7 @@ class Protocol extends _isc.SerializationManager
       _ixlvpu3w.Split => 'Split',
       _iq9ucdy6.SplitStatus => 'SplitStatus',
       _ipxcwtjv.VehicleType => 'VehicleType',
+      _ifzfmkb5.VoicePrompt => 'VoicePrompt',
       _ => null,
     };
   }
@@ -575,6 +612,8 @@ class Protocol extends _isc.SerializationManager
     switch (data) {
       case _i55tj3uz.Badge():
         return 'Badge';
+      case _i4jng5j8.CityImpact():
+        return 'CityImpact';
       case _inzpjabo.CommutePlan():
         return 'CommutePlan';
       case _i3jf2iu1.Crew():
@@ -605,6 +644,8 @@ class Protocol extends _isc.SerializationManager
         return 'PlanType';
       case _if2q0175.PointsEntry():
         return 'PointsEntry';
+      case _idr2ezaw.PoolUpException():
+        return 'PoolUpException';
       case _ik9j81j5.Quest():
         return 'Quest';
       case _ipwrhial.QuestProgress():
@@ -631,6 +672,8 @@ class Protocol extends _isc.SerializationManager
         return 'SplitStatus';
       case _ipxcwtjv.VehicleType():
         return 'VehicleType';
+      case _ifzfmkb5.VoicePrompt():
+        return 'VoicePrompt';
     }
     return null;
   }
@@ -643,6 +686,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Badge') {
       return deserialize<_i55tj3uz.Badge>(data['data']);
+    }
+    if (dataClassName == 'CityImpact') {
+      return deserialize<_i4jng5j8.CityImpact>(data['data']);
     }
     if (dataClassName == 'CommutePlan') {
       return deserialize<_inzpjabo.CommutePlan>(data['data']);
@@ -689,6 +735,9 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'PointsEntry') {
       return deserialize<_if2q0175.PointsEntry>(data['data']);
     }
+    if (dataClassName == 'PoolUpException') {
+      return deserialize<_idr2ezaw.PoolUpException>(data['data']);
+    }
     if (dataClassName == 'Quest') {
       return deserialize<_ik9j81j5.Quest>(data['data']);
     }
@@ -727,6 +776,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'VehicleType') {
       return deserialize<_ipxcwtjv.VehicleType>(data['data']);
+    }
+    if (dataClassName == 'VoicePrompt') {
+      return deserialize<_ifzfmkb5.VoicePrompt>(data['data']);
     }
     return super.deserializeByClassName(data);
   }
