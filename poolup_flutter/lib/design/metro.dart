@@ -374,7 +374,10 @@ class PoolUpMark extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
-    child: CustomPaint(painter: _MarkPainter()),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.22),
+      child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+    ),
   );
 }
 
