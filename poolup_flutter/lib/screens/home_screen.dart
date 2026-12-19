@@ -320,6 +320,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             subtitles: const ['PICKUP', 'DROP'],
           ),
           const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.groups_rounded, size: 16, color: M.primaryGreen),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Shared streak: if one person skips, the whole crew\'s streak breaks.',
+                  style: heading(13, color: M.textMuted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           if (notConfirmed)
             LimeButton(
               label: 'I\'m in for tomorrow',
@@ -672,7 +686,8 @@ class _CityTickerState extends State<_CityTicker>
       builder: (context, snap) {
         final c = snap.data;
         if (c == null) return const SizedBox.shrink();
-        final text = '₹${_group(c.moneySaved)} SAVED BY HYDERABAD POOLING  ·  '
+        final text = 'LIVE HYDERABAD IMPACT · SDG 11  ·  '
+            '₹${_group(c.moneySaved)} SAVED BY HYDERABAD POOLING  ·  '
             '${_group(c.co2SavedKg)} KG CO₂ CUT  ·  '
             '${c.carsOffRoadDaily.toStringAsFixed(1)} CARS OFF ROAD TODAY  ·  '
             '${_group(c.rides)} RIDES  ·  ';

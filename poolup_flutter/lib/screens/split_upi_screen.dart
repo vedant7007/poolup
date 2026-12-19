@@ -466,6 +466,20 @@ class _Receipt extends StatelessWidget {
                     SignalChip(label, color: color),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.balance_rounded, size: 16, color: M.primaryGreen),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Fair fuel cost-split, not a fare. Legal cost-sharing via UPI.',
+                        style: heading(13, color: M.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 14),
                 FittedBox(
                   fit: BoxFit.scaleDown,

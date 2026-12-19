@@ -379,6 +379,20 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                             stations: [_routeEnd(0), _routeEnd(1)],
                             lit: _ride!.status == RideStatus.completed ? 2 : 1,
                           ),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.verified_user_rounded, size: 16, color: M.primaryGreen),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'PIN check-in, so every ride is verified (no fake rides).',
+                                  style: heading(13, color: M.textMuted),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),

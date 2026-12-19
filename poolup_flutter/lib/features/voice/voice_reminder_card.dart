@@ -71,7 +71,8 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Hear tomorrow\'s ride reminder in your language.',
+              'Hear tomorrow\'s ride reminder in your language. '
+              'Powered by Gnani · Telugu / Hindi / English',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
