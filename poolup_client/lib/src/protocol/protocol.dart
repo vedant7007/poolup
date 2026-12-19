@@ -11,6 +11,15 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:poolup_client/src/protocol/badge.dart' as _ig05wsoj;
+import 'package:poolup_client/src/protocol/dispute.dart' as _iijctvkf;
+import 'package:poolup_client/src/protocol/leaderboard_entry.dart' as _i140jrf8;
+import 'package:poolup_client/src/protocol/points_entry.dart' as _irstatm8;
+import 'package:poolup_client/src/protocol/quest_progress.dart' as _icfhm6vc;
+import 'package:poolup_client/src/protocol/reward.dart' as _i58v7jrb;
+import 'package:poolup_client/src/protocol/rider.dart' as _igizvojt;
+import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
+import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'badge.dart' as _i55tj3uz;
 import 'commute_plan.dart' as _inzpjabo;
@@ -147,6 +156,15 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ii805qkz.Nudge>>,
           _isc.getType<List<_ipwrhial.QuestProgress>>,
           _isc.getType<List<_i55tj3uz.Badge>>,
+          _isc.getType<List<_irstatm8.PointsEntry>>,
+          _isc.getType<List<_iv480llx.RiderBadge>>,
+          _isc.getType<List<_ig05wsoj.Badge>>,
+          _isc.getType<List<_icfhm6vc.QuestProgress>>,
+          _isc.getType<List<_i140jrf8.LeaderboardEntry>>,
+          _isc.getType<List<_i58v7jrb.Reward>>,
+          _isc.getType<List<_i593yfo8.Split>>,
+          _isc.getType<List<_iijctvkf.Dispute>>,
+          _isc.getType<List<_igizvojt.Rider>>,
         ],
         modules: const [],
         classNames: const [
@@ -398,6 +416,54 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == List<_i55tj3uz.Badge>) {
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_irstatm8.PointsEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_irstatm8.PointsEntry>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iv480llx.RiderBadge>) {
+      return (data as List)
+              .map((e) => deserialize<_iv480llx.RiderBadge>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ig05wsoj.Badge>) {
+      return (data as List).map((e) => deserialize<_ig05wsoj.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_icfhm6vc.QuestProgress>) {
+      return (data as List)
+              .map((e) => deserialize<_icfhm6vc.QuestProgress>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i140jrf8.LeaderboardEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_i140jrf8.LeaderboardEntry>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i58v7jrb.Reward>) {
+      return (data as List)
+              .map((e) => deserialize<_i58v7jrb.Reward>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i593yfo8.Split>) {
+      return (data as List).map((e) => deserialize<_i593yfo8.Split>(e)).toList()
+          as T;
+    }
+    if (t == List<_iijctvkf.Dispute>) {
+      return (data as List)
+              .map((e) => deserialize<_iijctvkf.Dispute>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_igizvojt.Rider>) {
+      return (data as List).map((e) => deserialize<_igizvojt.Rider>(e)).toList()
           as T;
     }
     return super.deserialize<T>(data, t);
