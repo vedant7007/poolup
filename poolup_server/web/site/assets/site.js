@@ -2,8 +2,8 @@
  * PoolUp website engine. One requestAnimationFrame loop reads each act's rect once a frame, eases
  * the act's progress (0 to 1 while its sticky stage is pinned) toward the scroll position, and
  * writes transforms only for acts on screen. It stops when everything has settled and restarts on
- * scroll or resize. Lenis smooths the wheel. Under reduced motion (data-mode="poster") it only
- * keeps the chrome in step.
+ * scroll or resize. Lenis smooths the wheel. Under reduced motion (data-mode="poster") every scene
+ * shows its final state.
  */
 (function () {
   "use strict";
@@ -11,6 +11,7 @@
   var doc = document.documentElement;
   var root = document.getElementById("root");
   var film = doc.dataset.mode !== "poster";
+  var SVGNS = "http://www.w3.org/2000/svg";
 
   var clamp = function (v, a, b) {
     if (a === undefined) a = 0;
@@ -20,14 +21,34 @@
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
   var easeInOut = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  var TAU = Math.PI * 2;
-  var DP_LERP = 0.3;
-  var AMBIENT = { problem: 1, habit: 1 };
+  var DP_LERP = 0.22;
+  var AMBIENT = { story: 1 };
 
   var one = function (k) { return root.querySelector('[data-t="' + k + '"]'); };
   var kids = function (k) { var el = one(k); return el ? Array.prototype.slice.call(el.children) : []; };
   var tf = function (el, v) { if (el) el.style.transform = v; };
   var op = function (el, v) { if (el) el.style.opacity = String(v); };
+
+  // A top-down car, nose up, with four seats that fill with people.
+  var CAR_TOP =
+    '<svg viewBox="0 0 30 58" aria-hidden="true">' +
+    '<rect x="1.5" y="1.5" width="27" height="55" rx="9" fill="#c6ff3d" stroke="#0a0b0d" stroke-width="2"/>' +
+    '<path d="M6 13 Q15 8 24 13 L23 19 Q15 16.5 7 19 Z" fill="#23303d"/>' +
+    '<path d="M7 45 Q15 47.5 23 45 L24 50 Q15 53 6 50 Z" fill="#23303d"/>' +
+    '<rect x="6" y="20" width="18" height="24" rx="4" fill="rgba(0,0,0,.14)"/>' +
+    '<circle class="mHead" cx="10.5" cy="25" r="3.4"/><circle class="mHead" cx="19.5" cy="25" r="3.4"/>' +
+    '<circle class="mHead" cx="10.5" cy="37" r="3.4"/><circle class="mHead" cx="19.5" cy="37" r="3.4"/>' +
+    '<rect x="5" y="2.5" width="6" height="2.6" rx="1.3" fill="#fff6c2"/><rect x="19" y="2.5" width="6" height="2.6" rx="1.3" fill="#fff6c2"/>' +
+    "</svg>";
+  function setHeads(el, n) {
+    var heads = el.querySelectorAll(".mHead");
+    for (var i = 0; i < heads.length; i++) {
+      heads[i].setAttribute("fill", i < n ? "#2b1d14" : "transparent");
+      heads[i].setAttribute("stroke", i < n ? "#f3c99d" : "transparent");
+    }
+    var c = el.querySelector(".mapCarCount");
+    if (c && c.textContent !== String(n)) c.textContent = String(n);
+  }
 
   /* ----- theme toggle ----- */
   var themeBtn = one("theme");
@@ -35,7 +56,7 @@
   function syncTheme() {
     var t = doc.dataset.theme;
     themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
-    if (meta) meta.setAttribute("content", t === "dark" ? "#050607" : "#f6f7fa");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#050607" : "#fafbf7");
   }
   themeBtn.addEventListener("click", function () {
     var next = doc.dataset.theme === "dark" ? "light" : "dark";
@@ -43,10 +64,9 @@
     doc.dataset.theme = next;
     try { localStorage.setItem("poolup-theme", next); } catch (e) {}
     syncTheme();
-    if (typeof restyleMap === "function") restyleMap();
+    restyleMap();
     setTimeout(function () { root.classList.remove("themeFade"); }, 500);
   });
-  // Follow the device setting until the visitor picks one.
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", function (e) {
     var saved = null;
     try { saved = localStorage.getItem("poolup-theme"); } catch (err) {}
@@ -84,7 +104,7 @@
 
   var lenis = null;
   function goTo(el) {
-    if (lenis) lenis.scrollTo(el);
+    if (lenis) lenis.scrollTo(el, { duration: 1.4 });
     else el.scrollIntoView();
   }
   root.querySelectorAll('a[href^="#"]').forEach(function (a) {
@@ -100,25 +120,19 @@
   var $ = {
     nav: one("nav"),
     progress: one("progress"),
-    cue: one("cue"),
-    jamL: one("jamL"),
-    jamR: one("jamR"),
-    hero: one("hero"),
+    beats: Array.prototype.slice.call(root.querySelectorAll("[data-beat]")),
+    vehicles: one("vehicles"),
+    storyStats: one("storyStats"),
+    sVeh: one("sVeh"),
+    sSeats: one("sSeats"),
+    sCost: one("sCost"),
     hint: one("hint"),
-    chaos: kids("chaos"),
-    chaosOut: one("chaosOut"),
-    steps: kids("steps"),
     map: one("map"),
     stops: kids("stops"),
     kmNow: one("kmNow"),
     kmBar: one("kmBar"),
-    phone: one("phone"),
-    screens: kids("screens"),
-    pin: kids("pin"),
-    pinOk: one("pinOk"),
     plates: kids("plates"),
     rule: one("rule"),
-    ring: kids("ring"),
     tiles: kids("tiles"),
     bow: kids("bow"),
     finalMsg: one("finalMsg"),
@@ -126,61 +140,156 @@
     cta: one("cta"),
   };
 
-  // Chaos cards read their place and drift from data attributes.
-  var CHAOS = $.chaos.map(function (el, i) {
-    var d = el.dataset;
-    el.style.setProperty("--x", d.x);
-    el.style.setProperty("--y", d.y);
-    el.style.setProperty("--mx", i % 2 ? 51 : 3);
-    el.style.setProperty("--my", 13 + Math.floor(i / 2) * 18 + (i % 2) * 3);
-    return { dx: +d.dx, dz: +d.dz, ry: +d.ry, rz: +d.rz };
-  });
+  /* ----- the opening story: twenty people alone, then six shared vehicles ----- */
+  // Lanes run left to right toward HITEC City. Each vehicle belongs to a pool group; the first of a
+  // group stays and fills with people, the others drive into it and fade.
+  var LANES = [96, 210, 324];
+  var V = [];
+  (function buildTraffic() {
+    if (!$.vehicles) return;
+    var solo = ["#6b7280", "#9ca3af", "#4b5563", "#a8a29e", "#78716c", "#94a3b8", "#64748b", "#d6d3d1"];
+    // 16 cars in 4 crews of 4, 4 bikes in 2 pairs.
+    var groupsCar = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]];
+    var poolSlots = [
+      { lane: 0, x: 120 }, { lane: 1, x: 520 }, { lane: 2, x: 260 }, { lane: 0, x: 980 },
+      { lane: 2, x: 1180 }, { lane: 1, x: 1340 },
+    ];
+    var i, k = 0;
+    for (i = 0; i < 20; i++) {
+      var bike = i >= 16;
+      var lane = i % 3, col = Math.floor(i / 3);
+      var v = {
+        bike: bike,
+        jx: 30 + col * 222 + lane * 54 + (bike ? 60 : 0),
+        jy: LANES[lane] + (bike ? 34 : 0),
+        group: bike ? 4 + Math.floor((i - 16) / 2) : Math.floor(i / 4),
+        lead: bike ? (i - 16) % 2 === 0 : i % 4 === 0,
+        size: bike ? 2 : 4,
+        phase: Math.random() * 6,
+      };
+      var g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", "veh");
+      var color = solo[k++ % solo.length];
+      if (!bike) {
+        g.innerHTML =
+          '<rect class="vBody" x="-62" y="-27" width="124" height="54" rx="15" fill="' + color + '"/>' +
+          '<path class="vGlass" d="M26 -21 Q36 0 26 21 L16 19 Q22 0 16 -19 Z"/>' +
+          '<path class="vGlass" d="M-44 -19 Q-50 0 -44 19 L-38 18 Q-42 0 -38 -18 Z"/>' +
+          '<rect class="vRoof" x="-34" y="-20" width="48" height="40" rx="8"/>' +
+          '<circle class="vHead" cx="2" cy="-9" r="7.5"/><circle class="vHead off" cx="2" cy="9" r="7.5"/>' +
+          '<circle class="vHead off" cx="-22" cy="-9" r="7.5"/><circle class="vHead off" cx="-22" cy="9" r="7.5"/>' +
+          '<rect class="vLight" x="56" y="-22" width="5" height="10" rx="2"/><rect class="vLight" x="56" y="12" width="5" height="10" rx="2"/>' +
+          '<rect class="vBrake" x="-62" y="-22" width="4" height="11" rx="2"/><rect class="vBrake" x="-62" y="11" width="4" height="11" rx="2"/>';
+      } else {
+        g.innerHTML =
+          '<rect class="vBody" x="-30" y="-7" width="60" height="14" rx="7" fill="' + color + '"/>' +
+          '<rect x="-36" y="-4" width="12" height="8" rx="4" fill="#111"/><rect x="24" y="-4" width="12" height="8" rx="4" fill="#111"/>' +
+          '<circle class="vHead" cx="4" cy="0" r="7.5"/><circle class="vHead off" cx="-14" cy="0" r="7.5"/>' +
+          '<rect class="vBrake" x="-37" y="-3" width="3" height="6" rx="1.5"/>';
+      }
+      $.vehicles.appendChild(g);
+      v.el = g;
+      v.heads = g.querySelectorAll(".vHead");
+      v.brakes = g.querySelectorAll(".vBrake");
+      v.body = g.querySelector(".vBody");
+      V.push(v);
+    }
+    V.forEach(function (v) {
+      var slot = poolSlots[v.group];
+      v.px = slot.x;
+      v.py = LANES[slot.lane] + (v.bike ? 34 : 0);
+    });
+  })();
 
-  var stages = Array.prototype.slice.call(root.querySelectorAll(".stage"));
-  var D = 1;
-  var RY = 210;
-  var navH = 76;
-  function measure() {
-    navH = $.nav.offsetHeight;
-    root.style.setProperty("--nav-h", navH + "px");
-    var w = window.innerWidth;
-    D = w <= 560 ? 0.45 : w <= 860 ? 0.6 : 1;
-    RY = w <= 860 ? window.innerHeight * 0.27 : Math.min(200, window.innerHeight * 0.22);
+  var storyFlow = 0; // how far the pooled traffic has driven, advanced by time once it moves
+  var storyLast = 0;
+  var lastHeads = -1;
+  function story(dp, t) {
+    // Beats: alone (0 to .28), the turn (.3 to .52), the promise (.58 on).
+    var b0 = 1 - easeOut(clamp((dp - 0.2) / 0.1));
+    var b1 = easeOut(clamp((dp - 0.3) / 0.1)) * (1 - easeOut(clamp((dp - 0.5) / 0.1)));
+    var b2 = easeOut(clamp((dp - 0.6) / 0.12));
+    [b0, b1, b2].forEach(function (o, i) {
+      var el = $.beats[i];
+      if (!el) return;
+      op(el, o.toFixed(3));
+      tf(el, "translate3d(0," + ((1 - o) * (i === 0 ? -20 : 20)).toFixed(1) + "px,0)");
+      el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+    });
+    op($.hint, clamp(1 - dp / 0.06).toFixed(3));
+
+    // The merge: from .3 to .62 of the act.
+    var m = easeInOut(clamp((dp - 0.3) / 0.32));
+    var dt = storyLast ? Math.min(0.05, t - storyLast) : 0;
+    storyLast = t;
+    storyFlow += dt * 150 * m * m;
+    var W = 1760;
+    V.forEach(function (v) {
+      var crawl = Math.sin(t * 0.9 + v.phase) * 3 + ((t * 6 + v.phase * 10) % 18) * (1 - m);
+      var jx = v.jx + crawl;
+      var px = ((v.px + storyFlow) % W) - 120;
+      var x = lerp(jx, px, m), y = lerp(v.jy, v.py, m);
+      v.el.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
+      v.el.style.opacity = v.lead ? 1 : (1 - clamp((m - 0.72) / 0.22)).toFixed(3);
+      for (var j = 0; j < v.brakes.length; j++) v.brakes[j].style.opacity = (1 - m).toFixed(3);
+      if (v.lead) v.el.classList.toggle("pooled", m > 0.55);
+    });
+    var heads = Math.round(m * 3);
+    if (heads !== lastHeads) {
+      lastHeads = heads;
+      V.forEach(function (v) {
+        if (!v.lead) return;
+        var n = v.bike ? 1 + Math.min(1, heads) : 1 + heads;
+        for (var j = 0; j < v.heads.length; j++) v.heads[j].classList.toggle("off", j >= n);
+      });
+    }
+    var veh = Math.round(lerp(20, 6, m));
+    $.sVeh.textContent = veh;
+    $.sSeats.textContent = Math.round(lerp(52, 0, m));
+    $.sCost.textContent = "₹" + Math.round(lerp(231, 58, m));
+    $.storyStats.toggleAttribute("data-good", m > 0.5);
+    op($.storyStats, (1 - b2 * 0.999).toFixed(3));
   }
-  measure();
 
-  var curStep = -1;
-  var pinShown = -1;
-  function setStep(i) {
-    if (i === curStep) return;
-    curStep = i;
-    $.steps.forEach(function (el, k) { el.toggleAttribute("data-on", k === i); });
-    $.screens.forEach(function (el, k) { el.toggleAttribute("data-on", k === i); });
+  /* ----- demos: a sticky phone that walks through six screens ----- */
+  var demos = {};
+  acts.forEach(function (a) {
+    if (!a.el.classList.contains("demo")) return;
+    demos[a.id] = {
+      steps: Array.prototype.slice.call(a.el.querySelectorAll("[data-steps] > li")),
+      screens: Array.prototype.slice.call(a.el.querySelectorAll("[data-screens] > .scr")),
+      phone: a.el.querySelector("[data-phone]"),
+      pin: Array.prototype.slice.call(a.el.querySelectorAll(".pin span")),
+      pinOk: a.el.querySelector(".sOk"),
+      flip: a.el.classList.contains("flip"),
+      cur: -1,
+      pinShown: -1,
+    };
+  });
+  function demo(d, dp) {
+    var n = d.screens.length;
+    var i = Math.min(n - 1, Math.floor(clamp(dp * 1.04) * n));
+    if (i !== d.cur) {
+      d.cur = i;
+      d.steps.forEach(function (el, k) { el.toggleAttribute("data-on", k === i); });
+      d.screens.forEach(function (el, k) { el.toggleAttribute("data-on", k === i); });
+    }
+    var local = clamp(dp * n - i);
+    var narrow = window.innerWidth <= 860;
+    var ry = narrow ? 0 : (d.flip ? 8 : -8) * (1 - Math.abs(local - 0.5));
+    tf(d.phone, "rotateY(" + ry.toFixed(2) + "deg)");
+    if (d.pin.length) {
+      var shown = i === 3 ? Math.floor(clamp((local - 0.1) / 0.6) * 4.999) : i > 3 ? 4 : -1;
+      if (shown !== d.pinShown) {
+        d.pinShown = shown;
+        d.pin.forEach(function (el, k) { el.toggleAttribute("data-on", k < shown); });
+        if (d.pinOk) d.pinOk.toggleAttribute("data-on", shown >= 4);
+      }
+    }
   }
 
   var update = {
-    opening: function (dp) {
-      var e = easeOut(clamp(dp / 0.35));
-      tf($.jamL, "translateX(calc(" + (-100 * e) + "% - " + 2 * e + "vw)) rotateY(" + (-24 * e) + "deg)");
-      tf($.jamR, "translateX(calc(" + 100 * e + "% + " + 2 * e + "vw)) rotateY(" + 24 * e + "deg)");
-      var out = easeOut(clamp((dp - 0.62) / 0.38));
-      op($.hero, 1 - 0.9 * out);
-      tf($.hero, "translate3d(0," + (-40 * out) + "px," + (-160 * out) + "px)");
-      op($.hint, clamp(1 - dp / 0.07));
-    },
-    problem: function (dp, t) {
-      var drift = (0.5 - dp) * 2;
-      $.chaos.forEach(function (el, i) {
-        var c = CHAOS[i];
-        var tx = drift * c.dx * D + Math.sin(t * 0.8 + i * 1.9) * 9 * D;
-        var ty = Math.sin(t * 0.65 + i * 2.4) * 11 * D;
-        var tz = c.dz * D * (0.45 + 0.55 * Math.sin(t * 0.5 + i * 1.3));
-        var rz = c.rz + Math.sin(t * 0.7 + i) * 1.1;
-        tf(el, "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px," + tz.toFixed(2) + "px) rotateY(" +
-          (c.ry * (0.5 + 0.5 * drift)).toFixed(2) + "deg) rotateZ(" + rz.toFixed(2) + "deg)");
-      });
-      $.chaosOut.toggleAttribute("data-on", dp > 0.55);
-    },
+    story: story,
     route: function (dp) {
       var p = easeInOut(clamp((dp - 0.06) / 0.86));
       $.stops.forEach(function (li, i) {
@@ -192,67 +301,34 @@
       tf($.kmBar, "scaleX(" + p.toFixed(4) + ")");
       moveRoute(dp, p);
     },
-    app: function (dp) {
-      var n = $.screens.length;
-      var i = Math.min(n - 1, Math.floor(clamp(dp * 1.04) * n));
-      setStep(i);
-      // The phone turns gently as the story moves, and settles flat at each step's middle.
-      var local = clamp(dp * n - i);
-      var ry = (D < 1 ? 0 : -14) + Math.sin(local * Math.PI - Math.PI / 2) * -4 * D;
-      var rx = 4 * D * (0.5 - dp);
-      tf($.phone, "rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)");
-      // The PIN fills one digit at a time while its screen is up.
-      var shown = i === 3 ? Math.floor(clamp((local - 0.1) / 0.6) * 4.999) : i > 3 ? 4 : -1;
-      if (shown !== pinShown) {
-        pinShown = shown;
-        $.pin.forEach(function (el, k) { el.toggleAttribute("data-on", k < shown); });
-        $.pinOk.toggleAttribute("data-on", shown >= 4);
-      }
-    },
+    rider: function (dp) { demo(demos.rider, dp); },
+    driver: function (dp) { demo(demos.driver, dp); },
     how: function (dp) {
       $.plates.forEach(function (el, i) {
         var a = easeOut(clamp((dp + 0.15 - i * 0.12) / 0.35));
-        var x = (i % 2 ? 1 : -1) * (1 - a) * 90 * D;
-        tf(el, "translate3d(" + x.toFixed(2) + "px,0," + (-(1 - a) * 420 * D).toFixed(2) + "px)");
+        tf(el, "translate3d(0," + ((1 - a) * 36).toFixed(2) + "px,0)");
         op(el, a.toFixed(3));
       });
       $.rule.toggleAttribute("data-on", dp > 0.6);
     },
-    habit: function (dp, t) {
-      var n = $.ring.length;
-      var rx = Math.min(520, window.innerWidth * 0.36);
-      var rz = 260 * D;
-      var turn = dp * TAU * ((n - 1) / n) + t * 0.02;
-      $.ring.forEach(function (el, i) {
-        var a = (i / n) * TAU - turn;
-        var c = Math.cos(a);
-        var bob = Math.sin(t * 0.6 + i * 1.3) * 6 * D;
-        tf(el, "translate(-50%,-50%) translate3d(" + (Math.sin(a) * rx).toFixed(2) + "px," + (c * RY + bob).toFixed(2) + "px," + (c * rz).toFixed(2) + "px)");
-        op(el, (D < 1 ? clamp((c - 0.95) / 0.04) : clamp(0.22 + 0.78 * ((c + 0.2) / 1.2), 0.12, 1)).toFixed(3));
-        el.toggleAttribute("data-front", c > Math.cos(Math.PI / n));
-      });
-    },
     features: function (dp) {
       $.tiles.forEach(function (el, i) {
-        var a = easeOut(clamp((dp + 0.08 - i * 0.07) / 0.3));
-        var col = i % 3;
-        var x = (col - 1) * (1 - a) * 60 * D;
-        tf(el, "translate3d(" + x.toFixed(2) + "px," + ((1 - a) * 60).toFixed(2) + "px,0) scale(" + (0.94 + 0.06 * a).toFixed(4) + ")");
+        var a = easeOut(clamp((dp + 0.08 - i * 0.06) / 0.3));
+        tf(el, "translate3d(0," + ((1 - a) * 36).toFixed(2) + "px,0)");
         op(el, a.toFixed(3));
       });
     },
     final: function (dp) {
-      $.bow.forEach(function (li, i) { li.toggleAttribute("data-on", dp > 0.12 + i * 0.07); });
-      var m = easeOut(clamp((dp - 0.42) / 0.26));
+      $.bow.forEach(function (li, i) { li.toggleAttribute("data-on", dp > 0.08 + i * 0.06); });
+      var m = easeOut(clamp((dp - 0.3) / 0.25));
       op($.finalMsg, m);
-      tf($.finalMsg, "scale(" + lerp(0.92, 1, m).toFixed(4) + ")");
-      var b = clamp((dp - 0.58) / 0.24);
+      tf($.finalMsg, "translate3d(0," + ((1 - m) * 24).toFixed(1) + "px,0)");
+      var b = clamp((dp - 0.42) / 0.2);
       op($.cta, b);
       $.cta.style.pointerEvents = b > 0.5 ? "auto" : "none";
-      op($.team, clamp((dp - 0.66) / 0.24));
+      op($.team, clamp((dp - 0.5) / 0.2));
     },
   };
-
 
   /* ----- the route on a real map (MapLibre, loaded only when the scene comes near) ----- */
   var ROUTE_KM = 8.7;
@@ -335,8 +411,15 @@
     if (!route.ready) return;
     var m = route.map, at = pointAt(p);
     route.car.setLngLat(at.pt);
-    route.carIcon.style.transform = "rotate(" + (at.bearing - m.getBearing()).toFixed(1) + "deg)";
+    // Heading from a little behind to a little ahead, eased, so the car turns smoothly through bends.
+    var a0 = pointAt(Math.max(0, p - 0.008)).pt, a1 = pointAt(Math.min(1, p + 0.008)).pt;
+    var want = Math.atan2((a1[0] - a0[0]) * 0.955, a1[1] - a0[1]) * 180 / Math.PI;
+    if (route.heading === undefined) route.heading = want;
+    var diff = ((want - route.heading + 540) % 360) - 180;
+    route.heading += diff * 0.35;
+    route.car.setRotation(route.heading);
     var riders = 1 + $.stops.filter(function (li, i) { return i > 0 && i < 3 && li.hasAttribute("data-on"); }).length;
+    setHeads(route.carEl || (route.carEl = route.car.getElement()), riders);
     if (route.carCount.textContent !== String(riders)) route.carCount.textContent = String(riders);
     if (at.i !== route.lastIdx) {
       route.lastIdx = at.i;
@@ -389,11 +472,10 @@
         pixelRatio: Math.min(2, window.devicePixelRatio || 1),
       }));
       var carEl = document.createElement("div");
-      carEl.className = "carPin";
-      carEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l6.5 17-6.5-3.6-6.5 3.6z"/></svg><em>1</em>';
-      route.carIcon = carEl.querySelector("svg");
-      route.carCount = carEl.querySelector("em");
-      route.car = new gl.Marker({ element: carEl }).setLngLat(route.coords[0]);
+      carEl.className = "mapCar";
+      carEl.innerHTML = CAR_TOP + '<span class="mapCarCount">1</span>';
+      route.carCount = carEl.querySelector(".mapCarCount");
+      route.car = new gl.Marker({ element: carEl, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(route.coords[0]);
       ["A", "+1", "+1", "B"].forEach(function (t, i) {
         var el = document.createElement("div");
         el.className = "stopPin";
@@ -421,7 +503,16 @@
     if (route.ready) route.map.setStyle(themedStyle(doc.dataset.theme), { diff: false });
   }
 
+
   var routeAct = acts.filter(function (a) { return a.id === "route"; })[0];
+
+  var stages = Array.prototype.slice.call(root.querySelectorAll(".stage"));
+  var navH = 76;
+  function measure() {
+    navH = $.nav.offsetHeight;
+    root.style.setProperty("--nav-h", navH + "px");
+  }
+  measure();
 
   var raf = 0;
   var last = 0;
@@ -439,7 +530,7 @@
     var vh = window.innerHeight;
     var busy = false;
     var cur = 0;
-    var under = "";
+    var under = null;
 
     acts.forEach(function (a, i) {
       var r = a.sc.getBoundingClientRect();
@@ -457,7 +548,7 @@
         return;
       }
       a.dp += (a.p - a.dp) * k;
-      if (Math.abs(a.p - a.dp) < 0.0004) a.dp = a.p;
+      if (Math.abs(a.p - a.dp) < 0.0003) a.dp = a.p;
       else busy = true;
       if (AMBIENT[a.id]) busy = true;
     });
@@ -467,7 +558,6 @@
       if (rr.top < vh * 2.5 && rr.bottom > -vh) initMap();
     }
 
-    // Over a pinned stage the nav floats bare; over flowing content it gets a solid bar.
     var tone = "";
     var bare = stages.some(function (el) {
       var r = el.getBoundingClientRect();
@@ -475,12 +565,13 @@
     });
     if (!bare && under) tone = under.el.classList.contains("day") ? "day" : "night";
 
-    if (film) acts.forEach(function (a) { if (a.on && update[a.id]) update[a.id](a.dp, t); });
-    else if (routeAct && routeAct.on) update.route(1, t);
+    acts.forEach(function (a) {
+      if (!a.on || !update[a.id]) return;
+      update[a.id](film ? a.dp : 1, t);
+    });
 
     if (cur !== current) {
       current = cur;
-      $.cue.textContent = label(cur);
       rail.forEach(function (b, i) {
         if (i === cur) b.setAttribute("aria-current", "step");
         else b.removeAttribute("aria-current");
@@ -494,8 +585,8 @@
     lastY = y;
     var hide = navHidden;
     if (y < vh || cur === acts.length - 1) hide = false;
-    else if (dy > 1) hide = true;
-    else if (dy < -1) hide = false;
+    else if (dy > 2) hide = true;
+    else if (dy < -2) hide = false;
     if (tone !== navTone) {
       navTone = tone;
       if (tone) root.setAttribute("data-navbar", tone);
@@ -526,13 +617,30 @@
   window.addEventListener("resize", function () { measure(); kick(); }, { passive: true });
 
   if (film && window.Lenis) {
-    lenis = new window.Lenis({ autoRaf: true, lerp: 0.1, smoothWheel: true, syncTouch: false });
-  }
-  if (!film) {
-    setStep($.screens.length - 1);
-    $.pin.forEach(function (el) { el.setAttribute("data-on", ""); });
+    lenis = new window.Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
   }
   kick();
+
+  /* ----- the film: the loop plays only while on screen; the full film opens in a dialog ----- */
+  var loop = one("loop");
+  if (loop) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && film) loop.play().catch(function () {});
+        else loop.pause();
+      });
+    }, { threshold: 0.25 }).observe(loop);
+  }
+  var dlg = one("dlg"), full = one("full");
+  one("play").addEventListener("click", function () {
+    if (dlg.showModal) dlg.showModal();
+    else dlg.setAttribute("open", "");
+    full.play().catch(function () {});
+  });
+  function closeDlg() { full.pause(); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  one("close").addEventListener("click", closeDlg);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
+  dlg.addEventListener("close", function () { full.pause(); });
 
   /* ----- live city numbers ----- */
   var API = "https://poolup.api.serverpod.space/game/cityImpact";

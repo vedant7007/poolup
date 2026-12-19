@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PoolUp: ride together, every day</title>
+<link rel="preload" as="image" href="assets/video/hero-poster.jpg">
 <meta name="description" content="PoolUp turns your daily Hyderabad commute into a crew. Match with people on your route, split fuel fairly over UPI and keep a streak going together.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -28,15 +29,17 @@
   <div class="progress" data-t="progress" aria-hidden="true"></div>
 
   <header class="nav" data-t="nav">
-    <a class="brand" href="#opening"><span class="mark" aria-hidden="true"></span>PoolUp</a>
-    <p class="navCue mono" data-t="cue" aria-live="polite">Opening</p>
+    <a class="brand" href="#story"><span class="mark" aria-hidden="true"></span>PoolUp</a>
+    <nav class="navLinks" aria-label="Sections">
+      <a href="#film">Film</a><a href="#rider">Demo</a><a href="#features">Features</a><a href="#impact">Impact</a>
+    </nav>
   </header>
   <div class="navRight">
     <button type="button" class="themeBtn" data-t="theme" aria-label="Switch to light mode">
       <svg class="icSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
       <svg class="icMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
     </button>
-    <a class="btn btnLime navCta" href="https://poolup.serverpod.space">Open the app</a>
+    <a class="btn btnLime navCta" href="https://poolup.serverpod.space">Sign up free</a>
   </div>
 
   <nav class="rail" aria-label="Story progress">
@@ -45,53 +48,69 @@
 
   <main id="main" tabindex="-1">
 
-    <!-- Opening: the jam clears -->
-    <section id="opening" data-act="opening" data-label="Opening" class="act night" style="--acth:220vh">
-      <div class="stage stageHero persp">
-        <div class="glow" aria-hidden="true"></div>
-        <div class="hero" data-t="hero">
-          <p class="langs mono" aria-label="Ride together, in Telugu, Hindi and English">
-            <span lang="te">కలిసి వెళ్దాం</span><span lang="hi">साथ चलें</span><span>Ride together</span>
-          </p>
-          <h1 class="heroTitle"><span class="line">One road.</span> <span class="line">One crew. <span class="accent">Every day.</span></span></h1>
-          <p class="heroSub">PoolUp turns your daily Hyderabad commute into a crew. Match with people on your route, split the fuel fairly over UPI and keep a streak going together.</p>
-          <div class="heroCtas">
-            <a class="btn btnLime btnLg" href="https://poolup.serverpod.space">Open the app <span aria-hidden="true">→</span></a>
-            <a class="btn btnGhost btnLg" href="#how">How it works</a>
+    <!-- Opening story: everyone alone, then pooled -->
+    <section id="story" data-act="story" data-label="Opening" class="act night" style="--acth:340vh">
+      <div class="stage stageStory">
+        <div class="storyText">
+          <div class="beat" data-beat>
+            <p class="kicker mono">8:45 AM · Kompally → HITEC City</p>
+            <h1 class="heroTitle">Same road. Same time.<br><span class="muted">Everyone alone.</span></h1>
+            <p class="heroSub">82% of Cyberabad IT commuters drive their own car or bike. Most of those cars carry one person.</p>
           </div>
-          <ul class="usp mono" aria-label="What makes PoolUp different">
-            <li>Crew streaks</li><li>PIN check-in</li><li>Fair UPI split</li><li>Voice reminder in Telugu, Hindi, English</li><li>Live city impact</li>
-          </ul>
+          <div class="beat" data-beat>
+            <p class="kicker mono">Now scroll</p>
+            <h2 class="heroTitle">What if they <span class="accent">rode together?</span></h2>
+            <p class="heroSub">PoolUp matches people on the same route into a daily crew: cars and bikes, shared every weekday.</p>
+          </div>
+          <div class="beat" data-beat>
+            <p class="langs mono" aria-label="Ride together, in Telugu, Hindi and English"><span lang="te">కలిసి వెళ్దాం</span><span lang="hi">साथ चलें</span><span>Ride together</span></p>
+            <h1 class="heroTitle">One road. One crew.<br><span class="accent">Every day.</span></h1>
+            <p class="heroSub">Match with people on your route, split fuel fairly over UPI and keep a streak going together.</p>
+            <div class="heroCtas">
+              <a class="btn btnLime btnLg" href="https://poolup.serverpod.space">Sign up free <span aria-hidden="true">→</span></a>
+              <a class="btn btnGhost btnLg" href="#film">Watch the film</a>
+            </div>
+            <ul class="usp mono" aria-label="What makes PoolUp different">
+              <li>Crew streaks</li><li>PIN check-in</li><li>Fair UPI split</li><li>Voice reminder in Telugu, Hindi, English</li><li>Live city impact</li>
+            </ul>
+          </div>
         </div>
-        <p class="hint mono" data-t="hint" aria-hidden="true">Scroll to clear the jam <span class="hintDot"></span></p>
-        <div class="jam jamL" data-t="jamL" aria-hidden="true"></div>
-        <div class="jam jamR" data-t="jamR" aria-hidden="true"></div>
+        <div class="roadWrap" aria-hidden="true">
+          <svg class="roadSvg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice" data-t="road">
+            <rect class="asphalt" x="0" y="40" width="1600" height="340" rx="0"/>
+            <line class="edge" x1="0" y1="52" x2="1600" y2="52"/>
+            <line class="edge" x1="0" y1="368" x2="1600" y2="368"/>
+            <line class="lane" x1="0" y1="153" x2="1600" y2="153"/>
+            <line class="lane" x1="0" y1="266" x2="1600" y2="266"/>
+            <g class="sign"><rect x="1430" y="0" width="160" height="34" rx="6"/><text x="1510" y="22">HITEC City →</text></g>
+            <g data-t="vehicles"></g>
+          </svg>
+        </div>
+        <dl class="storyStats" data-t="storyStats">
+          <div><dt class="mono">Vehicles on the road</dt><dd data-t="sVeh">20</dd></div>
+          <div><dt class="mono">People travelling</dt><dd>20</dd></div>
+          <div><dt class="mono">Empty seats</dt><dd data-t="sSeats">52</dd></div>
+          <div><dt class="mono">Fuel cost each</dt><dd data-t="sCost">₹231</dd></div>
+        </dl>
+        <p class="hint mono" data-t="hint">Scroll <span class="hintDot"></span></p>
       </div>
     </section>
 
-    <!-- Cue 01: the problem -->
-    <section id="problem" data-act="problem" data-label="The problem" data-cue="01" class="act day" style="--acth:200vh">
-      <div class="stage stageChaos">
+    <!-- The film -->
+    <section id="film" class="act day actFlow" data-act="film" data-label="The film">
+      <div class="flow filmFlow">
         <header class="cueHead">
-          <p class="cueKicker mono">Cue 01</p>
-          <h2 class="cueTitle"><span class="line">Stuck in traffic,</span> <span class="line">alone</span></h2>
-          <p class="cueLede">Same road, same time, thousands of cars with one person inside.</p>
+          <p class="cueKicker mono">Cue 01 · The film</p>
+          <h2 class="cueTitle">PoolUp in three minutes</h2>
+          <p class="cueLede">From planning a route to a 7-day crew streak, straight from the app.</p>
         </header>
-        <ul class="chaos" data-t="chaos">
-          <li class="ccard" data-x="47" data-y="0" data-dx="-70" data-dz="70" data-ry="-7" data-rz="-2"><span class="ccardI mono">01</span><p>82% of Cyberabad IT commuters use their own car or bike.</p></li>
-          <li class="ccard" data-x="72" data-y="7" data-dx="-70" data-dz="110" data-ry="6" data-rz="2"><span class="ccardI mono">02</span><p>Finding a pool partner happens in WhatsApp groups and DMs.</p></li>
-          <li class="ccard red" data-x="47" data-y="28" data-dx="60" data-dz="-60" data-ry="-5" data-rz="-3"><span class="ccardI mono">03</span><p>One no-show, and people go back to driving alone.</p></li>
-          <li class="ccard" data-x="71" data-y="34" data-dx="60" data-dz="40" data-ry="8" data-rz="1"><span class="ccardI mono">04</span><p>Nobody knows the fair share, so money gets awkward.</p></li>
-          <li class="ccard" data-x="3" data-y="55" data-dx="-50" data-dz="-90" data-ry="-6" data-rz="3"><span class="ccardI mono">05</span><p>Petrol is ₹115.69 a litre in Hyderabad.</p></li>
-          <li class="ccard" data-x="26" data-y="63" data-dx="-50" data-dz="130" data-ry="5" data-rz="-2"><span class="ccardI mono">06</span><p>Day 30 of pooling feels exactly like day 1.</p></li>
-          <li class="ccard red" data-x="49" data-y="57" data-dx="-50" data-dz="20" data-ry="-8" data-rz="2"><span class="ccardI mono">07</span><p>About 123 hours a year lost in Hyderabad traffic.</p></li>
-          <li class="ccard" data-x="72" data-y="65" data-dx="-50" data-dz="-120" data-ry="7" data-rz="-1"><span class="ccardI mono">08</span><p>32 minutes to drive 10 km at peak hour.</p></li>
-        </ul>
-        <p class="chaosOut mono" data-t="chaosOut">Then the empty seats start filling up.</p>
+        <div class="film" data-reveal>
+          <video class="filmVid" data-t="loop" src="assets/video/hero-loop.mp4" poster="assets/video/hero-poster.jpg" muted loop playsinline preload="metadata"></video>
+          <button type="button" class="play" data-t="play"><span class="playIc" aria-hidden="true"></span>Watch the full film · 3:18</button>
+        </div>
       </div>
     </section>
 
-    <!-- Cue 02: the route, on a real map -->
     <section id="route" data-act="route" data-label="The route" data-cue="02" class="act day" style="--acth:420vh">
       <div class="stage stageMap">
         <div class="map" data-t="map" role="img" aria-label="Map of Hyderabad showing a shared ride from Kompally to CMR Technical Campus"></div>
@@ -113,28 +132,21 @@
       </div>
     </section>
 
-    <!-- Cue 03: the app -->
-    <section id="app" data-act="app" data-label="The app" data-cue="03" class="act night" style="--acth:460vh">
+    <section id="rider" data-act="rider" data-label="Rider demo" data-cue="03" class="act demo night" style="--acth:440vh">
       <div class="stage stageApp">
         <div class="appSpot" aria-hidden="true"></div>
         <div class="appCopy">
           <header class="cueHead">
-            <p class="cueKicker mono">Cue 03</p>
-            <h2 class="cueTitle"><span class="line">Meet your</span> <span class="line">commute crew</span></h2>
+            <p class="cueKicker mono">Cue 03 · Demo</p>
+            <h2 class="cueTitle"><span class="line">Demo 1:</span> <span class="line">the rider</span></h2>
+            <p class="cueLede">Ravi studies at CMRTC and lives in Kompally. Here is his morning.</p>
           </header>
-          <ol class="steps" data-t="steps">
-            <li><span class="stepN mono">01</span><span class="stepT">Plan your commute once: route, time, days.</span></li>
-            <li><span class="stepN mono">02</span><span class="stepT">Get matched with a score out of 100.</span></li>
-            <li><span class="stepN mono">03</span><span class="stepT">Join a crew that rides together every day.</span></li>
-            <li><span class="stepN mono">04</span><span class="stepT">Board with the driver's 4-digit PIN.</span></li>
-            <li><span class="stepN mono">05</span><span class="stepT">Split the fuel and pay over UPI.</span></li>
-            <li><span class="stepN mono">06</span><span class="stepT">Grow the crew streak. Earn points and badges.</span></li>
-          </ol>
+          <ol class="steps" data-steps><li><span class="stepN mono">01</span><span class="stepT">Plan the commute once: route, time, days.</span></li><li><span class="stepN mono">02</span><span class="stepT">Get matched with a score out of 100.</span></li><li><span class="stepN mono">03</span><span class="stepT">Join a crew that rides every weekday.</span></li><li><span class="stepN mono">04</span><span class="stepT">Check in with the driver's 4-digit PIN.</span></li><li><span class="stepN mono">05</span><span class="stepT">Pay a fair fuel share over UPI.</span></li><li><span class="stepN mono">06</span><span class="stepT">Keep the crew streak. Earn points and badges.</span></li></ol>
         </div>
-        <div class="phoneWrap persp">
-          <div class="phone" data-t="phone">
+        <div class="phoneWrap">
+          <div class="phone" data-phone>
             <div class="notch" aria-hidden="true"></div>
-            <div class="screens" data-t="screens" aria-hidden="true">
+            <div class="screens" data-screens aria-hidden="true">
               <!-- 1 plan -->
               <div class="scr">
                 <p class="sK">New commute</p>
@@ -212,12 +224,87 @@
       </div>
     </section>
 
-    <!-- Cue 03: how it works -->
-    <section id="how" data-act="how" data-label="How it works" data-cue="04" class="act day actTail">
+    <section id="driver" data-act="driver" data-label="Driver demo" data-cue="04" class="act demo night flip" style="--acth:440vh">
+      <div class="stage stageApp">
+        <div class="appSpot" aria-hidden="true"></div>
+        <div class="appCopy">
+          <header class="cueHead">
+            <p class="cueKicker mono">Cue 04 · Demo</p>
+            <h2 class="cueTitle"><span class="line">Demo 2:</span> <span class="line">the driver</span></h2>
+            <p class="cueLede">Sai drives the same road daily. PoolUp fills his empty seats.</p>
+          </header>
+          <ol class="steps" data-steps><li><span class="stepN mono">01</span><span class="stepT">Offer free seats on your daily route.</span></li><li><span class="stepN mono">02</span><span class="stepT">Accept riders who match your route.</span></li><li><span class="stepN mono">03</span><span class="stepT">Show today's PIN when riders board.</span></li><li><span class="stepN mono">04</span><span class="stepT">See everyone checked in, then complete.</span></li><li><span class="stepN mono">05</span><span class="stepT">Get the fuel share back over UPI.</span></li><li><span class="stepN mono">06</span><span class="stepT">Earn Crew Captain points and reliability.</span></li></ol>
+        </div>
+        <div class="phoneWrap">
+          <div class="phone" data-phone>
+            <div class="notch" aria-hidden="true"></div>
+            <div class="screens" data-screens aria-hidden="true">
+              <!-- 1 offer -->
+              <div class="scr">
+                <p class="sK">Offer seats</p>
+                <p class="sBig">Your daily drive</p>
+                <div class="sField"><span>Route</span><b>Kompally → CMRTC</b></div>
+                <div class="sRow"><div class="sField"><span>Vehicle</span><b>Car · 15 km/l</b></div><div class="sField"><span>Seats</span><b>3 free</b></div></div>
+                <div class="days"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i>S</i><i>S</i></div>
+                <div class="sSeg"><span>Seeking a ride</span><span class="on">Offering seats</span></div>
+                <div class="sBtn">Publish my route</div>
+              </div>
+              <!-- 2 requests -->
+              <div class="scr">
+                <p class="sK">Join requests</p>
+                <div class="req"><span class="av" style="--c:#FF7A2F">R</span><div><b>Ravi · 92% match</b><span>Pickup 0.4 km off your route</span></div></div>
+                <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
+                <div class="req"><span class="av" style="--c:#3DD6FF">A</span><div><b>Anusha · 96% match</b><span>Same college · reliability 98</span></div></div>
+                <div class="reqBtns"><span class="no">Decline</span><span class="yes">Accept</span></div>
+                <div class="sPill">Crew: 3 of 4 seats filled</div>
+              </div>
+              <!-- 3 pin -->
+              <div class="scr">
+                <p class="sK">Today's ride · 8:30 AM</p>
+                <p class="sBig">Show riders this PIN</p>
+                <div class="pinBig"><span>5</span><span>4</span><span>3</span><span>6</span></div>
+                <p class="sSmall">A new PIN every day. It proves the ride really happened, so nobody earns points for a fake ride.</p>
+              </div>
+              <!-- 4 check-ins -->
+              <div class="scr">
+                <p class="sK">Check-ins</p>
+                <ul class="crewList">
+                  <li><span class="av" style="--c:#C6FF3D">S</span><b>You</b><em class="ok">Driver</em></li>
+                  <li><span class="av" style="--c:#FF7A2F">R</span><b>Ravi</b><em class="ok">Checked in</em></li>
+                  <li><span class="av" style="--c:#3DD6FF">A</span><b>Anusha</b><em class="ok">Checked in</em></li>
+                </ul>
+                <div class="sBtn">Complete ride</div>
+              </div>
+              <!-- 5 paid -->
+              <div class="scr">
+                <p class="sK">Fuel recovered</p>
+                <p class="sBig">₹96 <small>back for today</small></p>
+                <ul class="bill">
+                  <li><span>Ravi · paid over UPI</span><b>₹48</b></li>
+                  <li><span>Anusha · paid over UPI</span><b>₹48</b></li>
+                  <li class="tot"><span>Your own share</span><b>₹48</b></li>
+                </ul>
+                <p class="sSmall">Cost-sharing only. Capped at the real fuel cost, never a fare.</p>
+              </div>
+              <!-- 6 captain -->
+              <div class="scr">
+                <p class="sK">Crew captain</p>
+                <div class="streak"><b>+16</b><span>points today</span></div>
+                <div class="badgeUnlock"><span class="bIc"></span><div><b>Crew Captain</b><span>Drove a crew of three or more</span></div></div>
+                <div class="sRow stats"><p><b>96</b><span>reliability</span></p><p><b>#2</b><span>CMRTC drivers</span></p></div>
+              </div>
+            </div>
+            <div class="tabbar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" data-act="how" data-label="How it works" data-cue="05" class="act day actTail">
       <div class="scroll" style="--scrollh:180vh">
         <div class="stage stageRule">
           <header class="cueHead">
-            <p class="cueKicker mono">Cue 04</p>
+            <p class="cueKicker mono">Cue 05</p>
             <h2 class="cueTitle">How it works</h2>
             <p class="cueLede">Four words run every ride, every day.</p>
           </header>
@@ -241,33 +328,6 @@
       </div>
     </section>
 
-    <!-- Cue 04: the habit -->
-    <section id="habit" data-act="habit" data-label="The habit" data-cue="05" class="act night" style="--acth:260vh">
-      <div class="stage stageRing persp">
-        <div class="ringSpot" aria-hidden="true"></div>
-        <header class="cueHead cueHeadSticky">
-          <p class="cueKicker mono">Cue 05</p>
-          <h2 class="cueTitle">A habit, not a one-off</h2>
-          <p class="cueLede">One no-show breaks the crew streak for everyone. So people show up.</p>
-        </header>
-        <div class="rings">
-          <ul class="ringList" data-t="ring">
-            <li class="badge"><span class="bN mono">First Pool</span><span class="bD">Your first shared ride.</span></li>
-            <li class="badge"><span class="bN mono">7-Day Streak</span><span class="bD">A full week with your crew.</span></li>
-            <li class="badge"><span class="bN mono">Zero No-Show</span><span class="bD">Every ride, all week.</span></li>
-            <li class="badge"><span class="bN mono">Crew Captain</span><span class="bD">Drive a crew of three or more.</span></li>
-            <li class="badge"><span class="bN mono">Early Bird</span><span class="bD">Five rides before 8 AM.</span></li>
-            <li class="badge"><span class="bN mono">100 kg CO₂</span><span class="bD">Saved by pooling.</span></li>
-            <li class="badge"><span class="bN mono">Campus Champion</span><span class="bD">Top rider in your college.</span></li>
-            <li class="badge"><span class="bN mono">30-Day Streak</span><span class="bD">A month of shared mornings.</span></li>
-            <li class="badge"><span class="bN mono">Green Hero</span><span class="bD">4,000 PoolPoints.</span></li>
-          </ul>
-          <div class="badge core"><span class="flame" aria-hidden="true"></span><span class="bN mono">Crew streak</span><span class="coreN">7 days</span><span class="bD">+10 points a ride · freeze earned at 5</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Cue 05: features -->
     <section id="features" data-act="features" data-label="Features" data-cue="06" class="act day" style="--acth:220vh">
       <div class="stage stageFeat">
         <header class="cueHead">
@@ -303,7 +363,6 @@
       </div>
     </section>
 
-    <!-- Cue 06: impact -->
     <section id="impact" data-act="impact" data-label="Impact" data-cue="07" class="act night actFlow">
       <div class="flow">
         <header class="cueHead">
@@ -334,7 +393,6 @@
       </div>
     </section>
 
-    <!-- Cue 07: trust -->
     <section id="trust" data-act="trust" data-label="Trust" data-cue="08" class="act day actFlow">
       <div class="flow">
         <header class="cueHead">
@@ -353,19 +411,18 @@
     </section>
 
     <!-- Final -->
-    <section id="final" data-act="final" data-label="Ride together" class="act night" style="--acth:240vh">
-      <div class="stage stageFinal persp">
-        <div class="road" aria-hidden="true"></div>
+    <section id="final" data-act="final" data-label="Sign up" class="act night" style="--acth:200vh">
+      <div class="stage stageFinal">
         <div class="spot" aria-hidden="true"></div>
         <ul class="bow" data-t="bow">
           <li>Seat filled.</li><li>Fuel split.</li><li>PIN checked.</li><li>Streak kept.</li><li>Air a little cleaner.</li>
         </ul>
         <div class="finalMsg" data-t="finalMsg">
-          <h2 class="finalT"><span class="line">Ride together.</span> <span class="line">Hyderabad <span class="accent">breathes.</span></span></h2>
-          <p class="finalS">PoolUp makes pooling a daily habit. Built for SDG 11: more people per car, fewer cars per road.</p>
+          <h2 class="finalT">Ride together.<br>Hyderabad <span class="accent">breathes.</span></h2>
+          <p class="finalS">Join your college or office crew in under a minute. Built for SDG 11: more people per car, fewer cars per road.</p>
         </div>
         <div class="ctaRow" data-t="cta">
-          <a class="btn btnLime btnLg" href="https://poolup.serverpod.space">Open the app <span aria-hidden="true">→</span></a>
+          <a class="btn btnLime btnLg" href="https://poolup.serverpod.space">Sign up free <span aria-hidden="true">→</span></a>
           <a class="btn btnGhost btnLg" href="https://github.com/vedant7007/poolup" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
         </div>
         <p class="team mono" data-t="team">Built at Yugmora '26 · Flutter + Serverpod + Gnani voice</p>
@@ -375,13 +432,17 @@
 
   <footer class="foot">
     <p class="law mono">Match. Ride. Split. Streak.</p>
-    <p class="flowLine mono" aria-hidden="true">problem → route → app → how → habit → features → impact → trust → ride together</p>
     <nav class="footNav" aria-label="Footer">
       <a href="https://poolup.serverpod.space">Web app</a>
       <a href="https://poolup.api.serverpod.space">API</a>
       <a href="https://github.com/vedant7007/poolup" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
   </footer>
+
+  <dialog class="filmDlg" data-t="dlg">
+    <video data-t="full" controls playsinline preload="none" src="assets/video/explainer.mp4" poster="assets/video/hero-poster.jpg"></video>
+    <button type="button" class="dlgX" data-t="close" aria-label="Close video">×</button>
+  </dialog>
 </div>
 <script src="assets/lenis.min.js" defer></script>
 <script src="assets/site.js" defer></script>
