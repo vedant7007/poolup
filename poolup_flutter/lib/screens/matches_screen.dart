@@ -275,7 +275,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                               width: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: PoolUpColors.onLime,
+                                color: Colors.white,
                               ),
                             )
                           : Text(
@@ -445,7 +445,7 @@ class _DnaBar extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: val,
                     minHeight: 8,
-                    backgroundColor: PoolUpColors.border,
+                    backgroundColor: Colors.white,
                     color: pct >= 80
                         ? PoolUpColors.primaryGreen
                         : PoolUpColors.streakOrange,

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Split;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
 class SplitUpiScreen extends ConsumerStatefulWidget {
@@ -61,29 +59,29 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: M.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: M.border),
-          ),
-          title: Text('Scan with any UPI app', style: heading(18)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: const Text('Scan with any UPI app'),
           content: SizedBox(
             width: 240,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _LimeQr(data: s.upiLink, size: 200),
+                QrImageView(
+                  data: s.upiLink,
+                  version: QrVersions.auto,
+                  size: 200,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   '₹${s.amount.toStringAsFixed(2)} to ${s.counterpartyName ?? 'Driver'}',
-                  style: heading(14, color: M.textMuted),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
           ),
           actions: [
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Close'),
             ),
@@ -108,9 +106,8 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     setState(() => _busy = true);
     try {
       final riderId = ref.read(sessionProvider).riderId ?? 1;
-      final updated = await ref
-          .read(repoProvider)
-          .markPaid(_split!.id, riderId);
+      final updated =
+          await ref.read(repoProvider).markPaid(_split!.id, riderId);
       ref.invalidate(mySplitsProvider);
       if (!mounted) return;
       setState(() {
@@ -129,21 +126,17 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     if (_split == null) return;
     setState(() => _busy = true);
     try {
-      final updated = await ref
-          .read(repoProvider)
-          .confirmReceived(
-            _split!.id,
-            ref.read(sessionProvider).riderId ?? 1,
-          );
+      final updated =
+          await ref.read(repoProvider).confirmReceived(_split!.id, ref.read(sessionProvider).riderId ?? 1);
       ref.invalidate(mySplitsProvider);
       if (!mounted) return;
       setState(() {
         _split = updated;
         _busy = false;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Payment settled ✓')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Payment settled ✓')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -156,10 +149,8 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: M.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        side: BorderSide(color: M.border),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
@@ -171,29 +162,21 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('RAISE DISPUTE', style: overline(color: M.danger)),
-              const SizedBox(height: 6),
-              Text('What went wrong?', style: heading(22)),
-              const SizedBox(height: 16),
+              Text('Raise Dispute',
+                  style: Theme.of(ctx).textTheme.headlineMedium),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: reason,
-                dropdownColor: M.raised,
                 decoration: const InputDecoration(labelText: 'Reason'),
                 items: const [
                   DropdownMenuItem(
-                    value: 'wrongDistance',
-                    child: Text('Wrong distance'),
-                  ),
+                      value: 'wrongDistance', child: Text('Wrong distance')),
                   DropdownMenuItem(
-                    value: 'tollNotTaken',
-                    child: Text('Toll not taken'),
-                  ),
+                      value: 'tollNotTaken', child: Text('Toll not taken')),
                   DropdownMenuItem(
-                    value: 'didNotRide',
-                    child: Text('Did not ride'),
-                  ),
+                      value: 'didNotRide', child: Text('Did not ride')),
                   DropdownMenuItem(value: 'other', child: Text('Other')),
                 ],
                 onChanged: (v) =>
@@ -209,11 +192,9 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              LimeButton(
-                label: 'Submit dispute',
-                icon: Icons.flag_rounded,
-                color: M.danger,
+              ElevatedButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Submit Dispute'),
               ),
             ],
           ),
@@ -225,9 +206,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     setState(() => _busy = true);
     try {
       final riderId = ref.read(sessionProvider).riderId ?? 1;
-      await ref
-          .read(repoProvider)
-          .raiseDispute(
+      await ref.read(repoProvider).raiseDispute(
             _split!.id,
             riderId,
             reason,
@@ -235,9 +214,9 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
           );
       ref.invalidate(myDisputesProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Dispute submitted.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Dispute submitted.')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -246,16 +225,10 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        foregroundColor: M.textPrimary,
-        title: Text('Fare split', style: heading(18)),
+        title: const Text('Cost Split & UPI'),
         actions: [
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
             onPressed: () => context.push('/payments'),
             child: const Text('All Payments'),
           ),
@@ -265,19 +238,19 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
         child: _loading
             ? const ListSkeleton(count: 3, itemHeight: 130)
             : _error != null
-            ? ErrorStateView(title: _error!, onRetry: _load)
-            : _split == null
-            ? const EmptyStateView(
-                icon: '🧾',
-                title: 'Split not found',
-                subtitle: 'You\'re all settled up ✓',
-              )
-            : _buildContent(_split!),
+                ? ErrorStateView(title: _error!, onRetry: _load)
+                : _split == null
+                    ? const EmptyStateView(
+                        icon: '🧾',
+                        title: 'Split not found',
+                        subtitle: 'You\'re all settled up ✓',
+                      )
+                    : _buildContent(context, _split!),
       ),
     );
   }
 
-  Widget _buildContent(Split s) {
+  Widget _buildContent(BuildContext context, Split s) {
     final ride = s.ride;
     final dist = ride?.distanceKm ?? 18.6;
     final mileage = s.vehicleMileage ?? 45.0;
@@ -293,62 +266,108 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            Enter(
-              child: _Receipt(
-                split: s,
-                payee: payee,
-                rows: [
-                  _Row('Distance', '${dist.toStringAsFixed(1)} km'),
-                  _Row(
-                    'Vehicle mileage',
-                    '${mileage.toStringAsFixed(0)} km/l',
-                  ),
-                  _Row('Petrol rate', '₹${petrol.toStringAsFixed(2)}/l'),
-                  _Row('Fuel cost', '₹${fuelCost.toStringAsFixed(2)}'),
-                  _Row('Toll', '₹${toll.toStringAsFixed(2)}'),
-                  _Row('Detour', '${detour.toStringAsFixed(1)} km'),
-                  const _DashedDivider(),
-                  _Row(
-                    'Total ride cost',
-                    '₹${total.toStringAsFixed(2)}',
-                    bold: true,
-                  ),
-                  _Row('Shared among', '$people people (driver pays own share)'),
-                  _Row(
-                    'Your share',
-                    '₹${s.amount.toStringAsFixed(2)}',
-                    bold: true,
-                    accent: true,
-                  ),
-                ],
+            _FadeIn(child: _AmountHero(split: s, payee: payee)),
+            const SizedBox(height: 16),
+            _FadeIn(
+              delay: 80,
+              child: _SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.receipt_long_rounded,
+                            size: 20, color: PoolUpColors.primaryGreen),
+                        SizedBox(width: 8),
+                        Text(
+                          'Transparent breakdown',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: _ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _Row('Distance', '${dist.toStringAsFixed(1)} km'),
+                    _Row('Vehicle mileage',
+                        '${mileage.toStringAsFixed(0)} km/l'),
+                    _Row('Petrol rate', '₹${petrol.toStringAsFixed(2)}/l'),
+                    _Row('Fuel cost', '₹${fuelCost.toStringAsFixed(2)}'),
+                    _Row('Toll', '₹${toll.toStringAsFixed(2)}'),
+                    _Row('Detour', '${detour.toStringAsFixed(1)} km'),
+                    const _DashedDivider(),
+                    _Row('Total ride cost', '₹${total.toStringAsFixed(2)}',
+                        bold: true),
+                    _Row('Shared among',
+                        '$people people (driver pays own share)'),
+                    _Row('Your share', '₹${s.amount.toStringAsFixed(2)}',
+                        bold: true, accent: true),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: PoolUpColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.verified_user_rounded,
+                              size: 16, color: _muted),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Cost-sharing only. PoolUp never adds a profit fare.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (kIsWeb) ...[
               const SizedBox(height: 16),
-              Enter(
-                index: 1,
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: M.primaryGreen,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: M.limeGlow,
-                  ),
+              _FadeIn(
+                delay: 160,
+                child: _SoftCard(
                   child: Column(
                     children: [
-                      _LimeQr(data: s.upiLink, size: 168),
-                      const SizedBox(height: 12),
-                      Text(
-                        'SCAN WITH ANY UPI APP',
-                        style: overline(color: M.onLime),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: PoolUpColors.border),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: QrImageView(
+                          data: s.upiLink,
+                          version: QrVersions.auto,
+                          size: 160,
+                        ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Scan with any UPI app',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         '₹${s.amount.toStringAsFixed(2)} to $payee',
-                        textAlign: TextAlign.center,
-                        style: heading(15, color: M.onLime),
+                        style: const TextStyle(fontSize: 13, color: _muted),
                       ),
                     ],
                   ),
@@ -356,42 +375,36 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
               ),
             ],
             const SizedBox(height: 20),
-            Enter(
-              index: 2,
-              child: LimeButton(
-                onPressed: _payWithUpi,
-                icon: Icons.qr_code_2_rounded,
-                label: 'Pay with UPI',
-              ),
+            _BigButton(
+              onPressed: _payWithUpi,
+              icon: Icons.qr_code_2_rounded,
+              label: 'Pay with UPI',
             ),
             const SizedBox(height: 12),
             if (s.status == SplitStatus.unpaid)
-              Enter(
-                index: 3,
-                child: LimeButton(
-                  onPressed: _markPaid,
-                  loading: _busy,
-                  icon: Icons.check_circle_outline_rounded,
-                  label: 'I\'ve Paid',
-                ),
+              _BigButton(
+                onPressed: _busy ? null : _markPaid,
+                icon: Icons.check_circle_outline_rounded,
+                label: 'I\'ve Paid',
+                outlined: true,
               )
             else if (s.status == SplitStatus.paidClaimed)
-              Enter(
-                index: 3,
-                child: LimeButton(
-                  onPressed: _confirmReceived,
-                  loading: _busy,
-                  icon: Icons.task_alt_rounded,
-                  label: 'Confirm Received (Driver)',
-                ),
+              _BigButton(
+                onPressed: _busy ? null : _confirmReceived,
+                icon: Icons.task_alt_rounded,
+                label: 'Confirm Received (Driver)',
+                outlined: true,
               ),
             const SizedBox(height: 8),
             Center(
               child: TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: M.danger),
                 onPressed: _busy ? null : _openDisputeSheet,
-                icon: const Icon(Icons.flag_outlined, size: 18),
-                label: const Text('Raise dispute'),
+                icon: const Icon(Icons.flag_outlined,
+                    size: 18, color: PoolUpColors.danger),
+                label: const Text(
+                  'Raise dispute',
+                  style: TextStyle(color: PoolUpColors.danger),
+                ),
               ),
             ),
           ],
@@ -401,170 +414,148 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
   }
 }
 
-/// QR in dark modules on a lime ground.
-class _LimeQr extends StatelessWidget {
-  const _LimeQr({required this.data, required this.size});
-  final String data;
-  final double size;
+const _ink = Color(0xFF0F172A);
+const _body = Color(0xFF334155);
+const _muted = Color(0xFF64748B);
 
-  @override
-  Widget build(BuildContext context) => QrImageView(
-    data: data,
-    version: QrVersions.auto,
-    size: size,
-    backgroundColor: M.primaryGreen,
-    eyeStyle: const QrEyeStyle(
-      eyeShape: QrEyeShape.square,
-      color: M.onLime,
-    ),
-    dataModuleStyle: const QrDataModuleStyle(
-      dataModuleShape: QrDataModuleShape.square,
-      color: M.onLime,
-    ),
-  );
-}
+class _SoftCard extends StatelessWidget {
+  final Widget child;
 
-/// Ticket-style receipt: share header, perforation, breakdown body.
-class _Receipt extends StatelessWidget {
-  final Split split;
-  final String payee;
-  final List<Widget> rows;
-
-  const _Receipt({
-    required this.split,
-    required this.payee,
-    required this.rows,
-  });
-
-  (String, Color) get _status => switch (split.status) {
-    SplitStatus.unpaid => ('Unpaid', M.streakOrange),
-    SplitStatus.paidClaimed => ('Awaiting driver', M.info),
-    SplitStatus.settled => ('Settled', M.primaryGreen),
-    SplitStatus.disputed => ('Disputed', M.danger),
-  };
+  const _SoftCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = _status;
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: M.surface,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F0F172A),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class _AmountHero extends StatelessWidget {
+  final Split split;
+  final String payee;
+
+  const _AmountHero({required this.split, required this.payee});
+
+  (String, IconData) get _status => switch (split.status) {
+        SplitStatus.unpaid => ('Unpaid', Icons.schedule_rounded),
+        SplitStatus.paidClaimed => ('Awaiting driver', Icons.hourglass_top_rounded),
+        SplitStatus.settled => ('Settled', Icons.check_circle_rounded),
+        SplitStatus.disputed => ('Disputed', Icons.flag_rounded),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon) = _status;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF16A34A), Color(0xFF0EA5E9)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: M.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3316A34A),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text('YOUR SHARE', style: overline())),
-                    SignalChip(label, color: color),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '₹${split.amount.toStringAsFixed(0)}',
-                    style: displayStyle(56, color: M.primaryGreen),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Your share',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xE6FFFFFF),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Payable to $payee',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: heading(16),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0x33FFFFFF),
+                  borderRadius: BorderRadius.circular(99),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 20,
-            child: CustomPaint(painter: _Perforation()),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('TRANSPARENT BREAKDOWN', style: overline()),
-                const SizedBox(height: 10),
-                ...rows,
-                const SizedBox(height: 14),
-                Row(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.verified_user_rounded,
-                      size: 16,
-                      color: M.textMuted,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Cost-sharing only. PoolUp never adds a profit fare.',
-                        style: heading(12, color: M.textMuted).copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Icon(icon, size: 14, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '₹${split.amount.toStringAsFixed(0)}',
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                height: 1.1,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.account_circle_rounded,
+                  size: 18, color: Color(0xE6FFFFFF)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Payable to $payee',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xE6FFFFFF),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
-
-/// Horizontal tear line with half-circle notches bitten out of both edges.
-class _Perforation extends CustomPainter {
-  const _Perforation();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const r = 10.0;
-    final y = size.height / 2;
-    final dash = Paint()
-      ..color = M.border
-      ..strokeWidth = 1.5;
-    for (var x = r + 6; x < size.width - r - 6; x += 9) {
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(math.min(x + 5, size.width - r - 6), y),
-        dash,
-      );
-    }
-    final hole = Paint()..color = M.background;
-    final rim = Paint()
-      ..color = M.border
-      ..style = PaintingStyle.stroke;
-    for (final (cx, start) in [
-      (-1.0, -math.pi / 2),
-      (size.width + 1, math.pi / 2),
-    ]) {
-      final c = Offset(cx, y);
-      canvas.drawCircle(c, r, hole);
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r),
-        start,
-        math.pi,
-        false,
-        rim,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Perforation old) => false;
 }
 
 class _DashedDivider extends StatelessWidget {
@@ -584,12 +575,91 @@ class _DashedDivider extends StatelessWidget {
               (_) => const SizedBox(
                 width: 4,
                 height: 1,
-                child: ColoredBox(color: M.border),
+                child: ColoredBox(color: PoolUpColors.border),
               ),
             ),
           );
         },
       ),
+    );
+  }
+}
+
+class _BigButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final IconData icon;
+  final String label;
+  final bool outlined;
+
+  const _BigButton({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+    this.outlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const text = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: outlined
+          ? OutlinedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: PoolUpColors.primaryGreenDark,
+                side: const BorderSide(
+                    color: PoolUpColors.primaryGreen, width: 1.5),
+                shape: shape,
+                textStyle: text,
+              ),
+            )
+          : ElevatedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: PoolUpColors.primaryGreen,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: shape,
+                textStyle: text,
+              ),
+            ),
+    );
+  }
+}
+
+class _FadeIn extends StatelessWidget {
+  final Widget child;
+  final int delay;
+
+  const _FadeIn({required this.child, this.delay = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = 450 + delay;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      child: child,
+      builder: (context, v, child) {
+        // Hold for `delay` ms, then ease in over the remaining 450 ms.
+        final t = Curves.easeOutCubic
+            .transform(((v * total - delay) / 450).clamp(0.0, 1.0));
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 16 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
@@ -612,10 +682,11 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: heading(
-                14,
-                color: bold ? M.textPrimary : M.textMuted,
-              ).copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w500),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+                color: bold ? _ink : _body,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -623,11 +694,10 @@ class _Row extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: heading(
-                accent ? 17 : 14,
-                color: accent ? M.primaryGreen : M.textPrimary,
-              ).copyWith(
+              style: TextStyle(
+                fontSize: accent ? 16 : 14,
                 fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                color: accent ? PoolUpColors.primaryGreenDark : _ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

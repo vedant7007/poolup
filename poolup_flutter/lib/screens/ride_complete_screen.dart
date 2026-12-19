@@ -1,11 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../design/metro.dart';
 import '../models/models.dart' as m;
+import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 
 class RideCompleteScreen extends StatefulWidget {
@@ -60,7 +58,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
     _confetti = ConfettiController(duration: const Duration(seconds: 3))
       ..play();
 
-    Future.delayed(const Duration(milliseconds: 600), () {
+    Future.delayed(const Duration(milliseconds: 800), () {
       if (mounted) setState(() => _streakBumped = true);
     });
 
@@ -84,158 +82,284 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
   Widget build(BuildContext context) {
     final s = _data;
     final prevStreak = (s.newStreak - 1).clamp(0, 999);
-    final still = reduceMotion(context);
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: PoolUpColors.background,
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 40),
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 28),
               children: [
-                Enter(
+                _FadeSlideIn(
                   child: Column(
                     children: [
-                      Text(
-                        'RIDE COMPLETED',
-                        style: overline(color: M.primaryGreen),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Awesome pool!',
-                        textAlign: TextAlign.center,
-                        style: heading(28),
-                      ),
-                      const SizedBox(height: 24),
-                      _SpinCoin(points: s.pointsEarned),
-                      const SizedBox(height: 14),
-                      Text('POOLPOINTS EARNED', style: overline()),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-                Enter(
-                  index: 1,
-                  child: HairCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'STREAK',
-                          style: overline(color: M.streakOrange),
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _StreakCard(
-                                value: prevStreak,
-                                active: false,
-                              ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(
-                                Icons.arrow_forward_rounded,
-                                color: M.textMuted,
-                              ),
-                            ),
-                            Expanded(
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(end: _streakBumped ? 0 : 1),
-                                duration: still
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 650),
-                                curve: Curves.easeOutBack,
-                                builder: (_, t, c) => Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.identity()
-                                    ..setEntry(3, 2, 0.001)
-                                    ..rotateX(t * math.pi / 2),
-                                  child: c,
-                                ),
-                                child: _StreakCard(
-                                  value: s.newStreak,
-                                  active: true,
-                                ),
-                              ),
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              PoolUpColors.primaryGreen,
+                              PoolUpColors.primaryGreenDark,
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x4016A34A),
+                              blurRadius: 24,
+                              offset: Offset(0, 8),
                             ),
                           ],
                         ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'RIDE COMPLETED',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          letterSpacing: 1.4,
+                          color: PoolUpColors.primaryGreenDark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Awesome pool!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: _ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _FadeSlideIn(
+                  delayMs: 100,
+                  child: _PremiumCard(
+                    child: Column(
+                      children: [
+                        const _TintedIcon(
+                          icon: Icons.stars_rounded,
+                          color: PoolUpColors.primaryGreen,
+                          size: 52,
+                        ),
                         const SizedBox(height: 12),
-                        Text(
-                          'Personal & crew streak (${s.crewStreak} days)',
-                          style: heading(13, color: M.textMuted),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AnimatedIntCounter(
+                            value: s.pointsEarned,
+                            prefix: '+',
+                            suffix: ' PoolPoints',
+                            style: const TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w800,
+                              color: PoolUpColors.primaryGreenDark,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Earned for this ride',
+                          style: TextStyle(fontSize: 13, color: _muted),
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Enter(
-                  index: 2,
-                  child: HairCard(
-                    glow: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                _FadeSlideIn(
+                  delayMs: 200,
+                  child: _PremiumCard(
+                    child: Row(
                       children: [
-                        Text('RECEIPT', style: overline()),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _Stat(
-                                value: '₹${s.moneySaved.round()}',
-                                label: 'Saved today',
-                                color: M.primaryGreen,
-                              ),
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [_flameStart, _flameEnd],
                             ),
-                            Container(width: 1, height: 56, color: M.border),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _Stat(
-                                value: s.co2SavedKg.toStringAsFixed(1),
-                                unit: 'kg',
-                                label: 'CO₂ avoided',
-                                color: M.info,
-                              ),
-                            ),
-                          ],
+                          ),
+                          child: const Icon(
+                            Icons.local_fire_department_rounded,
+                            color: Colors.white,
+                            size: 32,
+                          ),
                         ),
-                        if (s.newBadges.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          Container(height: 1, color: M.border),
-                          const SizedBox(height: 14),
-                          Text('NEW BADGES', style: overline()),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              for (final b in s.newBadges)
-                                SignalChip(b.title, color: M.streakOrange),
+                              AnimatedScale(
+                                scale: _streakBumped ? 1.0 : 0.85,
+                                alignment: Alignment.centerLeft,
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.elasticOut,
+                                child: ShaderMask(
+                                  shaderCallback: (r) => const LinearGradient(
+                                    colors: [_flameStart, _flameEnd],
+                                  ).createShader(r),
+                                  child: Text(
+                                    '$prevStreak → ${s.newStreak} days',
+                                    style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Personal & crew streak (${s.crewStreak} days)',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: _muted,
+                                ),
+                              ),
                             ],
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 28),
-                LimeButton(
-                  label: s.split == null
-                      ? 'View payments'
-                      : 'Pay your share ₹${s.myShare.round()}',
-                  onPressed: () => s.split == null
-                      ? context.go('/payments')
-                      : context.go('/split/${s.split!.id}'),
+                const SizedBox(height: 16),
+                _FadeSlideIn(
+                  delayMs: 300,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.savings_rounded,
+                          color: PoolUpColors.primaryGreen,
+                          value: '₹${s.moneySaved.round()}',
+                          label: 'Saved today',
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.eco_rounded,
+                          color: const Color(0xFF0EA5E9),
+                          value: '${s.co2SavedKg.toStringAsFixed(1)} kg',
+                          label: 'CO₂ avoided',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton(
-                    style: TextButton.styleFrom(foregroundColor: M.textMuted),
+                if (s.newBadges.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  _FadeSlideIn(
+                    delayMs: 400,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'New badges',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: _ink,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final b in s.newBadges)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: PoolUpColors.streakOrangeSoft,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.emoji_events_rounded,
+                                      size: 16,
+                                      color: _flameStart,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      b.title,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF9A3412),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 28),
+                SizedBox(
+                  height: 56,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: PoolUpColors.primaryGreen,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () => s.split == null
+                        ? context.go('/payments')
+                        : context.go('/split/${s.split!.id}'),
+                    child: Text(
+                      s.split == null
+                          ? 'View payments'
+                          : 'Pay your share ₹${s.myShare.round()}',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _ink,
+                      side: const BorderSide(color: PoolUpColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                     onPressed: () => context.go('/home'),
                     child: const Text('Back to Home'),
                   ),
@@ -247,7 +371,11 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
             confettiController: _confetti,
             blastDirectionality: BlastDirectionality.explosive,
             shouldLoop: false,
-            colors: const [M.primaryGreen, M.streakOrange, M.danger],
+            colors: const [
+              PoolUpColors.primaryGreen,
+              PoolUpColors.streakOrange,
+              Colors.amber,
+            ],
           ),
         ],
       ),
@@ -255,171 +383,119 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
   }
 }
 
-/// 120px lime→orange coin: scale burst + two rotateY turns, then settles.
-class _SpinCoin extends StatefulWidget {
-  const _SpinCoin({required this.points});
-  final int points;
+const _ink = Color(0xFF0F172A);
+const _muted = Color(0xFF64748B);
+const _flameStart = Color(0xFFF97316);
+const _flameEnd = Color(0xFFEF4444);
 
-  @override
-  State<_SpinCoin> createState() => _SpinCoinState();
-}
+class _PremiumCard extends StatelessWidget {
+  final Widget child;
 
-class _SpinCoinState extends State<_SpinCoin>
-    with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (reduceMotion(context)) {
-      _c.value = 1;
-    } else if (_c.value == 0 && !_c.isAnimating) {
-      _c.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final face = Container(
-      width: 120,
-      height: 120,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [M.primaryGreen, M.streakOrange],
-        ),
-        border: Border.all(color: M.textPrimary.withAlpha(60), width: 3),
-        boxShadow: [
-          BoxShadow(color: M.primaryGreen.withAlpha(90), blurRadius: 32),
-        ],
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Text(
-            '+${widget.points}',
-            style: displayStyle(38, color: M.onLime),
-          ),
-        ),
-      ),
-    );
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, child) {
-        final scale = Tween<double>(begin: 0.3, end: 1).transform(
-          const Interval(0, 0.55, curve: Curves.elasticOut).transform(_c.value),
-        );
-        final angle = 4 * math.pi * Curves.easeOutCubic.transform(_c.value);
-        // Mirror the face while its back is showing so "+N" never reads reversed.
-        final back = math.cos(angle) < 0;
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..scaleByDouble(scale, scale, 1, 1)
-            ..rotateY(angle),
-          child: Transform.flip(flipX: back, child: child),
-        );
-      },
-      child: face,
-    );
-  }
-}
-
-class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.value, required this.active});
-  final int value;
-  final bool active;
+  const _PremiumCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 112,
-      alignment: Alignment.center,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: active ? M.raised : M.background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: active ? M.streakOrange.withAlpha(140) : M.border,
-        ),
-        boxShadow: active
-            ? [BoxShadow(color: M.streakOrange.withAlpha(60), blurRadius: 24)]
-            : null,
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$value',
-                style: displayStyle(
-                  active ? 64 : 40,
-                  color: active ? M.streakOrange : M.textMuted,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text('DAYS', style: overline()),
-            ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F0F172A),
+            blurRadius: 24,
+            offset: Offset(0, 8),
           ),
-        ),
+        ],
       ),
+      child: child,
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({
-    required this.value,
-    required this.label,
-    required this.color,
-    this.unit,
-  });
-  final String value;
-  final String label;
-  final Color color;
-  final String? unit;
+class _FadeSlideIn extends StatelessWidget {
+  final Widget child;
+  final int delayMs;
+
+  const _FadeSlideIn({required this.child, this.delayMs = 0});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text.rich(
-            TextSpan(
-              text: value,
-              style: displayStyle(34, color: color),
-              children: [
-                if (unit != null)
-                  TextSpan(
-                    text: ' $unit',
-                    style: heading(16, color: color),
-                  ),
-              ],
+    final total = 450 + delayMs;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      curve: Interval(delayMs / total, 1, curve: Curves.easeOutCubic),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _TintedIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  const _TintedIcon({required this.icon, required this.color, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: color, size: size * 0.5),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
+  const _StatTile({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _PremiumCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _TintedIcon(icon: icon, color: color),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: _ink,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(label.toUpperCase(), style: overline()),
-      ],
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: 13, color: _muted)),
+        ],
+      ),
     );
   }
 }

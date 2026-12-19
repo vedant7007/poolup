@@ -77,7 +77,7 @@ class RideEndpoint extends Endpoint {
         nudges.add(
           Nudge(
             type: 'streak',
-            title: '1 ride to a $next-day streak',
+            title: '1 ride to a $next-day streak 🔥',
             body: 'Ride with your crew next working day to hit $next days.',
             action: '/crew/${crew.id}',
           ),

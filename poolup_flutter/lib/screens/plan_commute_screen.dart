@@ -339,7 +339,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: PoolUpColors.onLime,
+                        color: Colors.white,
                       ),
                     )
                   : const Text('Find Matches'),

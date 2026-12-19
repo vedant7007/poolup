@@ -84,7 +84,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
         children: [
           splitsAsync.when(
             loading: () => const ListSkeleton(count: 3, itemHeight: 96),
-            error: (_, _) => ErrorStateView(
+            error: (_, __) => ErrorStateView(
               title: 'Couldn\'t load payments',
               onRetry: () => ref.invalidate(mySplitsProvider),
             ),
@@ -93,7 +93,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
               if (toPay.isEmpty) {
                 return const EmptyStateView(
                   icon: '✅',
-                  title: 'You\'re all settled up',
+                  title: 'You\'re all settled up ✓',
                   subtitle: 'No pending ride splits to pay.',
                 );
               }
@@ -102,7 +102,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
           ),
           splitsAsync.when(
             loading: () => const ListSkeleton(count: 3, itemHeight: 96),
-            error: (_, _) => ErrorStateView(
+            error: (_, __) => ErrorStateView(
               title: 'Couldn\'t load receivables',
               onRetry: () => ref.invalidate(mySplitsProvider),
             ),
@@ -110,7 +110,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
               final toReceive = splits.where((s) => s.payeeId == myId).toList();
               if (toReceive.isEmpty) {
                 return const EmptyStateView(
-                  icon: '💰',
+                  icon: '💸',
                   title: 'Nothing to receive',
                   subtitle: 'Splits owed to you will appear here.',
                 );
@@ -120,14 +120,14 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
           ),
           disputesAsync.when(
             loading: () => const ListSkeleton(count: 2, itemHeight: 110),
-            error: (_, _) => ErrorStateView(
+            error: (_, __) => ErrorStateView(
               title: 'Couldn\'t load disputes',
               onRetry: () => ref.invalidate(myDisputesProvider),
             ),
             data: (disputes) {
               if (disputes.isEmpty) {
                 return const EmptyStateView(
-                  icon: '✅',
+                  icon: '🤝',
                   title: 'No disputes',
                   subtitle: 'Transparent cost-sharing keeps everyone aligned.',
                 );
@@ -135,7 +135,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: disputes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, i) {
                   final d = disputes[i];
                   return Card(
@@ -195,7 +195,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: splits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, i) {
         final s = splits[i];
         return Card(

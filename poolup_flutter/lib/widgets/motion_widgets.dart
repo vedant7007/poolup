@@ -1,7 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
-import '../design/glyphs.dart';
 import '../models/models.dart' as m;
 import '../theme/app_theme.dart';
 
@@ -102,20 +101,18 @@ class _PulsingFlameState extends State<PulsingFlame>
   @override
   Widget build(BuildContext context) {
     if (!widget.active) {
-      return Icon(Icons.local_fire_department_rounded,
-          color: PoolUpColors.streakOrange, size: widget.size);
+      return Text('🔥', style: TextStyle(fontSize: widget.size));
     }
     return ScaleTransition(
       scale: Tween<double>(begin: 0.94, end: 1.12).animate(
         CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
       ),
-      child: Icon(Icons.local_fire_department_rounded,
-          color: PoolUpColors.streakOrange, size: widget.size),
+      child: Text('🔥', style: TextStyle(fontSize: widget.size)),
     );
   }
 }
 
-/// Lightweight animated route line: Pickup ●──── car ────● Destination
+/// Lightweight animated route line: Pickup ●────🚗────● Destination
 class AnimatedRouteLine extends StatefulWidget {
   final String pickup;
   final String drop;
@@ -227,7 +224,7 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
-                            color: PoolUpColors.raised,
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: const [
                               BoxShadow(
@@ -316,7 +313,10 @@ class _BadgeUnlockDialogState extends State<BadgeUnlockDialog> {
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: GlyphBadge(widget.badge.icon, size: 72),
+                    child: Text(
+                      widget.badge.icon,
+                      style: const TextStyle(fontSize: 44),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),

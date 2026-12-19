@@ -115,7 +115,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                 ? ErrorStateView(title: _error!, onRetry: _load)
                 : _crew == null
                     ? EmptyStateView(
-                        icon: '🚗',
+                        icon: '👥',
                         title: 'No active crew',
                         subtitle: 'Find a crew on your daily route.',
                         actionLabel: 'Find Matches',
@@ -234,7 +234,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                     ],
                                   ),
                                   subtitle: Text(
-                                      'Reliability ${m.reliability}/100 · ${m.currentStreak}d streak'),
+                                      'Reliability ${m.reliability}/100 · 🔥 ${m.currentStreak}d'),
                                 ),
                               ),
                             );
@@ -262,7 +262,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                                     .titleMedium,
                                               ),
                                               Text(
-                                                '${req.orgName ?? 'CMRTC'} · Reliability ${req.rider?.reliability ?? 80}',
+                                                '${req.orgName ?? 'CMRTC'} · ⭐ ${req.rider?.reliability ?? 80}',
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .bodyMedium,

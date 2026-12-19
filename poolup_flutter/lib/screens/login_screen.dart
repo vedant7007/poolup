@@ -1,14 +1,18 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/errors.dart';
-import '../design/metro.dart';
 import '../providers/app_providers.dart';
+import '../theme/app_theme.dart';
+
+const _ink = Color(0xFF0F172A);
+const _body = Color(0xFF334155);
+const _muted = Color(0xFF64748B);
+const _cardShadow = [
+  BoxShadow(color: Color(0x0F0F172A), blurRadius: 24, offset: Offset(0, 8)),
+];
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -115,13 +119,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: PoolUpColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: M.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
           onPressed: () => context.go('/intro'),
         ),
       ),
@@ -130,35 +134,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Enter(
-                    child: Text('POOLUP · HYDERABAD', style: overline()),
-                  ),
-                  const SizedBox(height: 14),
-                  Enter(
-                    index: 1,
-                    child: Text.rich(
-                      TextSpan(
-                        style: displayStyle(38).copyWith(height: 1.1),
-                        children: const [
-                          TextSpan(text: 'Pool daily.\nKeep the '),
-                          TextSpan(
-                            text: 'streak.',
-                            style: TextStyle(color: M.primaryGreen),
-                          ),
-                        ],
-                      ),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: _FadeIn(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _Brand(),
+                    const SizedBox(height: 24),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: _otpSent
+                          ? _buildOtpStep(context)
+                          : _buildPhoneStep(context),
                     ),
-                  ),
-                  const SizedBox(height: 28),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: _otpSent ? _buildOtpStep() : _buildPhoneStep(),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -168,222 +158,239 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _errorLine() => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(Icons.error_outline_rounded, size: 16, color: M.danger),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            _error!,
-            style: heading(13, color: M.danger).copyWith(
-              fontWeight: FontWeight.w500,
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline_rounded,
+                size: 16, color: PoolUpColors.danger),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                _error!,
+                style:
+                    const TextStyle(color: PoolUpColors.danger, fontSize: 13),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
-  InputDecoration _fieldDecoration({String? hint, Widget? prefix}) {
-    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: c, width: w),
-    );
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: M.textMuted.withAlpha(110)),
-      prefixIcon: prefix,
-      counterText: '',
-      filled: true,
-      fillColor: M.raised,
-      errorStyle: const TextStyle(color: M.danger),
-      enabledBorder: border(M.border),
-      focusedBorder: border(M.primaryGreen, 1.5),
-      errorBorder: border(M.danger),
-      focusedErrorBorder: border(M.danger, 1.5),
-      border: border(M.border),
+  Widget _primaryButton(String label, VoidCallback onPressed) {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: PoolUpColors.primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle:
+              const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+        onPressed: _loading ? null : onPressed,
+        child: _loading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Text(label),
+      ),
     );
   }
 
-  Widget _buildPhoneStep() {
-    final mono = GoogleFonts.jetBrainsMono(
-      fontSize: 22,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 2,
-      color: M.textPrimary,
+  InputDecoration _fieldDecoration({
+    String? label,
+    String? hint,
+    String? prefix,
+  }) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c, width: w),
+        );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixText: prefix,
+      counterText: '',
+      filled: true,
+      fillColor: Colors.white,
+      enabledBorder: border(PoolUpColors.border),
+      focusedBorder: border(PoolUpColors.primaryGreen, 1.5),
+      errorBorder: border(PoolUpColors.danger),
+      focusedErrorBorder: border(PoolUpColors.danger, 1.5),
+      border: border(PoolUpColors.border),
     );
+  }
+
+  Widget _buildPhoneStep(BuildContext context) {
     return Form(
       key: _phoneFormKey,
       child: Column(
         key: const ValueKey('phone-step'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Enter(
-            index: 2,
-            child: Text('MOBILE NUMBER', style: overline()),
-          ),
-          const SizedBox(height: 10),
-          Enter(
-            index: 2,
-            child: TextFormField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              maxLength: 10,
-              cursorColor: M.primaryGreen,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: mono,
-              decoration: _fieldDecoration(
-                hint: '9000000001',
-                prefix: Padding(
-                  padding: const EdgeInsets.only(left: 18, right: 10),
-                  child: Text(
-                    '+91',
-                    style: mono.copyWith(color: M.primaryGreen),
-                  ),
-                ),
-              ).copyWith(
-                prefixIconConstraints: const BoxConstraints(minHeight: 0),
-                contentPadding: const EdgeInsets.symmetric(vertical: 20),
-              ),
-              validator: (v) {
-                final cleaned = (v ?? '').trim();
-                if (cleaned.length != 10) {
-                  return 'Enter a valid 10-digit Indian mobile number';
-                }
-                return null;
-              },
+          const Text(
+            'Sign in with your phone',
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: _ink,
+              height: 1.2,
             ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'We will send a quick verification code to sign you in.',
+            style: TextStyle(fontSize: 15, color: _body, height: 1.4),
+          ),
+          const SizedBox(height: 24),
+          TextFormField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            maxLength: 10,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: _ink,
+              letterSpacing: 0.5,
+            ),
+            decoration: _fieldDecoration(
+              label: 'Mobile number',
+              prefix: '+91 ',
+              hint: '9000000001',
+            ),
+            validator: (v) {
+              final cleaned = (v ?? '').trim();
+              if (cleaned.length != 10) {
+                return 'Enter a valid 10-digit Indian mobile number';
+              }
+              return null;
+            },
           ),
           if (_error != null) _errorLine(),
           const SizedBox(height: 20),
-          Enter(
-            index: 3,
-            child: LimeButton(
-              label: 'Send OTP',
-              icon: Icons.arrow_forward_rounded,
-              loading: _loading,
-              onPressed: _sendOtp,
-            ),
-          ),
-          const SizedBox(height: 32),
-          Enter(
-            index: 4,
-            child: Text('OR HOP IN WITH A DEMO TICKET', style: overline()),
-          ),
-          const SizedBox(height: 12),
-          Enter(
-            index: 5,
-            child: _TicketStub(
-              name: 'Ravi · Rider',
-              icon: Icons.person_rounded,
-              onTap: _loading ? null : () => _useDemo('9000000001'),
+          _primaryButton('Send OTP', _sendOtp),
+          const SizedBox(height: 24),
+          const Text(
+            'DEMO ACCOUNTS',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+              color: _muted,
             ),
           ),
           const SizedBox(height: 12),
-          Enter(
-            index: 6,
-            child: _TicketStub(
-              name: 'Sai Teja · Driver',
-              icon: Icons.two_wheeler_rounded,
-              onTap: _loading ? null : () => _useDemo('9000000002'),
-            ),
+          _DemoCard(
+            icon: Icons.person_rounded,
+            title: 'Continue as Ravi · Rider',
+            onTap: _loading ? null : () => _useDemo('9000000001'),
+          ),
+          const SizedBox(height: 12),
+          _DemoCard(
+            icon: Icons.two_wheeler_rounded,
+            title: 'Continue as Sai Teja · Driver',
+            onTap: _loading ? null : () => _useDemo('9000000002'),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOtpStep() {
-    final tileBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: M.border),
-    );
+  Widget _buildOtpStep(BuildContext context) {
     return Column(
       key: const ValueKey('otp-step'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Enter(
-          child: Text('VERIFY OTP', style: overline()),
-        ),
-        const SizedBox(height: 6),
-        Enter(
-          child: Text(
-            'Sent to +91 ${_phoneController.text.trim()}',
-            style: heading(18),
+        const Text(
+          'Verify OTP',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: _ink,
           ),
         ),
-        const SizedBox(height: 14),
-        const Enter(
-          index: 1,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SignalChip('Demo OTP: 1234'),
-          ),
+        const SizedBox(height: 8),
+        Text(
+          'Sent to +91 ${_phoneController.text.trim()}',
+          style: const TextStyle(fontSize: 15, color: _body),
         ),
-        const SizedBox(height: 22),
-        Enter(
-          index: 2,
-          child: Row(
-            children: List.generate(4, (i) {
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(left: i == 0 ? 0 : 12),
-                  child: TextField(
-                    controller: _otpControllers[i],
-                    focusNode: _otpFocusNodes[i],
-                    textAlign: TextAlign.center,
-                    keyboardType: TextInputType.number,
-                    maxLength: 1,
-                    cursorColor: M.primaryGreen,
-                    style: displayStyle(30),
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: M.raised,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 22),
-                      border: tileBorder,
-                      enabledBorder: tileBorder,
-                      focusedBorder: tileBorder.copyWith(
-                        borderSide: const BorderSide(
-                          color: M.primaryGreen,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                    onChanged: (val) {
-                      if (val.isNotEmpty && i < 3) {
-                        _otpFocusNodes[i + 1].requestFocus();
-                      } else if (val.isEmpty && i > 0) {
-                        _otpFocusNodes[i - 1].requestFocus();
-                      }
-                    },
-                  ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: PoolUpColors.primaryGreenSoft,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.key_rounded,
+                size: 16,
+                color: PoolUpColors.primaryGreenDark,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'Demo OTP: 1234',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: PoolUpColors.primaryGreenDark,
                 ),
-              );
-            }),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: List.generate(4, (i) {
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(left: i == 0 ? 0 : 12),
+                child: TextField(
+                  controller: _otpControllers[i],
+                  focusNode: _otpFocusNodes[i],
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  maxLength: 1,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: _ink,
+                  ),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _fieldDecoration().copyWith(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                  ),
+                  onChanged: (val) {
+                    if (val.isNotEmpty && i < 3) {
+                      _otpFocusNodes[i + 1].requestFocus();
+                    } else if (val.isEmpty && i > 0) {
+                      _otpFocusNodes[i - 1].requestFocus();
+                    }
+                  },
+                ),
+              ),
+            );
+          }),
         ),
         if (_error != null) _errorLine(),
         const SizedBox(height: 24),
-        Enter(
-          index: 3,
-          child: LimeButton(
-            label: 'Verify & Continue',
-            icon: Icons.check_rounded,
-            loading: _loading,
-            onPressed: _verifyOtp,
-          ),
-        ),
+        _primaryButton('Verify & Continue', _verifyOtp),
         const SizedBox(height: 12),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           runSpacing: 4,
           children: [
             TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: M.textMuted),
               onPressed: () {
                 setState(() {
                   _otpSent = false;
@@ -394,7 +401,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               label: const Text('Change number'),
             ),
             TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
               onPressed: () {
                 _fillDemoOtp();
                 _verifyOtp();
@@ -409,61 +415,105 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Demo account as a ticket: info on the left, perforation, icon stub right.
-class _TicketStub extends StatelessWidget {
-  const _TicketStub({required this.name, required this.icon, this.onTap});
-
-  final String name;
-  final IconData icon;
-  final VoidCallback? onTap;
+class _Brand extends StatelessWidget {
+  const _Brand();
 
   @override
   Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: M.raised,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: M.border),
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: PoolUpColors.primaryGreen,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x3316A34A),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.directions_car_rounded,
+            color: Colors.white,
+            size: 24,
+          ),
         ),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
+        const SizedBox(width: 12),
+        const Text(
+          'PoolUp',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: _ink,
+            letterSpacing: -0.3,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DemoCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback? onTap;
+
+  const _DemoCard({required this.icon, required this.title, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: _cardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: PoolUpColors.primaryGreenSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: PoolUpColors.primaryGreenDark),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('DEMO TICKET', style: overline()),
-                      const SizedBox(height: 6),
                       Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: heading(18),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'OTP 1234 · one tap',
-                        style: heading(13, color: M.textMuted).copyWith(
-                          fontWeight: FontWeight.w500,
+                        title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
                         ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Demo account · OTP 1234',
+                        style: TextStyle(fontSize: 13, color: _muted),
                       ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(
-                width: 20,
-                child: CustomPaint(painter: _Perforation(vertical: true)),
-              ),
-              SizedBox(
-                width: 72,
-                child: Icon(icon, color: M.primaryGreen, size: 30),
-              ),
-            ],
+                const Icon(Icons.chevron_right_rounded, color: _muted),
+              ],
+            ),
           ),
         ),
       ),
@@ -471,46 +521,25 @@ class _TicketStub extends StatelessWidget {
   }
 }
 
-/// Dashed tear line with two half-circle notches bitten out of the card
-/// edges (painted in the page colour over the card's hairline).
-class _Perforation extends CustomPainter {
-  const _Perforation({required this.vertical});
-  final bool vertical;
+class _FadeIn extends StatelessWidget {
+  final Widget child;
+
+  const _FadeIn({required this.child});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    const r = 10.0;
-    final len = vertical ? size.height : size.width;
-    final mid = (vertical ? size.width : size.height) / 2;
-    Offset at(double along, double across) =>
-        vertical ? Offset(across, along) : Offset(along, across);
-
-    final dash = Paint()
-      ..color = M.border
-      ..strokeWidth = 1.5;
-    for (var d = r + 4; d < len - r - 4; d += 9) {
-      canvas.drawLine(
-        at(d, mid),
-        at((d + 5).clamp(0, len - r - 4), mid),
-        dash,
-      );
-    }
-    final hole = Paint()..color = M.background;
-    final rim = Paint()
-      ..color = M.border
-      ..style = PaintingStyle.stroke;
-    for (final first in [true, false]) {
-      final c = at(first ? -1 : len + 1, mid);
-      canvas.drawCircle(c, r, hole);
-      // Only the inward half of the rim, so nothing rings outside the card.
-      final start = vertical
-          ? (first ? 0.0 : math.pi)
-          : (first ? -math.pi / 2 : math.pi / 2);
-      canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, math.pi,
-          false, rim);
-    }
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - t)),
+          child: child,
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_Perforation old) => old.vertical != vertical;
 }
