@@ -80,7 +80,11 @@ class MainTabShell extends StatelessWidget {
     final index = _selectedIndex(context);
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          boxShadow: [BoxShadow(color: Color(0x140F172A), blurRadius: 12, offset: Offset(0, -2))],
+        ),
+        child: NavigationBar(
         selectedIndex: index,
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
@@ -100,7 +104,7 @@ class MainTabShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.leaderboard_outlined),
             selectedIcon: Icon(Icons.leaderboard_rounded, color: PoolUpColors.primaryGreen),
-            label: 'Leaderboard',
+            label: 'Ranks',
           ),
           NavigationDestination(
             icon: Icon(Icons.card_giftcard_outlined),
@@ -113,6 +117,7 @@ class MainTabShell extends StatelessWidget {
             label: 'Profile',
           ),
         ],
+      ),
       ),
     );
   }

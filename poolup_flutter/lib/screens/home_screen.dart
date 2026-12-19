@@ -10,6 +10,24 @@ import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/state_views.dart';
 
+const _ink = Color(0xFF0F172A);
+const _body = Color(0xFF334155);
+const _muted = Color(0xFF64748B);
+const _hairline = Color(0xFFE2E8F0);
+const _sky = Color(0xFF0EA5E9);
+const _red = Color(0xFFEF4444);
+
+const _cardShadow = [
+  BoxShadow(color: Color(0x0F0F172A), blurRadius: 24, offset: Offset(0, 8)),
+];
+
+BoxDecoration _cardDecoration() => BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: _hairline),
+      boxShadow: _cardShadow,
+    );
+
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -60,41 +78,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             title: 'Couldn\'t load your dashboard',
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
-          data: (dash) => RefreshIndicator(
-            onRefresh: () async => ref.invalidate(dashboardProvider),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              children: [
-                _buildHeader(context, dash),
-                const SizedBox(height: 16),
-                _buildStreakCard(context, dash),
-                const SizedBox(height: 16),
-                _buildTodayRideCard(context, dash),
-                const SizedBox(height: 16),
-                if (dash.crew != null) ...[
-                  const VoiceReminderCard(),
-                  const SizedBox(height: 16),
+          data: (dash) {
+            final sections = <Widget>[
+              _buildHeader(context, dash),
+              _buildStreakCard(context, dash),
+              _buildTodayRideCard(context, dash),
+              if (dash.crew != null) const VoiceReminderCard(),
+              if (dash.nudges.isNotEmpty)
+                _buildNudgesCarousel(context, dash.nudges),
+              _buildImpactRow(context, dash.rider),
+              _buildCityImpactCard(context),
+              _buildQuestsSection(context, dash.weekQuests),
+            ];
+            return RefreshIndicator(
+              onRefresh: () async => ref.invalidate(dashboardProvider),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                children: [
+                  for (var i = 0; i < sections.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                          bottom: i == sections.length - 1 ? 0 : 20),
+                      child: _Entrance(index: i, child: sections[i]),
+                    ),
                 ],
-                if (dash.nudges.isNotEmpty) ...[
-                  _buildNudgesCarousel(context, dash.nudges),
-                  const SizedBox(height: 16),
-                ],
-                _buildImpactRow(context, dash.rider),
-                const SizedBox(height: 10),
-                Card(
-                  child: ListTile(
-                    leading: const Text('🌆', style: TextStyle(fontSize: 26)),
-                    title: const Text('Hyderabad impact'),
-                    subtitle: const Text('What every PoolUp rider saved together'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push('/impact'),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _buildQuestsSection(context, dash.weekQuests),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -102,189 +112,261 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildHeader(BuildContext context, Dashboard dash) {
     final firstName = dash.rider.name.split(' ').first;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [PoolUpColors.primaryGreen, _sky],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x2916A34A), blurRadius: 24, offset: Offset(0, 10)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_greeting()}, $firstName',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Text(
-                '${_greeting()}, $firstName 👋',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: PoolUpColors.streakOrangeSoft,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      dash.tier,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: PoolUpColors.streakOrange,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (dash.rider.orgVerified)
-                    const Text(
-                      '✓ CMRTC',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: PoolUpColors.primaryGreenDark,
-                      ),
-                    ),
-                ],
-              ),
+              _HeroChip(icon: Icons.workspace_premium_rounded, label: dash.tier),
+              if (dash.rider.orgVerified)
+                const _HeroChip(icon: Icons.verified_rounded, label: 'CMRTC'),
             ],
           ),
-        ),
-        InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => context.go('/rewards'),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: PoolUpColors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('🪙', style: TextStyle(fontSize: 18)),
-                const SizedBox(width: 6),
-                AnimatedIntCounter(
-                  value: dash.rider.points,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
+          const SizedBox(height: 20),
+          InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => context.go('/rewards'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'POINTS BALANCE',
+                          style: TextStyle(
+                            color: Color(0xD9FFFFFF),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: AnimatedIntCounter(
+                            value: dash.rider.points,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 40,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Rewards',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded,
+                          color: Colors.white, size: 20),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildStreakCard(BuildContext context, Dashboard dash) {
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final todayIndex = DateTime.now().weekday - 1;
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFF7ED), Color(0xFFFFFFFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: PoolUpColors.streakOrange.withValues(alpha: 0.35),
-        ),
-      ),
+      decoration: _cardDecoration(),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              PulsingFlame(size: 38, active: dash.rider.currentStreak > 0),
-              const SizedBox(width: 10),
-              AnimatedIntCounter(
-                value: dash.rider.currentStreak,
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      color: PoolUpColors.streakOrange,
-                    ),
+          Container(
+            height: 4,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [PoolUpColors.streakOrange, _red],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      'Personal streak',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Container(
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: PoolUpColors.streakOrangeSoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: PulsingFlame(
+                          size: 28, active: dash.rider.currentStreak > 0),
                     ),
-                    Text(
-                      'Crew: ${dash.crew?.streak ?? 0}d · Best: ${dash.rider.bestStreak}d',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: 12,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              ShaderMask(
+                                shaderCallback: (r) => const LinearGradient(
+                                  colors: [PoolUpColors.streakOrange, _red],
+                                ).createShader(r),
+                                child: AnimatedIntCounter(
+                                  value: dash.rider.currentStreak,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
+                                'day streak',
+                                style: TextStyle(
+                                  color: _body,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Personal streak',
+                            style: TextStyle(color: _muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: PoolUpColors.border),
-                ),
-                child: Text(
-                  '❄️ ${dash.rider.streakFreezes}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(7, (i) {
-              final filled = i < dash.weekDaysRidden.length
-                  ? dash.weekDaysRidden[i]
-                  : false;
-              return Column(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: filled
-                          ? PoolUpColors.streakOrange
-                          : Colors.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: filled
-                            ? PoolUpColors.streakOrange
-                            : PoolUpColors.border,
-                      ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _CaptionChip(
+                      icon: Icons.groups_rounded,
+                      label: 'Crew ${dash.crew?.streak ?? 0}d',
                     ),
-                    alignment: Alignment.center,
-                    child: filled
-                        ? const Icon(Icons.check_rounded,
-                            size: 18, color: Colors.white)
-                        : Text(
-                            dayLabels[i],
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: PoolUpColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
+                    _CaptionChip(
+                      icon: Icons.emoji_events_rounded,
+                      label: 'Best ${dash.rider.bestStreak}d',
+                    ),
+                    _CaptionChip(
+                      icon: Icons.ac_unit_rounded,
+                      label: '${dash.rider.streakFreezes} freezes',
+                      color: _sky,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(7, (i) {
+                    final filled = i < dash.weekDaysRidden.length
+                        ? dash.weekDaysRidden[i]
+                        : false;
+                    final isToday = i == todayIndex;
+                    return Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: filled
+                                ? const LinearGradient(
+                                    colors: [PoolUpColors.streakOrange, _red],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                                : null,
+                            color: filled ? null : const Color(0xFFF1F5F9),
+                            shape: BoxShape.circle,
+                            border: isToday
+                                ? Border.all(
+                                    color: filled
+                                        ? const Color(0xFFFDBA74)
+                                        : PoolUpColors.streakOrange,
+                                    width: 2,
+                                  )
+                                : null,
                           ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    dayLabels[i],
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: PoolUpColors.textSecondary,
-                    ),
-                  ),
-                ],
-              );
-            }),
+                          child: filled
+                              ? const Icon(Icons.local_fire_department_rounded,
+                                  size: 18, color: Colors.white)
+                              : null,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          dayLabels[i],
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                isToday ? FontWeight.w700 : FontWeight.w500,
+                            color: isToday ? _ink : _muted,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -296,28 +378,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final ride = dash.todayRide;
 
     if (crew == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'No crew yet',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Find verified commuters on your Hyderabad route and start your streak.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => context.push('/plan/new'),
-                child: const Text('Find your crew'),
-              ),
-            ],
-          ),
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: _cardDecoration(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _TintedIcon(
+                icon: Icons.group_add_rounded, color: PoolUpColors.primaryGreen),
+            const SizedBox(height: 14),
+            const Text(
+              'No crew yet',
+              style: TextStyle(
+                  color: _ink, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Find verified commuters on your Hyderabad route and start your streak.',
+              style: TextStyle(color: _body, fontSize: 14, height: 1.4),
+            ),
+            const SizedBox(height: 20),
+            _PrimaryButton(
+              label: 'Find your crew',
+              icon: Icons.search_rounded,
+              onPressed: () => context.push('/plan/new'),
+            ),
+          ],
         ),
       );
     }
@@ -326,161 +412,212 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final statusLabel = ride == null
         ? 'No ride scheduled'
         : ride.status == RideStatus.completed
-            ? 'Completed ✓'
+            ? 'Completed'
             : ride.status == RideStatus.inProgress
                 ? 'In progress'
                 : 'Ready at 8:30 AM';
+    final statusColor = ride == null
+        ? _muted
+        : ride.status == RideStatus.inProgress
+            ? _sky
+            : PoolUpColors.primaryGreen;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'TODAY\'S RIDE',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: PoolUpColors.primaryGreenDark,
-                    ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'TODAY\'S RIDE',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: _muted,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: PoolUpColors.primaryGreenSoft,
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text(
-                    statusLabel,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: PoolUpColors.primaryGreenDark,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                            color: statusColor, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          statusLabel,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            crew.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                color: _ink, fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          const Row(
+            children: [
+              Icon(Icons.schedule_rounded, size: 14, color: _muted),
+              SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  'Pickup 8:30 AM · Kompally → CMR Technical Campus',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: _muted, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(14),
             ),
-            const SizedBox(height: 10),
-            Text(
-              crew.name,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Pickup: Kompally · Drop: CMR Technical Campus · 8:30 AM',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 14),
-            const AnimatedRouteLine(
+            child: const AnimatedRouteLine(
               pickup: 'Kompally',
               drop: 'CMR Technical Campus',
               isBike: true,
             ),
-            const SizedBox(height: 16),
-            if (notConfirmed)
-              ElevatedButton(
-                onPressed: _confirming
-                    ? null
-                    : () => _confirmTomorrow(dash.rider.id),
-                child: Text(_confirming
-                    ? 'Confirming...'
-                    : 'I\'m in for tomorrow'),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () =>
-                          context.go('/ride/${ride?.id ?? 0}'),
-                      child: const Text('Open ride'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => context.push('/plan/new'),
-                      child: const Text('Find your crew'),
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton.icon(
-                    onPressed: () => context.push('/crew/${crew.id}'),
-                    icon: const Icon(Icons.groups_outlined, size: 18),
-                    label: const Text('View crew', overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-                Expanded(
-                  child: TextButton.icon(
-                    onPressed: () => context.push('/payments'),
-                    icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                    label: const Text('Payments', overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ],
+          ),
+          const SizedBox(height: 20),
+          if (notConfirmed)
+            _PrimaryButton(
+              label: _confirming ? 'Confirming...' : 'I\'m in for tomorrow',
+              icon: Icons.check_circle_rounded,
+              onPressed:
+                  _confirming ? null : () => _confirmTomorrow(dash.rider.id),
+            )
+          else ...[
+            _PrimaryButton(
+              label: 'Open ride',
+              icon: Icons.navigation_rounded,
+              onPressed: () => context.go('/ride/${ride?.id ?? 0}'),
             ),
           ],
-        ),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              if (!notConfirmed)
+                _SecondaryAction(
+                  icon: Icons.person_search_rounded,
+                  label: 'Find crew',
+                  onPressed: () => context.push('/plan/new'),
+                ),
+              _SecondaryAction(
+                icon: Icons.groups_outlined,
+                label: 'View crew',
+                onPressed: () => context.push('/crew/${crew.id}'),
+              ),
+              _SecondaryAction(
+                icon: Icons.receipt_long_outlined,
+                label: 'Payments',
+                onPressed: () => context.push('/payments'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildNudgesCarousel(BuildContext context, List<Nudge> nudges) {
+    const tints = [PoolUpColors.primaryGreen, _sky, PoolUpColors.streakOrange];
+    const icons = [
+      Icons.tips_and_updates_rounded,
+      Icons.notifications_active_rounded,
+      Icons.bolt_rounded,
+    ];
     return SizedBox(
-      height: 104,
+      height: 112,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         itemCount: nudges.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final n = nudges[index];
-          return InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: n.action != null ? () => context.go(n.action!) : null,
-            child: Container(
-              width: 280,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: PoolUpColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    n.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    n.body,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(fontSize: 12),
-                  ),
-                ],
+          final tint = tints[index % tints.length];
+          return Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: n.action != null ? () => context.go(n.action!) : null,
+              child: Container(
+                width: 272,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _hairline),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _TintedIcon(icon: icons[index % icons.length], color: tint),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            n.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            n.body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: _muted, fontSize: 12, height: 1.35),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -490,50 +627,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildImpactRow(BuildContext context, Rider rider) {
+    const numStyle =
+        TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Your PoolUp Impact',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 10),
+        const _SectionTitle('Your PoolUp impact'),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: _ImpactTile(
-                label: '₹ Saved',
+                icon: Icons.savings_rounded,
+                color: PoolUpColors.primaryGreen,
+                label: 'Saved',
                 child: AnimatedDoubleCounter(
                   value: rider.moneySaved,
                   prefix: '₹',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: PoolUpColors.primaryGreenDark,
-                      ),
+                  style: numStyle,
                 ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _ImpactTile(
+                icon: Icons.eco_rounded,
+                color: const Color(0xFF14B8A6),
                 label: 'kg CO₂',
                 child: AnimatedDoubleCounter(
                   value: rider.co2SavedKg,
                   decimals: 1,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: PoolUpColors.primaryGreenDark,
-                      ),
+                  style: numStyle,
                 ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _ImpactTile(
-                label: 'km Pooled',
+                icon: Icons.route_rounded,
+                color: _sky,
+                label: 'km pooled',
                 child: AnimatedDoubleCounter(
                   value: rider.kmPooled,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: PoolUpColors.textPrimary,
-                      ),
+                  style: numStyle,
                 ),
               ),
             ),
@@ -543,82 +679,131 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Widget _buildCityImpactCard(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => context.push('/impact'),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _hairline),
+            boxShadow: _cardShadow,
+          ),
+          child: const Row(
+            children: [
+              _TintedIcon(icon: Icons.location_city_rounded, color: _sky),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hyderabad impact',
+                      style: TextStyle(
+                          color: _ink,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'What every PoolUp rider saved together',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: _muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: _muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuestsSection(
       BuildContext context, List<QuestProgress> quests) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Weekly Quests',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 10),
+        const _SectionTitle('Weekly quests'),
+        const SizedBox(height: 12),
         ...quests.map((qp) {
           final pct = (qp.progress / qp.quest.target).clamp(0.0, 1.0);
           return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            qp.quest.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: _cardDecoration(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          qp.quest.title,
+                          style: const TextStyle(
+                            color: _ink,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: PoolUpColors.primaryGreenSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Text(
-                            '+${qp.quest.rewardPoints} pts',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: PoolUpColors.primaryGreenDark,
-                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: PoolUpColors.primaryGreenSoft,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          '+${qp.quest.rewardPoints} pts',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: PoolUpColors.primaryGreenDark,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: pct.toDouble()),
+                          duration: const Duration(milliseconds: 900),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, v, __) => ClipRRect(
                             borderRadius: BorderRadius.circular(99),
                             child: LinearProgressIndicator(
-                              value: pct,
+                              value: v,
                               minHeight: 8,
-                              backgroundColor: PoolUpColors.background,
+                              backgroundColor: const Color(0xFFF1F5F9),
                               color: PoolUpColors.primaryGreen,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '${qp.progress}/${qp.quest.target}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: PoolUpColors.textSecondary,
-                          ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${qp.progress}/${qp.quest.target}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _muted,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           );
@@ -628,31 +813,228 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _ImpactTile extends StatelessWidget {
-  final String label;
+class _Entrance extends StatelessWidget {
+  final int index;
   final Widget child;
 
-  const _ImpactTile({required this.label, required this.child});
+  const _Entrance({required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 420 + index * 70),
+      curve: Curves.easeOutCubic,
+      builder: (_, t, c) {
+        // Stagger: each section starts later within its own duration.
+        final delay = (index * 70) / (420 + index * 70);
+        final v = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: v,
+          child: Transform.translate(offset: Offset(0, 16 * (1 - v)), child: c),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+          color: _ink, fontSize: 16, fontWeight: FontWeight.w700),
+    );
+  }
+}
+
+class _HeroChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeroChip({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PoolUpColors.border),
+        color: const Color(0x33FFFFFF),
+        borderRadius: BorderRadius.circular(99),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          child,
-          const SizedBox(height: 4),
+          Icon(icon, size: 14, color: Colors.white),
+          const SizedBox(width: 4),
           Text(
             label,
             style: const TextStyle(
+              color: Colors.white,
               fontSize: 12,
-              color: PoolUpColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CaptionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  const _CaptionChip({
+    required this.icon,
+    required this.label,
+    this.color = _muted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+                color: _body, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TintedIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _TintedIcon({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 20, color: color),
+    );
+  }
+}
+
+class _PrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  const _PrimaryButton(
+      {required this.label, required this.icon, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20),
+        label: Text(label, overflow: TextOverflow.ellipsis),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: PoolUpColors.primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle:
+              const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+class _SecondaryAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  const _SecondaryAction(
+      {required this.icon, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: PoolUpColors.primaryGreenDark,
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+class _ImpactTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final Widget child;
+
+  const _ImpactTile({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 17, color: color),
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: child,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              color: _muted,
               fontWeight: FontWeight.w500,
             ),
           ),

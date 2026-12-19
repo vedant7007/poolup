@@ -284,6 +284,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: PoolUpColors.background,
       appBar: AppBar(
         title: const Text('Today\'s Ride'),
         actions: [
@@ -308,9 +309,9 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 onAction: () => context.push('/plan/new'),
               )
             : ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
-                  if (useMock)
+                  if (useMock) ...[
                     SegmentedButton<bool>(
                       segments: const [
                         ButtonSegment(
@@ -328,18 +329,50 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                       onSelectionChanged: (v) =>
                           setState(() => _driverMode = v.first),
                     ),
-                  const SizedBox(height: 16),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
+                    const SizedBox(height: 16),
+                  ],
+                  _FadeSlideIn(
+                    child: _PremiumCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            _crew?.name ?? 'Today\'s ride',
-                            style: Theme.of(context).textTheme.titleLarge,
+                          Row(
+                            children: [
+                              const _TintedIcon(
+                                icon: Icons.route_rounded,
+                                color: PoolUpColors.primaryGreen,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'TODAY\'S CREW',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 1,
+                                        color: _muted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _crew?.name ?? 'Today\'s ride',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        color: _ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 16),
                           AnimatedRouteLine(
                             pickup: _routeEnd(0),
                             drop: _routeEnd(1),
@@ -348,11 +381,13 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  if (_driverMode)
-                    _buildDriverView(context)
-                  else
-                    _buildRiderView(context),
+                  const SizedBox(height: 20),
+                  _FadeSlideIn(
+                    delayMs: 120,
+                    child: _driverMode
+                        ? _buildDriverView(context)
+                        : _buildRiderView(context),
+                  ),
                 ],
               ),
       ),
@@ -364,112 +399,145 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: PoolUpColors.primaryGreenSoft,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: PoolUpColors.primaryGreen.withValues(alpha: 0.3),
-            ),
-          ),
+        _PremiumCard(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                '4-DIGIT RIDE PIN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
-                  color: PoolUpColors.primaryGreenDark,
-                ),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'RIDE PIN',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                        color: PoolUpColors.primaryGreenDark,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Copy PIN',
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      size: 20,
+                      color: PoolUpColors.primaryGreenDark,
+                    ),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: ride.pin));
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('PIN copied')),
+                      );
+                    },
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
-              Text(
-                ride.pin.split('').join('  '),
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  fontSize: 38,
-                  color: PoolUpColors.primaryGreenDark,
-                  letterSpacing: 2,
-                ),
+              Row(
+                children: [
+                  for (final d in ride.pin.split(''))
+                    Expanded(
+                      child: Container(
+                        height: 76,
+                        margin: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: PoolUpColors.primaryGreenSoft,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: PoolUpColors.primaryGreen.withValues(
+                              alpha: 0.25,
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          d,
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                            color: PoolUpColors.primaryGreenDark,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 14),
               const Text(
                 'Share this PIN with your crew to verify check-in',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: PoolUpColors.primaryGreenDark,
-                ),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: _muted),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Crew Check-ins',
-              style: Theme.of(context).textTheme.titleMedium,
+            const Expanded(
+              child: Text(
+                'Crew check-ins',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: _ink,
+                ),
+              ),
             ),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: PoolUpColors.primaryGreen,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
             const Text(
-              'Live polling · 5s',
-              style: TextStyle(fontSize: 12, color: PoolUpColors.textMuted),
+              'Live · 5s',
+              style: TextStyle(fontSize: 12, color: _muted),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        ..._members.map((m) {
-          final statusText = switch (m.status) {
-            MemberStatus.checkedIn => 'Checked in ✓',
-            MemberStatus.noShow => 'No-show',
-            MemberStatus.cancelled => 'Cancelled',
-            _ => 'Pending',
-          };
-          final statusColor = switch (m.status) {
-            MemberStatus.checkedIn => PoolUpColors.primaryGreenDark,
-            MemberStatus.noShow ||
-            MemberStatus.cancelled => PoolUpColors.danger,
-            _ => PoolUpColors.streakOrange,
-          };
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: CircleAvatar(
-                child: Text((m.rider?.name ?? 'R').substring(0, 1)),
-              ),
-              title: Text(m.rider?.name ?? 'Rider ${m.riderId}'),
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  statusText,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
+        const SizedBox(height: 12),
+        _PremiumCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              if (_members.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'No crew members yet.',
+                    style: TextStyle(color: _muted),
                   ),
                 ),
-              ),
-            ),
-          );
-        }),
-        const SizedBox(height: 16),
+              for (var i = 0; i < _members.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    indent: 68,
+                    color: PoolUpColors.border,
+                  ),
+                _MemberRow(member: _members[i]),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
         if (ride.status == RideStatus.scheduled)
-          ElevatedButton(
+          _PrimaryButton(
+            label: 'Start Ride',
+            icon: Icons.play_arrow_rounded,
             onPressed: _submitting ? null : _startRide,
-            child: const Text('Start Ride'),
           )
         else
-          ElevatedButton(
+          _PrimaryButton(
+            label: 'Complete Ride',
+            icon: Icons.flag_rounded,
             onPressed: _submitting ? null : _openCompleteSheet,
-            child: const Text('Complete Ride'),
           ),
       ],
     );
@@ -488,43 +556,55 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
     final me = _members.where((m) => m.riderId == riderId).firstOrNull;
     final alreadyCheckedIn = me?.status == MemberStatus.checkedIn;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              alreadyCheckedIn
-                  ? 'You are checked in ✓'
-                  : 'Enter 4-digit Ride PIN',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              alreadyCheckedIn
-                  ? 'Enjoy your commute with Sai Teja! Wait for the driver to complete the ride.'
-                  : 'Ask your driver Sai Teja for today\'s Ride PIN (Demo PIN: ${_ride?.pin ?? '4829'}).',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 18),
-            if (!alreadyCheckedIn) ...[
-              AnimatedBuilder(
-                animation: _shakeController,
-                builder: (context, child) {
-                  final dx =
-                      (_shakeController.value * 16 - 8) *
-                      (1 - _shakeController.value);
-                  return Transform.translate(
-                    offset: Offset(dx, 0),
-                    child: child,
-                  );
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(4, (i) {
-                    return SizedBox(
-                      width: 64,
+    return _PremiumCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _TintedIcon(
+                icon: alreadyCheckedIn
+                    ? Icons.check_circle_rounded
+                    : Icons.pin_rounded,
+                color: PoolUpColors.primaryGreen,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  alreadyCheckedIn
+                      ? 'You are checked in'
+                      : 'Enter 4-digit Ride PIN',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            alreadyCheckedIn
+                ? 'Enjoy your commute with Sai Teja! Wait for the driver to complete the ride.'
+                : 'Ask your driver Sai Teja for today\'s Ride PIN (Demo PIN: ${_ride?.pin ?? '4829'}).',
+            style: const TextStyle(fontSize: 14, height: 1.4, color: _body),
+          ),
+          const SizedBox(height: 20),
+          if (!alreadyCheckedIn) ...[
+            AnimatedBuilder(
+              animation: _shakeController,
+              builder: (context, child) {
+                final dx =
+                    (_shakeController.value * 16 - 8) *
+                    (1 - _shakeController.value);
+                return Transform.translate(offset: Offset(dx, 0), child: child);
+              },
+              child: Row(
+                children: List.generate(4, (i) {
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: TextField(
                         controller: _pinControllers[i],
                         focusNode: _pinFocus[i],
@@ -534,8 +614,36 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        style: Theme.of(context).textTheme.headlineMedium,
-                        decoration: const InputDecoration(counterText: ''),
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: _ink,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          filled: true,
+                          fillColor: PoolUpColors.background,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: _pinError != null
+                                  ? PoolUpColors.danger
+                                  : PoolUpColors.border,
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: PoolUpColors.primaryGreen,
+                              width: 2,
+                            ),
+                          ),
+                        ),
                         onChanged: (v) {
                           if (v.isNotEmpty && i < 3) {
                             _pinFocus[i + 1].requestFocus();
@@ -544,61 +652,280 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                           }
                         },
                       ),
-                    );
-                  }),
-                ),
+                    ),
+                  );
+                }),
               ),
-              if (_pinError != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _pinError!,
-                  style: const TextStyle(
+            ),
+            if (_pinError != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 18,
                     color: PoolUpColors.danger,
-                    fontSize: 13,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _pinError!,
+                      style: const TextStyle(
+                        color: PoolUpColors.danger,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 20),
+            _PrimaryButton(
+              label: _submitting ? 'Checking in...' : 'Check In',
+              icon: Icons.how_to_reg_rounded,
+              onPressed: _submitting ? null : _checkIn,
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  final pin = _ride?.pin ?? '4829';
+                  for (var i = 0; i < 4; i++) {
+                    _pinControllers[i].text = pin[i];
+                  }
+                },
+                child: Text('Fill demo PIN (${_ride?.pin ?? '4829'})'),
+              ),
+            ),
+          ] else if (useMock) ...[
+            _PrimaryButton(
+              label: 'Simulate Ride Completion',
+              icon: Icons.flag_rounded,
+              onPressed: () async {
+                final summaries = await ref
+                    .read(repoProvider)
+                    .completeRide(_rideId, 2, 0, 0.5);
+                ref.invalidate(dashboardProvider);
+                if (!context.mounted) return;
+                context.go('/ride/$_rideId/done', extra: summaries.first);
+              },
+            ),
+          ],
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              onPressed: _submitting ? null : _cancelRide,
+              style: TextButton.styleFrom(
+                foregroundColor: PoolUpColors.danger,
+              ),
+              icon: const Icon(Icons.event_busy_rounded, size: 18),
+              label: const Text('Can\'t make it today?'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _ink = Color(0xFF0F172A);
+const _body = Color(0xFF334155);
+const _muted = Color(0xFF64748B);
+
+class _PremiumCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  const _PremiumCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F0F172A),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class _FadeSlideIn extends StatelessWidget {
+  final Widget child;
+  final int delayMs;
+
+  const _FadeSlideIn({required this.child, this.delayMs = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = 450 + delayMs;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      curve: Interval(delayMs / total, 1, curve: Curves.easeOutCubic),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _TintedIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _TintedIcon({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: color, size: 22),
+    );
+  }
+}
+
+class _PrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  const _PrimaryButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 56,
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon),
+        label: Text(label),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: PoolUpColors.primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MemberRow extends StatelessWidget {
+  final RideMember member;
+
+  const _MemberRow({required this.member});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = member.rider?.name ?? 'Rider ${member.riderId}';
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+    final (label, color, icon) = switch (member.status) {
+      MemberStatus.checkedIn => (
+        'Checked in',
+        PoolUpColors.primaryGreenDark,
+        Icons.check_circle_rounded,
+      ),
+      MemberStatus.noShow => (
+        'No-show',
+        PoolUpColors.danger,
+        Icons.cancel_rounded,
+      ),
+      MemberStatus.cancelled => (
+        'Cancelled',
+        PoolUpColors.danger,
+        Icons.cancel_rounded,
+      ),
+      _ => ('Pending', const Color(0xFFF59E0B), Icons.schedule_rounded),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: PoolUpColors.primaryGreenSoft,
+            child: Text(
+              initials.isEmpty ? 'R' : initials,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: PoolUpColors.primaryGreenDark,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: _ink,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 14, color: color),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: color,
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _submitting ? null : _checkIn,
-                child: Text(_submitting ? 'Checking in...' : 'Check In'),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    final pin = _ride?.pin ?? '4829';
-                    for (var i = 0; i < 4; i++) {
-                      _pinControllers[i].text = pin[i];
-                    }
-                  },
-                  child: Text('Fill demo PIN (${_ride?.pin ?? '4829'})'),
-                ),
-              ),
-            ] else if (useMock) ...[
-              ElevatedButton(
-                onPressed: () async {
-                  final summaries = await ref
-                      .read(repoProvider)
-                      .completeRide(_rideId, 2, 0, 0.5);
-                  ref.invalidate(dashboardProvider);
-                  if (!context.mounted) return;
-                  context.go('/ride/$_rideId/done', extra: summaries.first);
-                },
-                child: const Text('Simulate Ride Completion'),
-              ),
-            ],
-            const Divider(height: 28),
-            OutlinedButton(
-              onPressed: _submitting ? null : _cancelRide,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: PoolUpColors.danger,
-                side: const BorderSide(color: PoolUpColors.danger),
-              ),
-              child: const Text('Can\'t make it'),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

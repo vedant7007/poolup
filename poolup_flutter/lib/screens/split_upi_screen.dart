@@ -260,140 +260,406 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     final total = ride?.totalCost ?? 96.0;
     final people = s.participantCount ?? 2;
     final fuelCost = (total - toll).clamp(0.0, 9999.0);
+    final payee = s.counterpartyName ?? 'Sai Teja';
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: PoolUpColors.primaryGreenSoft,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              const Text(
-                'YOUR SHARE',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
-                  color: PoolUpColors.primaryGreenDark,
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _FadeIn(child: _AmountHero(split: s, payee: payee)),
+            const SizedBox(height: 16),
+            _FadeIn(
+              delay: 80,
+              child: _SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.receipt_long_rounded,
+                            size: 20, color: PoolUpColors.primaryGreen),
+                        SizedBox(width: 8),
+                        Text(
+                          'Transparent breakdown',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: _ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _Row('Distance', '${dist.toStringAsFixed(1)} km'),
+                    _Row('Vehicle mileage',
+                        '${mileage.toStringAsFixed(0)} km/l'),
+                    _Row('Petrol rate', '₹${petrol.toStringAsFixed(2)}/l'),
+                    _Row('Fuel cost', '₹${fuelCost.toStringAsFixed(2)}'),
+                    _Row('Toll', '₹${toll.toStringAsFixed(2)}'),
+                    _Row('Detour', '${detour.toStringAsFixed(1)} km'),
+                    const _DashedDivider(),
+                    _Row('Total ride cost', '₹${total.toStringAsFixed(2)}',
+                        bold: true),
+                    _Row('Shared among',
+                        '$people people (driver pays own share)'),
+                    _Row('Your share', '₹${s.amount.toStringAsFixed(2)}',
+                        bold: true, accent: true),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: PoolUpColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.verified_user_rounded,
+                              size: 16, color: _muted),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Cost-sharing only. PoolUp never adds a profit fare.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                '₹${s.amount.toStringAsFixed(0)}',
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      color: PoolUpColors.primaryGreenDark,
-                    ),
+            ),
+            if (kIsWeb) ...[
+              const SizedBox(height: 16),
+              _FadeIn(
+                delay: 160,
+                child: _SoftCard(
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: PoolUpColors.border),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: QrImageView(
+                          data: s.upiLink,
+                          version: QrVersions.auto,
+                          size: 160,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Scan with any UPI app',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '₹${s.amount.toStringAsFixed(2)} to $payee',
+                        style: const TextStyle(fontSize: 13, color: _muted),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Payable to ${s.counterpartyName ?? 'Sai Teja'} · ${s.status.name.toUpperCase()}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: PoolUpColors.primaryGreenDark,
+            ],
+            const SizedBox(height: 20),
+            _BigButton(
+              onPressed: _payWithUpi,
+              icon: Icons.qr_code_2_rounded,
+              label: 'Pay with UPI',
+            ),
+            const SizedBox(height: 12),
+            if (s.status == SplitStatus.unpaid)
+              _BigButton(
+                onPressed: _busy ? null : _markPaid,
+                icon: Icons.check_circle_outline_rounded,
+                label: 'I\'ve Paid',
+                outlined: true,
+              )
+            else if (s.status == SplitStatus.paidClaimed)
+              _BigButton(
+                onPressed: _busy ? null : _confirmReceived,
+                icon: Icons.task_alt_rounded,
+                label: 'Confirm Received (Driver)',
+                outlined: true,
+              ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                onPressed: _busy ? null : _openDisputeSheet,
+                icon: const Icon(Icons.flag_outlined,
+                    size: 18, color: PoolUpColors.danger),
+                label: const Text(
+                  'Raise dispute',
+                  style: TextStyle(color: PoolUpColors.danger),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _ink = Color(0xFF0F172A);
+const _body = Color(0xFF334155);
+const _muted = Color(0xFF64748B);
+
+class _SoftCard extends StatelessWidget {
+  final Widget child;
+
+  const _SoftCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F0F172A),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class _AmountHero extends StatelessWidget {
+  final Split split;
+  final String payee;
+
+  const _AmountHero({required this.split, required this.payee});
+
+  (String, IconData) get _status => switch (split.status) {
+        SplitStatus.unpaid => ('Unpaid', Icons.schedule_rounded),
+        SplitStatus.paidClaimed => ('Awaiting driver', Icons.hourglass_top_rounded),
+        SplitStatus.settled => ('Settled', Icons.check_circle_rounded),
+        SplitStatus.disputed => ('Disputed', Icons.flag_rounded),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon) = _status;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF16A34A), Color(0xFF0EA5E9)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3316A34A),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Your share',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xE6FFFFFF),
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0x33FFFFFF),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 14, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Transparent Breakdown',
-                    style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 12),
-                _Row('Distance', '${dist.toStringAsFixed(1)} km'),
-                _Row('Vehicle mileage', '${mileage.toStringAsFixed(0)} km/l'),
-                _Row('Petrol rate', '₹${petrol.toStringAsFixed(2)}/l'),
-                _Row('Fuel cost', '₹${fuelCost.toStringAsFixed(2)}'),
-                _Row('Toll', '₹${toll.toStringAsFixed(2)}'),
-                _Row('Detour', '${detour.toStringAsFixed(1)} km'),
-                const Divider(height: 18),
-                _Row('Total ride cost', '₹${total.toStringAsFixed(2)}',
-                    bold: true),
-                _Row('Shared among', '$people people (driver pays own share)'),
-                _Row('Your share', '₹${s.amount.toStringAsFixed(2)}',
-                    bold: true),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: PoolUpColors.background,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    'Cost-sharing only. PoolUp never adds a profit fare.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: PoolUpColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (kIsWeb) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  QrImageView(
-                    data: s.upiLink,
-                    version: QrVersions.auto,
-                    size: 160,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Scan with any UPI app',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: PoolUpColors.textSecondary,
-                    ),
-                  ),
-                ],
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '₹${split.amount.toStringAsFixed(0)}',
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                height: 1.1,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.account_circle_rounded,
+                  size: 18, color: Color(0xE6FFFFFF)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Payable to $payee',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xE6FFFFFF),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
-        const SizedBox(height: 18),
-        ElevatedButton.icon(
-          onPressed: _payWithUpi,
-          icon: const Icon(Icons.qr_code_2_rounded),
-          label: const Text('Pay with UPI'),
-        ),
-        const SizedBox(height: 10),
-        if (s.status == SplitStatus.unpaid)
-          OutlinedButton(
-            onPressed: _busy ? null : _markPaid,
-            child: const Text('I\'ve Paid'),
-          )
-        else if (s.status == SplitStatus.paidClaimed)
-          OutlinedButton(
-            onPressed: _busy ? null : _confirmReceived,
-            child: const Text('Confirm Received (Driver)'),
+      ),
+    );
+  }
+}
+
+class _DashedDivider extends StatelessWidget {
+  const _DashedDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final count = (c.maxWidth / 8).floor();
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(
+              count,
+              (_) => const SizedBox(
+                width: 4,
+                height: 1,
+                child: ColoredBox(color: PoolUpColors.border),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BigButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final IconData icon;
+  final String label;
+  final bool outlined;
+
+  const _BigButton({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+    this.outlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const text = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: outlined
+          ? OutlinedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: PoolUpColors.primaryGreenDark,
+                side: const BorderSide(
+                    color: PoolUpColors.primaryGreen, width: 1.5),
+                shape: shape,
+                textStyle: text,
+              ),
+            )
+          : ElevatedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: PoolUpColors.primaryGreen,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: shape,
+                textStyle: text,
+              ),
+            ),
+    );
+  }
+}
+
+class _FadeIn extends StatelessWidget {
+  final Widget child;
+  final int delay;
+
+  const _FadeIn({required this.child, this.delay = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = 450 + delay;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      child: child,
+      builder: (context, v, child) {
+        // Hold for `delay` ms, then ease in over the remaining 450 ms.
+        final t = Curves.easeOutCubic
+            .transform(((v * total - delay) / 450).clamp(0.0, 1.0));
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 16 * (1 - t)),
+            child: child,
           ),
-        const SizedBox(height: 10),
-        TextButton(
-          onPressed: _busy ? null : _openDisputeSheet,
-          child: const Text(
-            'Raise Dispute',
-            style: TextStyle(color: PoolUpColors.danger),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -402,28 +668,38 @@ class _Row extends StatelessWidget {
   final String label;
   final String value;
   final bool bold;
+  final bool accent;
 
-  const _Row(this.label, this.value, {this.bold = false});
+  const _Row(this.label, this.value, {this.bold = false, this.accent = false});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-              color: bold ? PoolUpColors.textPrimary : PoolUpColors.textSecondary,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+                color: bold ? _ink : _body,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
-              color: PoolUpColors.textPrimary,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: accent ? 16 : 14,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                color: accent ? PoolUpColors.primaryGreenDark : _ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
