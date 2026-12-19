@@ -33,7 +33,7 @@
   <header class="nav" data-t="nav">
     <a class="brand" href="#story"><img class="markImg" src="assets/logo.png" alt="" width="40" height="40">PoolUp</a>
     <nav class="navLinks" aria-label="Sections">
-      <a href="#film">Film</a><a href="#rider">Demo</a><a href="#features">Features</a><a href="#impact">Impact</a>
+      <a href="#rider">Demo</a><a href="#ridenow">Ride now</a><a href="#safety">Safety</a><a href="#rewards">Rewards</a><a href="#impact">Impact</a>
     </nav>
   </header>
   <div class="navRight">
@@ -529,6 +529,147 @@
     </section>
     <!-- ===== /rewards ===== -->
 
+    <!-- ===== live pool: ride now ===== -->
+    <section id="ridenow" data-act="ridenow" data-label="Ride now" class="act night actFlow">
+      <div class="flow lp">
+        <header class="cueHead">
+          <p class="cueKicker mono">Live pooling</p>
+          <h2 class="cueTitle">Missed your bus? Ride now.</h2>
+          <p class="cueLede">No plan made the night before? Tap once. People already driving your way see you in seconds, and if nobody can, PoolUp tells you the cheapest public option.</p>
+        </header>
+
+        <div class="lpGrid">
+          <ol class="lpSteps" data-reveal>
+            <li>
+              <span class="lpTime mono">8:20 AM</span>
+              <h3>The bus is gone.</h3>
+              <p>You are at Jeedimetla, class starts at 9:00 and the next bus is 25 minutes away.</p>
+            </li>
+            <li>
+              <span class="lpTime mono">8:21 AM</span>
+              <h3>Tap Ride now.</h3>
+              <p>Drivers already on your road, within 3 km and leaving in the next 30 minutes, get your request. Nobody has to detour across town.</p>
+            </li>
+            <li>
+              <span class="lpTime mono">8:24 AM</span>
+              <h3>First to accept picks you up.</h3>
+              <p>You see the driver card and the cost share up front. No driver free? You get the nearest Hyderabad Metro or TSRTC bus, with the approximate cost.</p>
+            </li>
+          </ol>
+
+          <div class="lpVis" data-reveal>
+            <div class="lpMap">
+              <svg class="lpSvg" viewBox="0 0 520 320" role="img" aria-label="Map: your pin on the main road, two drivers approaching, one accepts">
+                <rect class="lpBg" x="0" y="0" width="520" height="320" />
+                <g class="lpStreets">
+                  <path d="M0 70h520M0 270h520M90 0v320M190 0v320M430 0v320M0 130h330M0 15h520" />
+                </g>
+                <circle class="lpRadius" cx="300" cy="200" r="132" />
+                <path class="lpRoad" d="M-20 200H540M330 -20V200" />
+                <path class="lpDash" d="M-20 200H540M330 -20V200" />
+                <g class="lpPing"><circle cx="300" cy="200" r="16" /></g>
+                <g class="lpPin">
+                  <circle cx="300" cy="200" r="11" />
+                  <circle class="lpPinDot" cx="300" cy="200" r="4" />
+                </g>
+                <text class="lpTxt" x="300" y="244" text-anchor="middle">You</text>
+                <text class="lpTxt lpTxtM" x="168" y="96">3 km</text>
+                <g class="lpCar lpCarA"><g transform="translate(226 200)"><rect class="lpBody" x="-17" y="-9" width="34" height="18" rx="5" /><rect class="lpGlass" x="5" y="-6" width="7" height="12" rx="2" /></g></g>
+                <g class="lpCar lpCarB"><g transform="translate(408 200) rotate(180)"><rect class="lpBody" x="-17" y="-9" width="34" height="18" rx="5" /><rect class="lpGlass" x="5" y="-6" width="7" height="12" rx="2" /></g></g>
+                <g class="lpCar lpCarC"><g transform="translate(330 104) rotate(90)"><rect class="lpBody" x="-17" y="-9" width="34" height="18" rx="5" /><rect class="lpGlass" x="5" y="-6" width="7" height="12" rx="2" /></g></g>
+                <g class="lpTag"><rect x="166" y="150" width="120" height="30" rx="15" /><text x="226" y="170" text-anchor="middle">Accepted</text></g>
+              </svg>
+              <ul class="lpDrivers">
+                <li class="on"><i aria-hidden="true"></i><span>Arjun, Swift</span><b class="mono">1.2 km · 8:28</b><em class="mono">Accepted</em></li>
+                <li><i aria-hidden="true"></i><span>Meera, Activa</span><b class="mono">2.1 km · 8:35</b></li>
+                <li><i aria-hidden="true"></i><span>Kiran, i20</span><b class="mono">2.8 km · 8:40</b></li>
+              </ul>
+            </div>
+            <div class="lpFall">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3" /><path d="M5 11h14M9 14h.01M15 14h.01M8 21l2-4m6 4-2-4" /></svg>
+              <p><span class="mono">If no one accepts</span><b>Metro: Balanagar to Ameerpet, about ₹35</b><small>Or TSRTC city bus, about ₹25. Approximate, shown as such in the app.</small></p>
+            </div>
+          </div>
+        </div>
+        <p class="lpPlan" data-reveal><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4m8-4v4" /></svg>Planning ahead instead? Schedule one-off trips too, like the airport on Saturday, and PoolUp finds who is going that way.</p>
+      </div>
+    </section>
+
+    <!-- ===== safety ===== -->
+    <section id="safety" data-act="safety" data-label="Safety" class="act day actFlow">
+      <div class="flow sf">
+        <header class="cueHead">
+          <p class="cueKicker mono">Safety</p>
+          <h2 class="cueTitle">Safety, built in.</h2>
+          <p class="cueLede">Not a settings page you have to find. Every ride starts with a check-in and ends with everyone home.</p>
+        </header>
+        <ul class="sfGrid" data-reveal>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" /><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" /></svg>
+            <h3>PIN check-in</h3><p>Riders board with the driver's daily PIN. No PIN, no ride on record, so no fake rides.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6L12 3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
+            <h3>Verified only</h3><p>Pool only with people verified by a college or office email.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3" /><circle cx="16.5" cy="8" r="3" /><path d="M2.5 20a5.5 5.5 0 0 1 11 0M12 20a4.5 4.5 0 0 1 9 0" /></svg>
+            <h3>Women-only crews</h3><p>Women can choose crews and live requests that only match other women.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5l3 2" /></svg>
+            <h3>SOS, hold 2 s</h3><p>Hold for two seconds to call <span class="mono sfNum">112</span> <span class="mono sfNum">100</span> or <span class="mono sfNum">1091</span> and alert your contacts.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></svg>
+            <h3>Live trip share</h3><p>Send family a live link: who you are with, the route and the ETA, until you arrive.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16a8.5 8.5 0 1 1 17 0" /><path d="m12 16 4-5" /><path d="M7 20h10" /></svg>
+            <h3>Speed alerts, driver card</h3><p>An alert over 80 km/h. Before you board you see the plate, licence check and rating.</p>
+          </li>
+        </ul>
+        <p class="sfNight" data-reveal><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg><span><b>Night rule.</b> After 9 PM, live requests go to verified people only, by default.</span></p>
+      </div>
+    </section>
+
+    <!-- ===== voice ===== -->
+    <section id="voice" data-act="voice" data-label="Voice" class="act night actFlow">
+      <div class="flow vc">
+        <div class="vcGrid">
+          <header class="cueHead">
+            <p class="cueKicker mono">Voice</p>
+            <h2 class="cueTitle">Talk to PoolUp.</h2>
+            <p class="cueLede">Not everyone wants to open an app at 10 PM. So PoolUp calls, in the language you speak at home.</p>
+            <ul class="vcList">
+              <li><b>Reminder call the night before</b><span>In Telugu, Hindi or English, for tomorrow's ride.</span></li>
+              <li><b>Answer by voice</b><span>Say <q lang="te">avunu</q>, <q lang="hi">haan</q> or <q>yes</q> and your seat is confirmed. Say no and a backup rider gets it.</span></li>
+              <li><b>Voice assistant in the app</b><span><q>I missed my bus.</q> <q>How much did I save?</q> Ask, and it answers or starts a ride.</span></li>
+            </ul>
+          </header>
+
+          <div class="vcCall" data-reveal>
+            <div class="vcTop">
+              <span class="vcAv" aria-hidden="true">P</span>
+              <p><b>PoolUp</b><span class="mono">Reminder call · 9:00 PM</span></p>
+              <span class="vcLive mono"><i aria-hidden="true"></i>Live</span>
+            </div>
+            <div class="vcWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <ul class="vcLines">
+              <li><span class="mono">Telugu</span><p lang="te">రేపు 8:30కి రైడ్ ఉంది. వస్తున్నారా?</p></li>
+              <li><span class="mono">Hindi</span><p lang="hi">कल 8:30 बजे राइड है. आ रहे हैं?</p></li>
+              <li><span class="mono">English</span><p lang="en">Your ride is at 8:30 tomorrow. Coming?</p></li>
+            </ul>
+            <div class="vcReply">
+              <span class="vcSaid"><span class="mono">Rider said</span><b lang="te">"avunu"</b></span>
+              <span class="vcOk mono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>Seat confirmed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
     <section id="features" data-act="features" data-label="Features" data-cue="06" class="act day" style="--acth:220vh">
       <div class="stage stageFeat">
         <header class="cueHead">
@@ -577,20 +718,6 @@
           <li><span class="proofN" data-k="co2SavedKg" data-suf=" kg">0</span><span class="proofT">CO₂ kept out of the air</span></li>
           <li><span class="proofN" data-k="carTripsAvoided">0</span><span class="proofT">car trips avoided</span></li>
         </ul>
-        <div class="calc" data-reveal>
-          <div class="calcIn">
-            <h3 class="formulaH mono">Your savings</h3>
-            <label class="field"><span>One-way distance</span><output data-t="kmOut">15 km</output><input type="range" min="3" max="40" value="15" data-t="km" aria-label="One-way distance in km"></label>
-            <label class="field"><span>People in the car</span><output data-t="pplOut">3</output><input type="range" min="2" max="4" value="3" data-t="ppl" aria-label="People in the car"></label>
-            <label class="field"><span>Mileage</span><output data-t="mileOut">15 km/l</output><input type="range" min="8" max="25" value="15" data-t="mile" aria-label="Car mileage in km per litre"></label>
-          </div>
-          <div class="calcOut">
-            <p><b data-t="perMonth">₹0</b><span>saved each month, per person</span></p>
-            <p><b data-t="perYear">₹0</b><span>a year</span></p>
-            <p><b data-t="co2Year">0 kg</b><span>CO₂ a year, per car left at home</span></p>
-            <p class="calcNote mono">Petrol ₹115.69/l · 0.116 kg CO₂/km · 20 days a month</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -616,11 +743,11 @@
       <div class="stage stageFinal">
         <div class="spot" aria-hidden="true"></div>
         <ul class="bow" data-t="bow">
-          <li>Seat filled.</li><li>Fuel split.</li><li>PIN checked.</li><li>Streak kept.</li><li>Air a little cleaner.</li>
+          <li>Seat filled.</li><li>Fuel split.</li><li>PIN checked.</li><li>Everyone home.</li><li>Air a little cleaner.</li>
         </ul>
         <div class="finalMsg" data-t="finalMsg">
           <h2 class="finalT">Ride together.<br>Hyderabad <span class="accent">breathes.</span></h2>
-          <p class="finalS">Join your college or office crew in under a minute. Built for SDG 11: more people per car, fewer cars per road.</p>
+          <p class="finalS">Join your college or office crew in under a minute. Missed the bus? Ride now with someone already on your road, with PIN check-in, SOS and live trip share on every ride. Built for SDG 11: more people per car, fewer cars per road.</p>
         </div>
         <div class="ctaRow" data-t="cta">
           <a class="btn btnLime btnLg" href="https://poolup.serverpod.space">Sign up free <span aria-hidden="true">→</span></a>

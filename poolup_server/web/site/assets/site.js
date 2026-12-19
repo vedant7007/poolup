@@ -1063,26 +1063,6 @@
       var el = one("impact");
       if (el && el.hasAttribute("data-in")) countUp();
     });
-
-  /* ----- savings calculator ----- */
-  var PETROL = 115.69;
-  var CO2_PER_KM = 0.116;
-  var km = one("km"), ppl = one("ppl"), mile = one("mile");
-  function calc() {
-    var d = +km.value * 2;
-    var p = +ppl.value;
-    var m = +mile.value;
-    var daily = (d / m) * PETROL;
-    var saved = daily - daily / p;
-    one("kmOut").textContent = km.value + " km";
-    one("pplOut").textContent = p;
-    one("mileOut").textContent = m + " km/l";
-    one("perMonth").textContent = "₹" + fmt(saved * 20);
-    one("perYear").textContent = "₹" + fmt(saved * 240);
-    one("co2Year").textContent = fmt(d * CO2_PER_KM * 240) + " kg";
-  }
-  [km, ppl, mile].forEach(function (el) { el.addEventListener("input", calc); });
-  calc();
 })();
 
 /* ===== rewards: savings calculator (cost-sharing only) ===== */

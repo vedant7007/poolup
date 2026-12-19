@@ -2623,72 +2623,6 @@ main:focus {
   color: var(--muted);
 }
 
-.calc {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1rem, 4vw, 4rem);
-  margin-top: clamp(3rem, 8vh, 5rem);
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-  border-radius: 28px;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.field {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.6rem;
-  margin-bottom: 1.4rem;
-  color: var(--muted);
-}
-
-.field output {
-  color: var(--night-fg);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.field input {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 28px;
-  margin: 0;
-  accent-color: #8fd400;
-  cursor: pointer;
-}
-
-.calcOut {
-  display: grid;
-  gap: 1rem;
-  align-content: center;
-}
-
-.calcOut p {
-  display: flex;
-  flex-direction: column;
-}
-
-.calcOut b {
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.calcOut p:first-child b {
-  color: var(--accent-text);
-}
-
-.calcOut span {
-  color: var(--muted);
-}
-
-.calcNote {
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-
 .trust {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2990,7 +2924,6 @@ main:focus {
   .badge {
     width: 13rem;
   }
-  .calc,
   .trust {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4514,3 +4447,664 @@ main:focus {
   }
 }
 /* ===== /rewards ===== */
+
+/* ===== live pool, safety, voice ===== */
+
+:is(.lp, .sf, .vc) svg:not(.lpSvg) {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.lp, .sf, .vc) .cueTitle {
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  letter-spacing: -0.04em;
+}
+
+/* live pool */
+
+.lpGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.lpSteps {
+  display: grid;
+  gap: 0;
+  counter-reset: lp;
+}
+
+.lpSteps li {
+  position: relative;
+  padding: 1.25rem 0 1.4rem 1.6rem;
+  border-left: 1.5px solid var(--line);
+}
+
+.lpSteps li::before {
+  content: "";
+  position: absolute;
+  top: 1.55rem;
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+
+.lpSteps li:last-child::before {
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px var(--lime);
+}
+
+.lpTime {
+  color: var(--accent-text);
+}
+
+.lpSteps h3 {
+  margin: 0.35rem 0 0.4rem;
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.lpSteps p {
+  max-width: 30rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.lpVis {
+  display: grid;
+  gap: 1rem;
+}
+
+.lpMap {
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.lpSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lpBg {
+  fill: var(--card-2);
+}
+
+.lpStreets path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 6;
+}
+
+.lpRadius {
+  fill: color-mix(in srgb, var(--lime) 7%, transparent);
+  stroke: var(--accent-text);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 6;
+  opacity: 0.8;
+}
+
+.lpRoad {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 45%, var(--card-2));
+  stroke-width: 22;
+}
+
+.lpDash {
+  fill: none;
+  stroke: var(--card-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 10;
+}
+
+.lpPin circle {
+  fill: var(--night-fg);
+}
+
+.lpPin .lpPinDot {
+  fill: var(--lime);
+}
+
+.lpPing circle {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.lpTxt {
+  fill: var(--night-fg);
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lpTxtM {
+  fill: var(--accent-text);
+}
+
+.lpBody {
+  fill: var(--muted);
+}
+
+.lpGlass {
+  fill: var(--card-2);
+  opacity: 0.85;
+}
+
+.lpCarA .lpBody {
+  fill: var(--lime);
+}
+
+.lpTag rect {
+  fill: var(--lime);
+}
+
+.lpTag text {
+  fill: var(--on-lime);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lpVis[data-in] .lpCarA {
+  animation: lpInA 2.6s var(--ease) both;
+}
+
+.lpVis[data-in] .lpCarB {
+  animation: lpInB 3.2s var(--ease) both;
+}
+
+.lpVis[data-in] .lpCarC {
+  animation: lpInC 3s var(--ease) both;
+}
+
+.lpVis[data-in] .lpCarA .lpBody {
+  animation: lpLime 0.5s 2.6s var(--ease) both;
+}
+
+.lpVis[data-in] .lpTag {
+  animation: lpTagIn 0.6s 2.8s var(--ease) both;
+}
+
+.lpVis[data-in] .lpPing circle {
+  animation: lpPing 2.4s 0.4s ease-out 3;
+}
+
+@keyframes lpInA {
+  from {
+    transform: translateX(-190px);
+  }
+}
+
+@keyframes lpInB {
+  from {
+    transform: translateX(150px);
+  }
+}
+
+@keyframes lpInC {
+  from {
+    transform: translateY(-130px);
+  }
+}
+
+@keyframes lpLime {
+  from {
+    fill: var(--muted);
+  }
+}
+
+@keyframes lpTagIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes lpPing {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+.lpDrivers {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.lpDrivers li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem clamp(1rem, 2vw, 1.4rem);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.lpDrivers li:first-child {
+  border-top: 0;
+}
+
+.lpDrivers i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+
+.lpDrivers li.on {
+  color: var(--night-fg);
+}
+
+.lpDrivers li.on i {
+  background: var(--lime);
+}
+
+.lpDrivers b {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.lpDrivers em {
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--r-pill);
+  background: var(--lime);
+  color: var(--on-lime);
+  font-style: normal;
+  font-size: 0.65rem;
+}
+
+.lpFall {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1rem clamp(1rem, 2vw, 1.4rem);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.lpFall svg {
+  margin-top: 0.15rem;
+  color: var(--accent-text);
+}
+
+.lpFall p {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.lpFall .mono {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.lpFall b {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.lpFall small {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lpPlan {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.lpPlan svg {
+  color: var(--accent-text);
+}
+
+/* safety */
+
+.sfGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.sfGrid li {
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.sf .sfGrid svg {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lime) 16%, var(--card));
+  color: var(--accent-text);
+}
+
+.sfGrid h3 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.sfGrid p {
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sfNum {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: var(--card-2);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--day-fg);
+  letter-spacing: 0.06em;
+}
+
+.sfNight {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 1rem clamp(1.1rem, 2vw, 1.5rem);
+  border-radius: var(--r-card);
+  background: var(--night-fg);
+  color: var(--night);
+  line-height: 1.45;
+}
+
+.sfNight svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.sfNight b {
+  font-weight: 600;
+}
+
+/* voice */
+
+.vcGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.vcList {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.vcList li {
+  display: grid;
+  gap: 0.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.vcList b {
+  font-weight: 500;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.vcList span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.vcList q {
+  color: var(--night-fg);
+  quotes: "\201C" "\201D";
+}
+
+.vcCall {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.vcTop {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.vcAv {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--on-lime);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.vcTop p {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+}
+
+.vcTop p b {
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+.vcTop p .mono {
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.vcLive {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: 0.65rem;
+}
+
+.vcLive i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vcWave {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  align-items: center;
+  height: 56px;
+  padding: 0 0.25rem;
+}
+
+.vcWave i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent-text);
+  opacity: 0.85;
+  transform: scaleY(var(--s, 0.4));
+  transform-origin: center;
+}
+
+.vcCall[data-in] .vcWave i {
+  animation: vcWave 1.6s ease-in-out infinite;
+}
+
+.vcWave i:nth-child(3n) { --s: 0.7; animation-delay: -0.4s !important; }
+.vcWave i:nth-child(3n + 1) { --s: 0.35; animation-delay: -0.9s !important; }
+.vcWave i:nth-child(4n) { --s: 0.9; animation-delay: -1.2s !important; }
+.vcWave i:nth-child(5n) { --s: 0.55; animation-delay: -0.2s !important; }
+
+@keyframes vcWave {
+  0%,
+  100% {
+    transform: scaleY(0.18);
+  }
+  50% {
+    transform: scaleY(var(--s, 0.4));
+  }
+}
+
+.vcLines {
+  display: grid;
+}
+
+.vcLines li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.vcLines .mono {
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.vcLines p {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.45;
+}
+
+.vcReply {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.vcSaid {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.vcSaid .mono {
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.vcSaid b {
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+.vcOk {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--r-pill);
+  background: var(--lime);
+  color: var(--on-lime);
+  font-size: 0.65rem;
+}
+
+.vcOk svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 2.2 !important;
+}
+
+@media (max-width: 1000px) {
+  .lpGrid,
+  .vcGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sfGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sfGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lpDrivers li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .lpDrivers em {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .vcLines li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lpVis[data-in] :is(.lpCarA, .lpCarB, .lpCarC, .lpTag, .lpBody),
+  .lpVis[data-in] .lpPing circle,
+  .vcCall[data-in] .vcWave i {
+    animation: none;
+  }
+}
+
+:root[data-mode="poster"] :is(.lpCar, .lpTag, .lpBody, .lpPing circle, .vcWave i) {
+  animation: none !important;
+}
+/* ===== /live pool, safety, voice ===== */
