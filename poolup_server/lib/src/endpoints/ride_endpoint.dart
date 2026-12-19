@@ -373,6 +373,12 @@ class RideEndpoint extends Endpoint {
     );
   }
 
+  Future<Ride> getRide(Session session, int rideId) async {
+    final ride = await Ride.db.findById(session, rideId);
+    if (ride == null) throw notFound('Ride not found');
+    return ride;
+  }
+
   /// Members of a ride with their live status.
   Future<List<RideMember>> members(Session session, int rideId) =>
       RideMember.db.find(

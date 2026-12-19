@@ -220,6 +220,12 @@ class CrewEndpoint extends Endpoint {
     return true;
   }
 
+  Future<Crew> getCrew(Session session, int crewId) async {
+    final crew = await Crew.db.findById(session, crewId);
+    if (crew == null) throw notFound('Crew not found');
+    return crew;
+  }
+
   static Future<Crew> _activeCrew(Session session, int crewId) async {
     final crew = await Crew.db.findById(session, crewId);
     if (crew == null || !crew.active) throw notFound('Crew not found');

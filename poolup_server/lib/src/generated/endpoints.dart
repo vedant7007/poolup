@@ -264,6 +264,42 @@ class Endpoints extends _is.EndpointDispatch {
                     params['rider'],
                   ),
         ),
+        'getRider': _is.MethodConnector(
+          name: 'getRider',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['auth'] as _iyggisn2.AuthEndpoint).getRider(
+                session,
+                params['riderId'],
+              ),
+        ),
+        'getOrg': _is.MethodConnector(
+          name: 'getOrg',
+          params: {
+            'orgId': _is.ParameterDescription(
+              name: 'orgId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['auth'] as _iyggisn2.AuthEndpoint).getOrg(
+                session,
+                params['orgId'],
+              ),
+        ),
       },
     );
     connectors['crew'] = _is.EndpointConnector(
@@ -436,6 +472,24 @@ class Endpoints extends _is.EndpointDispatch {
                     params['crewId'],
                     params['riderId'],
                   ),
+        ),
+        'getCrew': _is.MethodConnector(
+          name: 'getCrew',
+          params: {
+            'crewId': _is.ParameterDescription(
+              name: 'crewId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['crew'] as _i9rf49bq.CrewEndpoint).getCrew(
+                session,
+                params['crewId'],
+              ),
         ),
       },
     );
@@ -795,6 +849,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['riderId'],
                   ),
         ),
+        'getSplit': _is.MethodConnector(
+          name: 'getSplit',
+          params: {
+            'splitId': _is.ParameterDescription(
+              name: 'splitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['payment'] as _i529mnhp.PaymentEndpoint).getSplit(
+                    session,
+                    params['splitId'],
+                  ),
+        ),
       },
     );
     connectors['plan'] = _is.EndpointConnector(
@@ -1113,6 +1186,24 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).history(
                 session,
                 params['riderId'],
+              ),
+        ),
+        'getRide': _is.MethodConnector(
+          name: 'getRide',
+          params: {
+            'rideId': _is.ParameterDescription(
+              name: 'rideId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ride'] as _irslfrr6.RideEndpoint).getRide(
+                session,
+                params['rideId'],
               ),
         ),
         'members': _is.MethodConnector(

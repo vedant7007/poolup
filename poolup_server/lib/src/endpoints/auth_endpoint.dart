@@ -168,6 +168,15 @@ class AuthEndpoint extends Endpoint {
     );
   }
 
+  Future<Rider> getRider(Session session, int riderId) =>
+      _rider(session, riderId);
+
+  Future<Org> getOrg(Session session, int orgId) async {
+    final org = await Org.db.findById(session, orgId);
+    if (org == null) throw notFound('Organisation not found');
+    return org;
+  }
+
   static Future<Rider> _rider(Session session, int id) async {
     final r = await Rider.db.findById(session, id);
     if (r == null) throw notFound('Rider $id not found');

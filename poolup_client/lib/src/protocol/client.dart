@@ -141,6 +141,20 @@ class EndpointAuth extends _isc.EndpointRef {
         'updateProfile',
         {'rider': rider},
       );
+
+  _ida.Future<_igizvojt.Rider> getRider(int riderId) =>
+      caller.callServerEndpoint<_igizvojt.Rider>(
+        'auth',
+        'getRider',
+        {'riderId': riderId},
+      );
+
+  _ida.Future<_ia2uuooz.Org> getOrg(int orgId) =>
+      caller.callServerEndpoint<_ia2uuooz.Org>(
+        'auth',
+        'getOrg',
+        {'orgId': orgId},
+      );
 }
 
 /// A crew is one driver's offering plan plus the riders who joined it.
@@ -229,6 +243,13 @@ class EndpointCrew extends _isc.EndpointRef {
       'riderId': riderId,
     },
   );
+
+  _ida.Future<_igshvjrx.Crew> getCrew(int crewId) =>
+      caller.callServerEndpoint<_igshvjrx.Crew>(
+        'crew',
+        'getCrew',
+        {'crewId': crewId},
+      );
 }
 
 /// PoolPoints, badges, quests, leaderboards, rewards and impact
@@ -412,6 +433,13 @@ class EndpointPayment extends _isc.EndpointRef {
         'myDisputes',
         {'riderId': riderId},
       );
+
+  _ida.Future<_i593yfo8.Split> getSplit(int splitId) =>
+      caller.callServerEndpoint<_i593yfo8.Split>(
+        'payment',
+        'getSplit',
+        {'splitId': splitId},
+      );
 }
 
 /// Commute plans (offer or seek a seat) and matching.
@@ -574,6 +602,13 @@ class EndpointRide extends _isc.EndpointRef {
         'ride',
         'history',
         {'riderId': riderId},
+      );
+
+  _ida.Future<_idum5y8f.Ride> getRide(int rideId) =>
+      caller.callServerEndpoint<_idum5y8f.Ride>(
+        'ride',
+        'getRide',
+        {'rideId': rideId},
       );
 
   /// Members of a ride with their live status.

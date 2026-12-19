@@ -195,6 +195,9 @@ class PaymentEndpoint extends Endpoint {
     );
   }
 
+  Future<Split> getSplit(Session session, int splitId) =>
+      _split(session, splitId);
+
   Future<Split> _split(Session session, int splitId) async {
     final split = await Split.db.findById(session, splitId);
     if (split == null) throw notFound('Split $splitId not found');

@@ -8,6 +8,8 @@ auth:
   - listOrgs:
   - verifyOrgEmail:
   - updateProfile:
+  - getRider:
+  - getOrg:
 crew:
   - createCrew:
   - requestJoin:
@@ -16,6 +18,7 @@ crew:
   - myCrew:
   - crewMembers:
   - leaveCrew:
+  - getCrew:
 game:
   - points:
   - badges:
@@ -35,6 +38,7 @@ payment:
   - raiseDispute:
   - respondDispute:
   - myDisputes:
+  - getSplit:
 plan:
   - savePlan:
   - myPlans:
@@ -50,6 +54,7 @@ ride:
   - cancel:
   - markNoShow:
   - history:
+  - getRide:
   - members:
 voice:
   - remindersForTomorrow:
