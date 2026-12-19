@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'client.dart';
 import 'data/errors.dart';
+import 'providers/app_providers.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -19,11 +20,39 @@ Future<void> main() async {
   try {
     await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 4));
   } catch (_) {}
+  final container = ProviderContainer(
+    // Show the error state instead of retrying failed loads forever.
+    retry: (_, _) => null,
+    observers: [_SessionGuard()],
+  );
   PlatformDispatcher.instance.onError = (e, _) {
-    showError(e);
+    if (isRiderGone(e)) {
+      container.read(sessionProvider.notifier).expire();
+    } else {
+      showError(e);
+    }
     return true;
   };
-  runApp(const ProviderScope(child: PoolUpApp()));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const PoolUpApp(),
+    ),
+  );
+}
+
+/// Any load that fails with "Rider not found" ends the stale session.
+final class _SessionGuard extends ProviderObserver {
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    if (isRiderGone(error)) {
+      context.container.read(sessionProvider.notifier).expire();
+    }
+  }
 }
 
 class PoolUpApp extends ConsumerWidget {
