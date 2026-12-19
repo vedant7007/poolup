@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../design/glyphs.dart';
 import '../design/metro.dart';
+import '../features/tour/tour_target.dart';
 import '../models/models.dart' as m;
 import '../providers/app_providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -64,8 +65,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final email = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: M.surface,
-        title: Text('Verify org email', style: heading(18)),
+        title: const Text('Verify org email'),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.emailAddress,
@@ -74,11 +74,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancel', style: heading(14, color: M.textMuted)),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-            child: Text('Verify', style: heading(14, color: M.limeInk)),
+            child: const Text('Verify'),
           ),
         ],
       ),
@@ -102,17 +102,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: M.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 24,
+            Gap.screen,
+            Gap.s24,
+            Gap.screen,
+            MediaQuery.of(ctx).viewInsets.bottom + Gap.s24,
           ),
           child: Form(
             key: formKey,
@@ -120,8 +116,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Profile settings', style: heading(22)),
-                const SizedBox(height: 14),
+                Text('Profile settings', style: AppText.title(ctx)),
+                const SizedBox(height: Gap.s16),
                 TextFormField(
                   controller: upiCtrl,
                   decoration: const InputDecoration(
@@ -135,34 +131,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
-                Text('VEHICLE', style: overline()),
-                const SizedBox(height: 8),
+                const SizedBox(height: Gap.s16),
+                Text('Vehicle', style: AppText.label(ctx)),
+                const SizedBox(height: Gap.s8),
                 Wrap(
-                  spacing: 8,
+                  spacing: Gap.s8,
+                  runSpacing: Gap.s8,
                   children: m.VehicleType.values.map((v) {
                     return ChoiceChip(
-                      label: Text(v.name.toUpperCase()),
+                      label: Text(
+                        '${v.name[0].toUpperCase()}${v.name.substring(1)}',
+                      ),
                       selected: vehicle == v,
-                      selectedColor: M.primaryGreen,
-                      labelStyle: overline(
-                        color: vehicle == v ? M.onLime : M.textMuted,
+                      showCheckmark: false,
+                      selectedColor: M.primaryGreenSoft,
+                      side: BorderSide(
+                        color: vehicle == v ? M.primaryInk : M.cardBorder,
+                      ),
+                      labelStyle: AppText.label(ctx).copyWith(
+                        color: vehicle == v ? M.primaryInk : M.secondary,
+                        fontWeight: FontWeight.w600,
                       ),
                       onSelected: (_) => setModalState(() => vehicle = v),
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: Gap.s8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Women-only pooling', style: heading(15)),
+                  title: Text('Women-only pooling', style: AppText.body(ctx)),
                   value: womenOnly,
-                  activeThumbColor: M.onLime,
-                  activeTrackColor: M.primaryGreen,
+                  activeThumbColor: M.onPrimary,
+                  activeTrackColor: M.primary,
                   onChanged: (v) => setModalState(() => womenOnly = v),
                 ),
-                const SizedBox(height: 14),
-                LimeButton(
+                const SizedBox(height: Gap.s16),
+                PrimaryButton(
                   label: 'Save settings',
                   onPressed: () {
                     if (formKey.currentState?.validate() ?? false) {
@@ -196,17 +200,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: M.surface,
         icon: GlyphBadge(b.icon, size: 56),
-        title: Text(b.title, style: heading(18)),
+        title: Text(b.title),
         content: Text(
           '${b.description}\n\nRequirement: ${b.requirement ?? 'Complete rides'}',
-          style: heading(14, color: M.textMuted),
+          style: AppText.body(ctx).copyWith(color: M.secondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Close', style: heading(14, color: M.limeInk)),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -220,17 +223,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Text('Profile', style: heading(20)),
+        title: const Text('Profile'),
         actions: [
           IconButton(
             tooltip: 'Admin metrics',
-            icon: Icon(Icons.analytics_outlined, color: M.textMuted),
+            icon: Icon(Icons.analytics_outlined, color: M.secondary),
             onPressed: () => context.push('/admin'),
           ),
+          const SizedBox(width: Gap.s8),
         ],
       ),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: dashAsync.when(
           loading: () => const DashboardSkeleton(),
@@ -246,53 +250,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             );
             final earnedCodes = _earned.map((e) => e.badgeCode).toSet();
             final relColor = r.reliability >= 80
-                ? M.limeInk
+                ? M.primaryInk
                 : r.reliability >= 50
                 ? M.streakOrange
                 : M.danger;
+            final orgName =
+                ref
+                    .watch(orgsProvider)
+                    .value
+                    ?.where((o) => o.id == r.orgId)
+                    .firstOrNull
+                    ?.name ??
+                'Your organisation';
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+              padding: const EdgeInsets.fromLTRB(
+                Gap.screen,
+                Gap.s8,
+                Gap.screen,
+                Gap.s32,
+              ),
               children: [
                 // Header
                 Enter(
-                  child: HairCard(
-                    glow: true,
+                  child: AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            SizedBox(
-                              width: 76,
-                              height: 76,
-                              child: CustomPaint(
-                                painter: _ArcPainter(
-                                  progress: tierProgress,
-                                  color: M.limeInk,
-                                  stroke: 4,
-                                ),
-                                child: Center(
-                                  child: Container(
-                                    width: 60,
-                                    height: 60,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: M.raised,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Text(
-                                      _initials(r.name),
-                                      style: displayStyle(
-                                        20,
-                                        color: M.limeInk,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
+                            AvatarInitials(r.name, size: 64),
+                            const SizedBox(width: Gap.s16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,12 +289,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     r.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: heading(22),
+                                    style: AppText.title(context),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: Gap.s4),
                                   Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
+                                    spacing: Gap.s8,
+                                    runSpacing: Gap.s4,
                                     crossAxisAlignment:
                                         WrapCrossAlignment.center,
                                     children: [
@@ -315,25 +303,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           '/org/${r.orgId ?? 1}',
                                         ),
                                         child: Text(
-                                          ref
-                                                  .watch(orgsProvider)
-                                                  .value
-                                                  ?.where(
-                                                    (o) => o.id == r.orgId,
-                                                  )
-                                                  .firstOrNull
-                                                  ?.name ??
-                                              'Your organisation',
-                                          style: heading(
-                                            13,
-                                            color: M.textMuted,
-                                          ),
+                                          orgName,
+                                          style: AppText.label(
+                                            context,
+                                          ).copyWith(color: M.secondary),
                                         ),
                                       ),
                                       if (r.orgVerified)
-                                        SignalChip(
+                                        StatusChip(
                                           'Verified',
                                           color: M.info,
+                                          icon: Icons.verified_rounded,
                                         ),
                                     ],
                                   ),
@@ -342,106 +322,122 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: Gap.s16),
                         Row(
                           children: [
-                            Flexible(child: SignalChip(dash.tier)),
+                            Flexible(child: StatusChip(dash.tier)),
                             const Spacer(),
                             Text(
-                              '${r.lifetimePoints} / ${dash.nextTierAt}',
-                              style: displayStyle(14, color: M.textMuted),
+                              '${r.lifetimePoints} / ${dash.nextTierAt} pts',
+                              style: AppText.caption(context).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ],
                         ),
+                        const SizedBox(height: Gap.s8),
+                        ProgressBar(value: tierProgress),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: Gap.s12),
                 // Reliability gauge
                 Enter(
                   index: 1,
-                  child: HairCard(
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 96,
-                          height: 96,
-                          child: CustomPaint(
-                            painter: _ArcPainter(
-                              progress: r.reliability / 100,
-                              color: relColor,
-                              stroke: 8,
-                              gauge: true,
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${r.reliability}',
-                                style: displayStyle(26, color: relColor),
+                  child: TourTarget(
+                    id: 'reliability_profile',
+                    child: AppCard(
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 88,
+                            height: 88,
+                            child: CustomPaint(
+                              painter: _ArcPainter(
+                                progress: r.reliability / 100,
+                                color: relColor,
+                                track: M.raised,
+                                stroke: 8,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${r.reliability}',
+                                  style: AppText.title(context).copyWith(
+                                    color: relColor,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('RELIABILITY', style: overline()),
-                              const SizedBox(height: 6),
-                              Text(
-                                'On-time check-ins (+2) build trust. Late cancels (−5) and no-shows (−10) reduce matching priority.',
-                                style: heading(12, color: M.textMuted),
-                              ),
-                            ],
+                          const SizedBox(width: Gap.s16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Reliability',
+                                  style: AppText.headline(context),
+                                ),
+                                const SizedBox(height: Gap.s4),
+                                Text(
+                                  'On-time check-ins (+2) build trust. Late cancels (−5) and no-shows (−10) reduce matching priority.',
+                                  style: AppText.caption(context),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: Gap.s24),
                 // Impact
-                Text('IMPACT', style: overline()),
-                const SizedBox(height: 10),
+                const SectionHeader('Impact'),
                 Row(
                   children: [
                     _ImpactTile(
                       value: '₹${r.moneySaved.round()}',
-                      label: 'SAVED',
-                      color: M.limeInk,
+                      label: 'Saved',
+                      icon: Icons.savings_outlined,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: Gap.s12),
                     _ImpactTile(
                       value: r.co2SavedKg.toStringAsFixed(1),
-                      label: 'KG CO₂',
-                      color: M.info,
+                      label: 'kg CO₂ saved',
+                      icon: Icons.eco_outlined,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: Gap.s12),
                     _ImpactTile(
                       value: '${r.kmPooled.round()}',
-                      label: 'KM POOLED',
-                      color: M.streakOrange,
+                      label: 'km pooled',
+                      icon: Icons.route_outlined,
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: Gap.s24),
                 // Badges
-                Text('BADGES', style: overline()),
-                const SizedBox(height: 10),
+                const SectionHeader('Badges'),
                 if (_loadingExtras)
                   const SkeletonBox(height: 120)
                 else
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
                     itemCount: _allBadges.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 4,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          mainAxisExtent: 104,
+                          crossAxisSpacing: Gap.s8,
+                          mainAxisSpacing: Gap.s8,
+                          mainAxisExtent: 108,
                         ),
                     itemBuilder: (context, i) {
                       final b = _allBadges[i];
@@ -449,31 +445,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       return PressScale(
                         onTap: () => _showBadge(b),
                         child: Container(
-                          padding: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.all(Gap.s8),
                           decoration: BoxDecoration(
-                            color: M.surface,
+                            color: M.card,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: unlocked
-                                  ? M.primaryGreen.withAlpha(120)
-                                  : M.border,
+                                  ? M.primaryInk.withAlpha(90)
+                                  : M.cardBorder,
                             ),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               GlyphBadge(b.icon, size: 40, dimmed: !unlocked),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: Gap.s8),
                               Text(
-                                b.title.toUpperCase(),
+                                b.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: overline(
-                                  color: unlocked
-                                      ? M.textPrimary
-                                      : M.textMuted,
-                                ).copyWith(fontSize: 9, letterSpacing: 0.8),
+                                style: AppText.caption(context).copyWith(
+                                  fontSize: 11,
+                                  height: 14 / 11,
+                                  color: unlocked ? M.ink : M.muted,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ],
                           ),
@@ -481,67 +478,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       );
                     },
                   ),
-                const SizedBox(height: 22),
+                const SizedBox(height: Gap.s24),
                 // Referral
-                HairCard(
+                AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('REFER & EARN', style: overline()),
-                      const SizedBox(height: 6),
+                      Text('Refer and earn', style: AppText.headline(context)),
+                      const SizedBox(height: Gap.s4),
                       Text(
                         'You both get +100 points when eligible.',
-                        style: heading(13, color: M.textMuted),
+                        style: AppText.caption(context),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: Gap.s12),
                       Row(
                         children: [
                           Expanded(
                             child: Container(
+                              height: Gap.minTap,
+                              alignment: Alignment.centerLeft,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
+                                horizontal: Gap.s16,
                               ),
                               decoration: BoxDecoration(
-                                color: M.background,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: M.border),
+                                color: M.raised,
+                                borderRadius: BorderRadius.circular(
+                                  Gap.buttonRadius,
+                                ),
                               ),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   r.referralCode,
-                                  style: GoogleFonts.jetBrainsMono(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.5,
-                                    color: M.limeInk,
+                                  style: AppText.headline(context).copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: Gap.s8),
                           IconButton.outlined(
                             tooltip: 'Copy',
                             style: IconButton.styleFrom(
-                              foregroundColor: M.textPrimary,
-                              side: BorderSide(color: M.border),
+                              minimumSize: const Size.square(Gap.minTap),
+                              foregroundColor: M.ink,
+                              side: BorderSide(color: M.cardBorder),
                             ),
                             onPressed: () {
                               Clipboard.setData(
                                 ClipboardData(text: r.referralCode),
                               );
-                              _snack('Referral code copied!');
+                              _snack('Referral code copied');
                             },
-                            icon: const Icon(Icons.copy_rounded),
+                            icon: const Icon(Icons.copy_rounded, size: 20),
                           ),
+                          const SizedBox(width: Gap.s4),
                           IconButton.filled(
                             tooltip: 'Share',
                             style: IconButton.styleFrom(
-                              backgroundColor: M.primaryGreen,
-                              foregroundColor: M.onLime,
+                              minimumSize: const Size.square(Gap.minTap),
+                              backgroundColor: M.primary,
+                              foregroundColor: M.onPrimary,
                             ),
                             onPressed: () async {
                               final msg =
@@ -555,11 +556,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   ClipboardData(text: msg),
                                 );
                                 if (context.mounted) {
-                                  _snack('Invite message copied to clipboard!');
+                                  _snack('Invite message copied to clipboard');
                                 }
                               }
                             },
-                            icon: const Icon(Icons.share_rounded),
+                            icon: const Icon(Icons.share_rounded, size: 20),
                           ),
                         ],
                       ),
@@ -567,19 +568,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
                 if (_pointsHistory.isNotEmpty) ...[
-                  const SizedBox(height: 22),
-                  Text('POINTS HISTORY', style: overline()),
-                  const SizedBox(height: 10),
-                  HairCard(
+                  const SizedBox(height: Gap.s24),
+                  const SectionHeader('Points history'),
+                  AppCard(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
+                      horizontal: Gap.s16,
+                      vertical: Gap.s4,
                     ),
                     child: Column(
                       children: [
-                        for (final p in _pointsHistory)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                        for (final (i, p) in _pointsHistory.indexed)
+                          Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            alignment: Alignment.centerLeft,
+                            decoration: BoxDecoration(
+                              border: i == _pointsHistory.length - 1
+                                  ? null
+                                  : Border(
+                                      bottom: BorderSide(color: M.cardBorder),
+                                    ),
+                            ),
                             child: Row(
                               children: [
                                 Expanded(
@@ -587,14 +595,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     p.reason,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: heading(14),
+                                    style: AppText.body(context),
                                   ),
                                 ),
                                 Text(
                                   '+${p.delta}',
-                                  style: displayStyle(
-                                    14,
-                                    color: M.limeInk,
+                                  style: AppText.body(context).copyWith(
+                                    color: M.primaryInk,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -604,22 +615,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 22),
+                const SizedBox(height: Gap.s24),
                 // Settings
-                Text('SETTINGS', style: overline()),
-                const SizedBox(height: 10),
-                HairCard(
+                const SectionHeader('Settings'),
+                AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
                       _SettingRow(
-                        icon: Icons.shield_moon_rounded,
+                        icon: Icons.shield_moon_outlined,
                         title: 'Women-only pooling',
                         trailing: Switch(
                           value: r.womenOnly,
-                          activeThumbColor: M.onLime,
-                          activeTrackColor: M.primaryGreen,
-                          inactiveTrackColor: M.raised,
+                          activeThumbColor: M.onPrimary,
+                          activeTrackColor: M.primary,
                           onChanged: (v) => _setWomenOnly(r, v),
                         ),
                       ),
@@ -639,17 +648,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _SettingRow(
                         icon: M.isDark
-                            ? Icons.dark_mode_rounded
-                            : Icons.light_mode_rounded,
+                            ? Icons.dark_mode_outlined
+                            : Icons.light_mode_outlined,
                         title: 'Theme',
                         trailing: DropdownButtonHideUnderline(
                           child: DropdownButton<ThemeMode>(
                             value: ref.watch(themeModeProvider),
-                            borderRadius: BorderRadius.circular(14),
-                            dropdownColor: M.surface,
+                            borderRadius: BorderRadius.circular(
+                              Gap.buttonRadius,
+                            ),
+                            dropdownColor: M.card,
                             itemHeight: 48,
-                            style: heading(14, color: M.textSecondary),
-                            iconEnabledColor: M.textMuted,
+                            style: AppText.body(
+                              context,
+                            ).copyWith(color: M.secondary),
+                            iconEnabledColor: M.muted,
                             onChanged: (m) {
                               if (m != null) {
                                 ref.read(themeModeProvider.notifier).set(m);
@@ -674,7 +687,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _SettingRow(
                         icon: Icons.tune_rounded,
-                        title: 'UPI, vehicle & preferences',
+                        title: 'UPI, vehicle and preferences',
                         onTap: () => _editSettings(r),
                       ),
                       _SettingRow(
@@ -705,40 +718,41 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-String _initials(String name) {
-  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-  final s = parts.take(2).map((p) => p[0].toUpperCase()).join();
-  return s.isEmpty ? '?' : s;
-}
-
 class _ImpactTile extends StatelessWidget {
   const _ImpactTile({
     required this.value,
     required this.label,
-    required this.color,
+    required this.icon,
   });
   final String value;
   final String label;
-  final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: HairCard(
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+    child: AppCard(
+      padding: const EdgeInsets.all(Gap.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(icon, size: 20, color: M.secondary),
+          const SizedBox(height: Gap.s8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: displayStyle(24, color: color)),
+            child: Text(
+              value,
+              style: AppText.title(context).copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Gap.s4),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: overline().copyWith(fontSize: 10, letterSpacing: 1),
+            style: AppText.caption(context),
           ),
         ],
       ),
@@ -767,18 +781,29 @@ class _SettingRow extends StatelessWidget {
     onTap: onTap,
     child: Container(
       constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Gap.s16,
+        vertical: Gap.s4,
+      ),
       decoration: BoxDecoration(
-        border: last ? null : Border(bottom: BorderSide(color: M.border)),
+        border: last ? null : Border(bottom: BorderSide(color: M.cardBorder)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: color ?? M.textMuted),
-          const SizedBox(width: 14),
-          Expanded(child: Text(title, style: heading(15, color: color))),
+          Icon(icon, size: 22, color: color ?? M.secondary),
+          const SizedBox(width: Gap.s12),
+          Expanded(
+            child: Text(
+              title,
+              style: AppText.body(context).copyWith(
+                color: color ?? M.ink,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
           trailing ??
               (onTap != null
-                  ? Icon(Icons.chevron_right_rounded, color: M.textMuted)
+                  ? Icon(Icons.chevron_right_rounded, color: M.muted)
                   : const SizedBox.shrink()),
         ],
       ),
@@ -786,46 +811,35 @@ class _SettingRow extends StatelessWidget {
   );
 }
 
-/// Ring progress: full circle, or a 270° gauge with a glow when [gauge].
+/// 270 degree gauge ring.
 class _ArcPainter extends CustomPainter {
   _ArcPainter({
     required this.progress,
     required this.color,
+    required this.track,
     required this.stroke,
-    this.gauge = false,
   });
   final double progress;
   final Color color;
+  final Color track;
   final double stroke;
-  final bool gauge;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke / 2 + 2);
-    final start = gauge ? math.pi * 0.75 : -math.pi / 2;
-    final sweep = gauge ? math.pi * 1.5 : math.pi * 2;
+    const start = math.pi * 0.75;
+    const sweep = math.pi * 1.5;
     Paint p(Color c) => Paint()
       ..color = c
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, start, sweep, false, p(M.border));
+    canvas.drawArc(rect, start, sweep, false, p(track));
     final v = sweep * progress.clamp(0.0, 1.0);
-    if (v <= 0) return;
-    if (gauge) {
-      canvas.drawArc(
-        rect,
-        start,
-        v,
-        false,
-        p(color.withAlpha(90))
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
-    }
-    canvas.drawArc(rect, start, v, false, p(color));
+    if (v > 0) canvas.drawArc(rect, start, v, false, p(color));
   }
 
   @override
   bool shouldRepaint(_ArcPainter o) =>
-      o.progress != progress || o.color != color;
+      o.progress != progress || o.color != color || o.track != track;
 }

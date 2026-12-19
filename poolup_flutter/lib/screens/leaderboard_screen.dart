@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
+import '../features/tour/tour_target.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -54,8 +56,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   @override
   Widget build(BuildContext context) {
     const tabs = [
-      ('orgs', 'Colleges & Offices'),
-      ('myOrg', 'My Org'),
+      ('orgs', 'Colleges & offices'),
+      ('myOrg', 'My org'),
       ('crews', 'Crews'),
       ('city', 'City'),
     ];
@@ -73,22 +75,19 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              padding: const EdgeInsets.fromLTRB(
+                Gap.screen,
+                Gap.s16,
+                Gap.screen,
+                Gap.s12,
+              ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('RANKS', style: overline(color: M.limeInk)),
-                        const SizedBox(height: 4),
-                        Text('Leaderboard', style: heading(28)),
-                      ],
-                    ),
+                    child: Text('Leaderboard', style: AppText.title(context)),
                   ),
                   _Pill<bool>(
-                    options: const [(true, 'Weekly'), (false, 'All-Time')],
+                    options: const [(true, 'Weekly'), (false, 'All time')],
                     value: _weekly,
                     onChanged: (v) {
                       setState(() => _weekly = v);
@@ -100,7 +99,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.screen),
               child: _Pill<String>(
                 options: tabs,
                 value: _scope,
@@ -110,7 +109,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Gap.s8),
             Expanded(
               child: _loading
                   ? const ListSkeleton(count: 5, itemHeight: 72)
@@ -119,18 +118,24 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   : entries.isEmpty
                   ? const _Empty()
                   : ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        8,
-                        16,
-                        showStickyMe ? 16 : 100,
+                      padding: const EdgeInsets.fromLTRB(
+                        Gap.screen,
+                        Gap.s16,
+                        Gap.screen,
+                        Gap.s32,
                       ),
                       children: [
-                        _Podium(top: entries.take(podiumCount).toList()),
-                        const SizedBox(height: 20),
+                        TourTarget(
+                          id: 'leaderboard',
+                          child: _Podium(
+                            top: entries.take(podiumCount).toList(),
+                            unit: unit,
+                          ),
+                        ),
+                        const SizedBox(height: Gap.s24),
                         for (final (i, e) in entries.skip(podiumCount).indexed)
                           Enter(
-                            index: i.clamp(0, 8),
+                            index: i,
                             child: _RankTile(
                               entry: e,
                               unit: unit,
@@ -144,10 +149,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             ),
             if (showStickyMe && !_loading && _error == null)
               Container(
-                margin: const EdgeInsets.only(bottom: 100),
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.screen,
+                  Gap.s12,
+                  Gap.screen,
+                  0,
+                ),
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: M.border)),
+                  color: M.background,
+                  border: Border(top: BorderSide(color: M.cardBorder)),
                 ),
                 child: _RankTile(entry: meEntry, unit: unit),
               ),
@@ -158,7 +168,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   }
 }
 
-/// Dark pill segmented control with a lime active segment.
+/// Segmented control: raised track, card-coloured active segment.
 class _Pill<T> extends StatelessWidget {
   const _Pill({
     required this.options,
@@ -173,11 +183,10 @@ class _Pill<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(Gap.s4),
       decoration: BoxDecoration(
-        color: M.surface,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: M.border),
+        color: M.raised,
+        borderRadius: BorderRadius.circular(Gap.buttonRadius),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -190,20 +199,23 @@ class _Pill<T> extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: v == value ? null : () => onChanged(v),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  duration: Motion.medium,
+                  curve: Motion.curve,
+                  height: 40,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.s12),
                   decoration: BoxDecoration(
-                    color: v == value ? M.primaryGreen : Colors.transparent,
-                    borderRadius: BorderRadius.circular(99),
+                    color: v == value ? M.card : M.raised,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: v == value ? M.cardShadow : null,
                   ),
                   child: Text(
                     label,
-                    style: heading(
-                      12,
-                      color: v == value ? M.onLime : M.textMuted,
+                    style: AppText.label(context).copyWith(
+                      color: v == value ? M.ink : M.secondary,
+                      fontWeight: v == value
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -221,22 +233,18 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(28, 28, 28, 100),
+      padding: const EdgeInsets.all(Gap.s32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.military_tech_rounded,
-            size: 48,
-            color: M.limeInk,
-          ),
-          const SizedBox(height: 14),
-          Text('No rankings yet', style: heading(20)),
-          const SizedBox(height: 8),
+          Icon(Icons.military_tech_rounded, size: 48, color: M.muted),
+          const SizedBox(height: Gap.s16),
+          Text('No rankings yet', style: AppText.title(context)),
+          const SizedBox(height: Gap.s8),
           Text(
-            'Complete your first pool to rank up!',
+            'Complete your first pool to rank up.',
             textAlign: TextAlign.center,
-            style: heading(14, color: M.textMuted),
+            style: AppText.body(context).copyWith(color: M.secondary),
           ),
         ],
       ),
@@ -244,199 +252,96 @@ class _Empty extends StatelessWidget {
   );
 }
 
-List<Color> get _medal => [M.limeInk, M.info, M.streakOrange];
-const _pillarHeight = [150.0, 115.0, 90.0];
+const _pillarHeight = [112.0, 84.0, 64.0];
 
 class _Podium extends StatelessWidget {
-  const _Podium({required this.top});
+  const _Podium({required this.top, required this.unit});
   final List<LeaderboardEntry> top;
+  final String unit;
 
   @override
   Widget build(BuildContext context) {
     // Display order 2-1-3; missing places leave an empty slot.
     Widget slot(int i) => Expanded(
       child: i < top.length
-          ? _PodiumCol(entry: top[i], place: i)
+          ? _PodiumCol(entry: top[i], place: i, unit: unit)
           : const SizedBox.shrink(),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         slot(1),
-        const SizedBox(width: 6),
+        const SizedBox(width: Gap.s8),
         slot(0),
-        const SizedBox(width: 6),
+        const SizedBox(width: Gap.s8),
         slot(2),
       ],
     );
   }
 }
 
+/// Static podium column: avatar, name, score, flat block with the place.
 class _PodiumCol extends StatelessWidget {
-  const _PodiumCol({required this.entry, required this.place});
+  const _PodiumCol({
+    required this.entry,
+    required this.place,
+    required this.unit,
+  });
   final LeaderboardEntry entry;
   final int place;
+  final String unit;
 
   @override
   Widget build(BuildContext context) {
-    final tint = _medal[place];
-    final target = _pillarHeight[place];
-    final still = reduceMotion(context);
+    final first = place == 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.military_tech_rounded, color: tint, size: 22),
-        const SizedBox(height: 4),
-        _Avatar(name: entry.name, color: tint, size: place == 0 ? 48 : 40),
-        const SizedBox(height: 6),
+        AvatarInitials(
+          entry.name,
+          size: first ? 56 : 44,
+          color: first ? M.primaryGreenSoft : M.raised,
+        ),
+        const SizedBox(height: Gap.s8),
         Text(
           entry.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: heading(
-            13,
-            color: entry.isMe ? M.limeInk : M.textPrimary,
+          style: AppText.label(context).copyWith(
+            color: entry.isMe ? M.primaryInk : M.ink,
+            fontWeight: FontWeight.w600,
           ),
         ),
         Text(
-          '${entry.value}',
-          style: displayStyle(13, color: tint),
+          '${entry.value} $unit',
+          style: AppText.caption(
+            context,
+          ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
         ),
-        const SizedBox(height: 8),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: still ? target : 0, end: target),
-          duration: Duration(milliseconds: 700 + 120 * place),
-          curve: Curves.easeOutCubic,
-          builder: (_, h, _) => _Pillar(
-            height: h,
-            rank: place + 1,
-            color: tint,
-            first: place == 0,
+        const SizedBox(height: Gap.s8),
+        Container(
+          height: _pillarHeight[place],
+          width: double.infinity,
+          alignment: Alignment.topCenter,
+          padding: const EdgeInsets.only(top: Gap.s12),
+          decoration: BoxDecoration(
+            color: first ? M.primaryGreenSoft : M.raised,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(Gap.s12),
+            ),
+            border: Border.all(
+              color: first ? M.primaryInk.withAlpha(80) : M.cardBorder,
+            ),
+          ),
+          child: Text(
+            '${place + 1}',
+            style: first
+                ? AppText.heroNumber(size: 32, color: M.primaryInk)
+                : AppText.title(context).copyWith(color: M.secondary),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Isometric block: front face + skewed lighter top + darker right side.
-class _Pillar extends StatelessWidget {
-  const _Pillar({
-    required this.height,
-    required this.rank,
-    required this.color,
-    required this.first,
-  });
-  final double height;
-  final int rank;
-  final Color color;
-  final bool first;
-
-  static const depth = 12.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: height + depth,
-      width: double.infinity,
-      child: ClipRect(
-        child: CustomPaint(
-          painter: _PillarPainter(accent: color, first: first),
-          child: Padding(
-            padding: const EdgeInsets.only(top: depth + 12, right: depth),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Text(
-                '$rank',
-                style: displayStyle(
-                  40,
-                  color: first ? M.limeInk : M.textPrimary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PillarPainter extends CustomPainter {
-  _PillarPainter({required this.accent, required this.first});
-  final Color accent;
-  final bool first;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    const d = _Pillar.depth;
-    final w = s.width, h = s.height;
-    final top = Path()
-      ..moveTo(0, d)
-      ..lineTo(d, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w - d, d)
-      ..close();
-    final side = Path()
-      ..moveTo(w - d, d)
-      ..lineTo(w, 0)
-      ..lineTo(w, h - d)
-      ..lineTo(w - d, h)
-      ..close();
-    final front = Rect.fromLTRB(0, d, w - d, h);
-
-    canvas.drawRect(front, Paint()..color = M.raised);
-    canvas.drawPath(
-      top,
-      Paint()..color = Color.lerp(M.raised, accent, first ? 0.35 : 0.18)!,
-    );
-    canvas.drawPath(
-      side,
-      Paint()..color = Color.lerp(M.raised, M.background, 0.55)!,
-    );
-
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = M.border;
-    canvas.drawRect(front, line);
-    canvas.drawPath(side, line);
-    canvas.drawPath(top, line..color = accent.withAlpha(first ? 200 : 110));
-  }
-
-  @override
-  bool shouldRepaint(_PillarPainter o) =>
-      o.accent != accent || o.first != first;
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name, required this.color, this.size = 40});
-  final String name;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final initials = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withAlpha(30),
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withAlpha(140)),
-      ),
-      child: Text(
-        initials.isEmpty ? '?' : initials,
-        style: heading(size * 0.34, color: color),
-      ),
     );
   }
 }
@@ -450,30 +355,33 @@ class _RankTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: HairCard(
+      padding: const EdgeInsets.only(bottom: Gap.s12),
+      child: AppCard(
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        color: entry.isMe ? M.primaryGreenSoft : M.surface,
-        borderColor: entry.isMe ? M.limeInk : null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Gap.s16,
+          vertical: Gap.s12,
+        ),
+        color: entry.isMe ? M.primaryGreenSoft : null,
+        borderColor: entry.isMe ? M.primaryInk.withAlpha(80) : null,
         child: Row(
           children: [
             SizedBox(
-              width: 40,
+              width: 32,
               child: Text(
                 '${entry.rank}',
-                style: displayStyle(
-                  16,
-                  color: entry.isMe ? M.limeInk : M.textMuted,
+                style: AppText.headline(context).copyWith(
+                  color: entry.isMe ? M.primaryInk : M.secondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
-            _Avatar(
-              name: entry.name,
-              color: entry.isMe ? M.limeInk : M.textMuted,
+            AvatarInitials(
+              entry.name,
               size: 36,
+              color: entry.isMe ? M.card : M.raised,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: Gap.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,12 +393,14 @@ class _RankTile extends StatelessWidget {
                           entry.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: heading(15),
+                          style: AppText.body(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       if (entry.isMe) ...[
-                        const SizedBox(width: 6),
-                        const SignalChip('You'),
+                        const SizedBox(width: Gap.s8),
+                        const StatusChip('You'),
                       ],
                     ],
                   ),
@@ -499,21 +409,21 @@ class _RankTile extends StatelessWidget {
                       entry.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: heading(12, color: M.textMuted),
+                      style: AppText.caption(context),
                     ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: Gap.s8),
             Text(
               '${entry.value}',
-              style: heading(
-                15,
-                color: M.limeInk,
-              ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              style: AppText.body(context).copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-            const SizedBox(width: 3),
-            Text(unit, style: overline()),
+            const SizedBox(width: Gap.s4),
+            Text(unit, style: AppText.caption(context)),
           ],
         ),
       ),

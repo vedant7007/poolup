@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/errors.dart';
+import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -79,8 +80,8 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         SnackBar(
           content: Text(
             widget.role == PlanRole.seeking
-                ? 'Join request sent to ${m.rider.name}!'
-                : 'Invite sent to ${m.rider.name}!',
+                ? 'Join request sent to ${m.rider.name}'
+                : 'Invite sent to ${m.rider.name}',
           ),
         ),
       );
@@ -97,201 +98,191 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Best Matches'),
+        title: const Text('Best matches'),
         actions: [
           TextButton(
             onPressed: () => context.go('/crew/1'),
-            child: const Text('Open Crew'),
+            child: const Text('Open crew'),
           ),
+          const SizedBox(width: Gap.s8),
         ],
       ),
       body: SafeArea(
+        top: false,
         child: _loading
-            ? const ListSkeleton(count: 4, itemHeight: 165)
+            ? const ListSkeleton(count: 4, itemHeight: 168)
             : _error != null
-                ? ErrorStateView(
-                    title: _error!,
-                    onRetry: _loadMatches,
-                  )
+                ? ErrorStateView(title: _error!, onRetry: _loadMatches)
                 : (_matches == null || _matches!.isEmpty)
                     ? EmptyStateView(
-                        icon: '🔍',
-                        title: 'No matches yet.',
-                        subtitle: 'Widen your time window?',
+                        icon: Icons.search_rounded,
+                        title: 'No matches yet',
+                        subtitle: 'Widen your time window to see more riders.',
                         actionLabel: 'Try ±45 minutes',
                         onAction: () => _loadMatches(flexOverride: 45),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(
+                          Gap.screen,
+                          Gap.s8,
+                          Gap.screen,
+                          Gap.s32,
+                        ),
                         itemCount: _matches!.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 14),
-                        itemBuilder: (context, i) =>
-                            _buildMatchCard(context, _matches![i]),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: Gap.s12),
+                        itemBuilder: (context, i) => Enter(
+                          index: i,
+                          child: _buildMatchCard(context, _matches![i]),
+                        ),
                       ),
       ),
     );
   }
 
+  void _toggle(int id) => setState(() {
+    if (!_expandedIds.remove(id)) _expandedIds.add(id);
+  });
+
   Widget _buildMatchCard(BuildContext context, MatchResult m) {
     final expanded = _expandedIds.contains(m.plan.id);
     final sending = _submittingIds.contains(m.plan.id);
     final sent = _sentIds.contains(m.plan.id);
+    final caption = AppText.caption(context);
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          setState(() {
-            if (expanded) {
-              _expandedIds.remove(m.plan.id);
-            } else {
-              _expandedIds.add(m.plan.id);
-            }
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      onTap: () => _toggle(m.plan.id),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  _ScoreRing(score: m.score),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              _ScoreRing(score: m.score),
+              const SizedBox(width: Gap.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                m.rider.name,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
-                            if (m.rider.orgVerified) ...[
-                              const SizedBox(width: 6),
-                              Icon(Icons.verified_rounded,
-                                  size: 16, color: PoolUpColors.limeInk),
-                            ],
-                          ],
+                        Flexible(
+                          child: Text(
+                            m.rider.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.headline(context)
+                                .copyWith(color: M.ink),
+                          ),
                         ),
-                        const SizedBox(height: 2),
+                        if (m.rider.orgVerified) ...[
+                          const SizedBox(width: Gap.s4),
+                          Icon(Icons.verified_rounded,
+                              size: 16, color: M.info),
+                        ],
+                      ],
+                    ),
+                    Text(
+                      m.orgName ?? 'Verified commuter',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: caption,
+                    ),
+                    const SizedBox(height: Gap.s4),
+                    Row(
+                      children: [
+                        Icon(Icons.star_rounded, size: 14, color: M.warning),
+                        const SizedBox(width: 2),
+                        Text('${m.rider.reliability}', style: caption),
+                        const SizedBox(width: Gap.s12),
+                        Icon(
+                          m.plan.vehicle == VehicleType.car
+                              ? Icons.directions_car_rounded
+                              : Icons.two_wheeler_rounded,
+                          size: 14,
+                          color: M.secondary,
+                        ),
+                        const SizedBox(width: Gap.s4),
                         Text(
-                          m.orgName ?? 'Verified Commuter',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(fontSize: 12),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Text(
-                              '⭐ ${m.rider.reliability}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Icon(
-                              m.plan.vehicle == VehicleType.car
-                                  ? Icons.directions_car_rounded
-                                  : Icons.two_wheeler_rounded,
-                              size: 15,
-                              color: PoolUpColors.textSecondary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              m.plan.vehicle == VehicleType.car ? 'Car' : 'Bike',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: PoolUpColors.textSecondary),
-                            ),
-                            const Spacer(),
-                            Text(
-                              '≈ ₹${m.estShare.round()}/ride',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: PoolUpColors.primaryGreenDark,
-                              ),
-                            ),
-                          ],
+                          m.plan.vehicle == VehicleType.car ? 'Car' : 'Bike',
+                          style: caption,
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
+              const SizedBox(width: Gap.s8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _MetaPill('Pickup ${m.pickupKm.toStringAsFixed(1)} km away'),
-                  _MetaPill('Drop ${m.dropKm.toStringAsFixed(1)} km'),
-                  _MetaPill('±${m.timeDiffMin} min'),
-                  _MetaPill(_daysText(m.sharedDays)),
-                ],
-              ),
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 280),
-                crossFadeState: expanded
-                    ? CrossFadeState.showSecond
-                    : CrossFadeState.showFirst,
-                firstChild: const SizedBox.shrink(),
-                secondChild: _MatchDnaPanel(match: m),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () {
-                      setState(() {
-                        if (expanded) {
-                          _expandedIds.remove(m.plan.id);
-                        } else {
-                          _expandedIds.add(m.plan.id);
-                        }
-                      });
-                    },
-                    icon: Icon(expanded
-                        ? Icons.expand_less_rounded
-                        : Icons.biotech_rounded),
-                    label: Text(expanded ? 'Hide Match DNA' : 'Match DNA'),
-                  ),
-                  const Spacer(),
-                  SizedBox(
-                    width: 165,
-                    height: 44,
-                    child: ElevatedButton(
-                      onPressed: (sending || sent) ? null : () => _onAction(m),
-                      child: sending
-                          ? SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: PoolUpColors.onLime,
-                              ),
-                            )
-                          : Text(
-                              sent
-                                  ? 'Requested ✓'
-                                  : widget.role == PlanRole.seeking
-                                      ? 'Request to Join'
-                                      : 'Invite',
-                            ),
+                  Text(
+                    '₹${m.estShare.round()}',
+                    style: AppText.headline(context).copyWith(
+                      color: M.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
+                  Text('per ride', style: caption),
                 ],
               ),
             ],
           ),
-        ),
+          const SizedBox(height: Gap.s12),
+          Wrap(
+            spacing: Gap.s8,
+            runSpacing: Gap.s8,
+            children: [
+              _MetaPill(Icons.trip_origin_rounded,
+                  'Pickup ${m.pickupKm.toStringAsFixed(1)} km'),
+              _MetaPill(Icons.place_outlined,
+                  'Drop ${m.dropKm.toStringAsFixed(1)} km'),
+              _MetaPill(Icons.schedule_rounded, '±${m.timeDiffMin} min'),
+              _MetaPill(Icons.calendar_today_rounded, _daysText(m.sharedDays)),
+            ],
+          ),
+          AnimatedSize(
+            duration: Motion.slow,
+            curve: Motion.curve,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? _MatchDnaPanel(match: m)
+                : const SizedBox(width: double.infinity),
+          ),
+          const SizedBox(height: Gap.s12),
+          Row(
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: M.secondary,
+                  minimumSize: const Size(0, Gap.minTap),
+                ),
+                onPressed: () => _toggle(m.plan.id),
+                icon: Icon(
+                  expanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                ),
+                label: Text(expanded ? 'Hide details' : 'Why this match'),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 156,
+                child: sent
+                    ? SecondaryButton(
+                        label: 'Requested',
+                        icon: Icons.check_rounded,
+                        onPressed: null,
+                      )
+                    : PrimaryButton(
+                        label: widget.role == PlanRole.seeking
+                            ? 'Request to join'
+                            : 'Invite',
+                        loading: sending,
+                        onPressed: () => _onAction(m),
+                      ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -305,6 +296,13 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   }
 }
 
+Color _scoreColor(int score) => score >= 80
+    ? M.primaryInk
+    : score >= 65
+        ? M.warning
+        : M.muted;
+
+/// Thin ring with the score in the middle; draws in once (300 ms).
 class _ScoreRing extends StatelessWidget {
   final int score;
 
@@ -312,49 +310,54 @@ class _ScoreRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = score >= 80
-        ? PoolUpColors.limeInk
-        : score >= 65
-            ? PoolUpColors.streakOrange
-            : PoolUpColors.textSecondary;
-
-    return SizedBox(
-      width: 60,
-      height: 60,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: score / 100),
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.easeOutCubic,
-        builder: (_, val, __) {
-          return Stack(
+    final color = _scoreColor(score);
+    final rm = reduceMotion(context);
+    return Semantics(
+      label: 'Match score $score percent',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: rm ? score / 100 : 0, end: score / 100),
+          duration: Motion.slow,
+          curve: Motion.curve,
+          builder: (_, val, _) => Stack(
             alignment: Alignment.center,
             children: [
-              SizedBox(
-                width: 60,
-                height: 60,
+              SizedBox.expand(
                 child: CircularProgressIndicator(
                   value: val,
-                  strokeWidth: 6,
-                  backgroundColor: PoolUpColors.background,
+                  strokeWidth: 4,
+                  backgroundColor: M.raised,
                   color: color,
                   strokeCap: StrokeCap.round,
                 ),
               ),
-              Text(
-                '${(val * 100).round()}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: color,
+              Text.rich(
+                TextSpan(
+                  text: '$score',
+                  style: AppText.headline(context).copyWith(
+                    color: M.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  children: [
+                    TextSpan(
+                      text: '%',
+                      style: AppText.caption(context),
                     ),
+                  ],
+                ),
               ),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 }
 
+/// "Match DNA": the labelled reasons behind the score.
 class _MatchDnaPanel extends StatelessWidget {
   final MatchResult match;
 
@@ -363,48 +366,37 @@ class _MatchDnaPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bars = [
-      ('Pickup', match.pickupPct ?? 90),
-      ('Drop', match.dropPct ?? 88),
-      ('Time', match.timePct ?? 85),
-      ('Days', match.daysPct ?? 100),
-      ('Org', match.orgPct ?? (match.sameOrg ? 100 : 0)),
+      ('Pickup distance', match.pickupPct ?? 90),
+      ('Drop distance', match.dropPct ?? 88),
+      ('Departure time', match.timePct ?? 85),
+      ('Shared days', match.daysPct ?? 100),
+      ('Same org', match.orgPct ?? (match.sameOrg ? 100 : 0)),
       ('Reliability', match.reliabilityPct ?? match.rider.reliability),
     ];
 
     return Container(
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(top: Gap.s12),
+      padding: const EdgeInsets.all(Gap.s12),
       decoration: BoxDecoration(
-        color: PoolUpColors.background,
-        borderRadius: BorderRadius.circular(16),
+        color: M.raised,
+        borderRadius: BorderRadius.circular(Gap.buttonRadius),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'MATCH DNA',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: PoolUpColors.primaryGreenDark,
-                ),
+              Expanded(
+                child: Text('MATCH DNA', style: AppText.sectionLabel(context)),
               ),
               Text(
-                'MATCH ${match.score}%',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: PoolUpColors.textPrimary,
-                ),
+                '${match.score}% overall',
+                style: AppText.label(context).copyWith(color: M.ink),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          ...bars.map((b) => _DnaBar(label: b.$1, pct: b.$2)),
+          const SizedBox(height: Gap.s8),
+          for (final b in bars) _DnaBar(label: b.$1, pct: b.$2),
         ],
       ),
     );
@@ -420,49 +412,34 @@ class _DnaBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: Gap.s4),
       child: Row(
         children: [
           SizedBox(
-            width: 78,
+            width: 112,
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: PoolUpColors.textSecondary,
-              ),
+              style: AppText.caption(context),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           Expanded(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: pct / 100),
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
-              builder: (_, val, __) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    value: val,
-                    minHeight: 8,
-                    backgroundColor: PoolUpColors.border,
-                    color: pct >= 80
-                        ? PoolUpColors.limeInk
-                        : PoolUpColors.streakOrange,
-                  ),
-                );
-              },
+            child: ProgressBar(
+              value: pct / 100,
+              height: 6,
+              color: _scoreColor(pct),
+              trackColor: M.cardBorder,
             ),
           ),
-          const SizedBox(width: 10),
           SizedBox(
-            width: 30,
+            width: 40,
             child: Text(
-              '$pct',
+              '$pct%',
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              style: AppText.label(context).copyWith(
+                color: M.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -473,25 +450,29 @@ class _DnaBar extends StatelessWidget {
 }
 
 class _MetaPill extends StatelessWidget {
+  final IconData icon;
   final String text;
 
-  const _MetaPill(this.text);
+  const _MetaPill(this.icon, this.text);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: PoolUpColors.background,
-        borderRadius: BorderRadius.circular(99),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Gap.s8,
+        vertical: Gap.s4,
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          color: PoolUpColors.textSecondary,
-          fontWeight: FontWeight.w500,
-        ),
+      decoration: BoxDecoration(
+        color: M.raised,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: M.secondary),
+          const SizedBox(width: Gap.s4),
+          Text(text, style: AppText.caption(context)),
+        ],
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -62,17 +63,17 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Leave crew?'),
         content: const Text(
-          'Leaving your Commute Crew will end your shared crew streak.',
+          'Leaving your commute crew will end your shared crew streak.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: PoolUpColors.danger),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: M.danger),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Leave Crew'),
+            child: const Text('Leave crew'),
           ),
         ],
       ),
@@ -91,7 +92,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(accept ? 'Rider accepted!' : 'Request rejected')),
+            content: Text(accept ? 'Rider accepted' : 'Request rejected')),
       );
     }
   }
@@ -100,203 +101,187 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Commute Crew'),
+        title: const Text('Commute crew'),
         actions: [
           TextButton(
             onPressed: () => context.push('/requests'),
             child: const Text('Requests'),
           ),
+          const SizedBox(width: Gap.s8),
         ],
       ),
       body: SafeArea(
+        top: false,
         child: _loading
             ? const ListSkeleton(count: 3, itemHeight: 140)
             : _error != null
                 ? ErrorStateView(title: _error!, onRetry: _load)
                 : _crew == null
                     ? EmptyStateView(
-                        icon: '🚗',
+                        icon: Icons.directions_car_rounded,
                         title: 'No active crew',
                         subtitle: 'Find a crew on your daily route.',
-                        actionLabel: 'Find Matches',
+                        actionLabel: 'Find matches',
                         onAction: () => context.go('/plan/new'),
                       )
                     : ListView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(
+                          Gap.screen,
+                          Gap.s8,
+                          Gap.screen,
+                          Gap.s32,
+                        ),
                         children: [
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _crew!.name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge,
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: PoolUpColors.streakOrangeSoft,
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            const PulsingFlame(size: 16),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              '${_crew!.streak}',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                color:
-                                                    PoolUpColors.streakOrange,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    '8:30 AM · Mon–Fri · Best streak ${_crew!.bestStreak}d',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  const AnimatedRouteLine(
-                                    pickup: 'Kompally',
-                                    drop: 'CMR Technical Campus',
-                                  ),
-                                  const SizedBox(height: 16),
-                                  ElevatedButton(
-                                    onPressed: () => context.go('/ride/0'),
-                                    child: const Text('Open Today\'s Ride'),
-                                  ),
+                          Enter(child: _crewCard(context)),
+                          const SizedBox(height: Gap.s24),
+                          const SectionHeader('Crew members'),
+                          AppCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Gap.s16,
+                              vertical: Gap.s4,
+                            ),
+                            child: Column(
+                              children: [
+                                for (final (i, m) in _members.indexed) ...[
+                                  if (i > 0)
+                                    Divider(height: 1, color: M.cardBorder),
+                                  _memberRow(context, m),
                                 ],
-                              ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          Text('Crew Members',
-                              style: Theme.of(context).textTheme.titleMedium),
-                          const SizedBox(height: 10),
-                          ..._members.map((m) {
-                            final isDriver = m.id == _crew!.driverId;
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Card(
-                                child: ListTile(
-                                  leading: CircleAvatar(
-                                    backgroundColor:
-                                        PoolUpColors.primaryGreenSoft,
-                                    child: Text(
-                                      m.name.substring(0, 1),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: PoolUpColors.primaryGreenDark,
-                                      ),
-                                    ),
-                                  ),
-                                  title: Row(
-                                    children: [
-                                      Text(m.name),
-                                      if (isDriver) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                PoolUpColors.primaryGreenSoft,
-                                            borderRadius:
-                                                BorderRadius.circular(99),
-                                          ),
-                                          child: Text(
-                                            'Driver',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color:
-                                                  PoolUpColors.primaryGreenDark,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  subtitle: Text(
-                                      'Reliability ${m.reliability}/100 · ${m.currentStreak}d streak'),
-                                ),
-                              ),
-                            );
-                          }),
                           if (_requests.isNotEmpty) ...[
-                            const SizedBox(height: 16),
-                            Text('Pending Requests (Driver)',
-                                style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 10),
-                            ..._requests.map((req) => Card(
-                                  margin: const EdgeInsets.only(bottom: 10),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(14),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                req.rider?.name ?? 'Rider',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium,
-                                              ),
-                                              Text(
-                                                '${req.orgName ?? 'CMRTC'} · Reliability ${req.rider?.reliability ?? 80}',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyMedium,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              _respondRequest(req.id, false),
-                                          child: const Text('Reject'),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        FilledButton(
-                                          onPressed: () =>
-                                              _respondRequest(req.id, true),
-                                          child: const Text('Accept'),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )),
+                            const SizedBox(height: Gap.s24),
+                            const SectionHeader('Pending requests'),
+                            for (final req in _requests)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(bottom: Gap.s12),
+                                child: _requestCard(context, req),
+                              ),
                           ],
-                          const SizedBox(height: 20),
-                          OutlinedButton(
+                          const SizedBox(height: Gap.s24),
+                          SecondaryButton(
+                            label: 'Leave crew',
+                            icon: Icons.logout_rounded,
+                            color: M.danger,
                             onPressed: _leaveCrew,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: PoolUpColors.danger,
-                              side: BorderSide(color: PoolUpColors.danger),
-                            ),
-                            child: const Text('Leave Crew'),
                           ),
                         ],
                       ),
+      ),
+    );
+  }
+
+  Widget _crewCard(BuildContext context) {
+    final crew = _crew!;
+    return AppCard(
+      highlight: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  crew.name,
+                  style: AppText.title(context).copyWith(color: M.ink),
+                ),
+              ),
+              StatusChip(
+                '${crew.streak}-day streak',
+                color: M.streakOrange,
+                icon: Icons.local_fire_department_rounded,
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.s4),
+          Text(
+            '8:30 AM · Mon–Fri · Best streak ${crew.bestStreak} days',
+            style: AppText.caption(context),
+          ),
+          const SizedBox(height: Gap.s16),
+          const AnimatedRouteLine(
+            pickup: 'Kompally',
+            drop: 'CMR Technical Campus',
+          ),
+          const SizedBox(height: Gap.s16),
+          PrimaryButton(
+            label: 'Open today\'s ride',
+            onPressed: () => context.go('/ride/0'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _memberRow(BuildContext context, Rider m) {
+    final isDriver = m.id == _crew!.driverId;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Gap.s12),
+      child: Row(
+        children: [
+          AvatarInitials(m.name),
+          const SizedBox(width: Gap.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  m.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.headline(context).copyWith(color: M.ink),
+                ),
+                Text(
+                  'Reliability ${m.reliability}/100 · ${m.currentStreak}-day streak',
+                  style: AppText.caption(context),
+                ),
+              ],
+            ),
+          ),
+          if (isDriver) StatusChip('Driver', color: M.primaryInk),
+        ],
+      ),
+    );
+  }
+
+  Widget _requestCard(BuildContext context, JoinRequest req) {
+    return AppCard(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  req.rider?.name ?? 'Rider',
+                  style: AppText.headline(context).copyWith(color: M.ink),
+                ),
+                Text(
+                  '${req.orgName ?? 'CMRTC'} · Reliability ${req.rider?.reliability ?? 80}',
+                  style: AppText.caption(context),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: M.secondary,
+              minimumSize: const Size(Gap.minTap, Gap.minTap),
+            ),
+            onPressed: () => _respondRequest(req.id, false),
+            child: const Text('Decline'),
+          ),
+          const SizedBox(width: Gap.s4),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(Gap.minTap, Gap.minTap),
+            ),
+            onPressed: () => _respondRequest(req.id, true),
+            child: const Text('Accept'),
+          ),
+        ],
       ),
     );
   }

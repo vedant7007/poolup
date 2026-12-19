@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../models/models.dart';
 import '../providers/app_providers.dart';
+import '../design/metro.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
@@ -35,9 +36,11 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(accept ? 'Accept dispute?' : 'Reject dispute?'),
-        content: Text(accept
-            ? 'The server will recalculate the ride split.'
-            : 'The dispute will be marked rejected.'),
+        content: Text(
+          accept
+              ? 'The server will recalculate the ride split.'
+              : 'The dispute will be marked rejected.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -56,7 +59,8 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(accept ? 'Dispute accepted' : 'Dispute rejected')),
+          content: Text(accept ? 'Dispute accepted' : 'Dispute rejected'),
+        ),
       );
     }
   }
@@ -68,13 +72,14 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     final myId = ref.watch(sessionProvider).riderId ?? 1;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Payments'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: 'To Pay'),
-            Tab(text: 'To Receive'),
+            Tab(text: 'To pay'),
+            Tab(text: 'To receive'),
             Tab(text: 'Disputes'),
           ],
         ),
@@ -133,14 +138,14 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: _listPadding,
                 itemCount: disputes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
                 itemBuilder: (context, i) {
                   final d = disputes[i];
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
+                  return Enter(
+                    index: i,
+                    child: AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -149,31 +154,38 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                               Expanded(
                                 child: Text(
                                   '${d.raisedByName ?? 'Rider'} · ${d.reason}',
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium,
+                                  style: AppText.headline(context),
                                 ),
                               ),
-                              _StatusChip(d.status.name.toUpperCase()),
+                              const SizedBox(width: Gap.s8),
+                              _disputeChip(d.status),
                             ],
                           ),
                           if (d.note != null) ...[
-                            const SizedBox(height: 6),
-                            Text(d.note!,
-                                style: Theme.of(context).textTheme.bodyMedium),
+                            const SizedBox(height: Gap.s4),
+                            Text(
+                              d.note!,
+                              style: AppText.body(
+                                context,
+                              ).copyWith(color: M.secondary),
+                            ),
                           ],
                           if (d.status == DisputeStatus.open) ...[
-                            const SizedBox(height: 12),
+                            const SizedBox(height: Gap.s16),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                TextButton(
-                                  onPressed: () => _respondDispute(d, false),
-                                  child: const Text('Reject'),
+                                Expanded(
+                                  child: SecondaryButton(
+                                    label: 'Reject',
+                                    onPressed: () => _respondDispute(d, false),
+                                  ),
                                 ),
-                                const SizedBox(width: 8),
-                                FilledButton(
-                                  onPressed: () => _respondDispute(d, true),
-                                  child: const Text('Accept'),
+                                const SizedBox(width: Gap.s12),
+                                Expanded(
+                                  child: PrimaryButton(
+                                    label: 'Accept',
+                                    onPressed: () => _respondDispute(d, true),
+                                  ),
                                 ),
                               ],
                             ),
@@ -193,19 +205,55 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
 
   Widget _buildSplitList(BuildContext context, List<Split> splits) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: _listPadding,
       itemCount: splits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
       itemBuilder: (context, i) {
         final s = splits[i];
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            title: Text(s.rideLabel ?? 'PoolUp Ride #${s.rideId}',
-                style: Theme.of(context).textTheme.titleMedium),
-            subtitle: Text('${s.counterpartyName ?? 'Commuter'} · ₹${s.amount.toStringAsFixed(0)}'),
-            trailing: _StatusChip(s.status.name.toUpperCase()),
+        return Enter(
+          index: i,
+          child: AppCard(
             onTap: () => context.push('/split/${s.id}'),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: M.raised,
+                    borderRadius: BorderRadius.circular(Gap.s12),
+                  ),
+                  child: Icon(
+                    Icons.receipt_long_rounded,
+                    size: 20,
+                    color: M.secondary,
+                  ),
+                ),
+                const SizedBox(width: Gap.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.rideLabel ?? 'PoolUp ride #${s.rideId}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.headline(context),
+                      ),
+                      const SizedBox(height: Gap.s4),
+                      Text(
+                        '${s.counterpartyName ?? 'Commuter'} · ₹${s.amount.toStringAsFixed(0)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Gap.s8),
+                _splitChip(s.status),
+              ],
+            ),
           ),
         );
       },
@@ -213,34 +261,23 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  final String label;
+const _listPadding = EdgeInsets.fromLTRB(
+  Gap.screen,
+  Gap.s16,
+  Gap.screen,
+  Gap.s32,
+);
 
-  const _StatusChip(this.label);
+Widget _splitChip(SplitStatus s) => switch (s) {
+  SplitStatus.unpaid => StatusChip('Unpaid', color: M.streakOrange),
+  SplitStatus.paidClaimed => StatusChip('Awaiting driver', color: M.info),
+  SplitStatus.settled => StatusChip('Settled', color: M.primaryInk),
+  SplitStatus.disputed => StatusChip('Disputed', color: M.danger),
+};
 
-  @override
-  Widget build(BuildContext context) {
-    final isGood = label == 'SETTLED' || label == 'ACCEPTED';
-    final isWarn = label == 'PAIDCLAIMED' || label == 'OPEN';
-    final color = isGood
-        ? PoolUpColors.primaryGreenDark
-        : isWarn
-            ? PoolUpColors.streakOrange
-            : PoolUpColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
+Widget _disputeChip(DisputeStatus s) => switch (s) {
+  DisputeStatus.open => StatusChip('Open', color: M.streakOrange),
+  DisputeStatus.accepted => StatusChip('Accepted', color: M.primaryInk),
+  DisputeStatus.rejected => StatusChip('Rejected', color: M.secondary),
+  DisputeStatus.escalated => StatusChip('Escalated', color: M.danger),
+};

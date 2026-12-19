@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -69,27 +70,35 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup Matches')),
+      appBar: AppBar(title: const Text('Backup matches')),
       body: SafeArea(
+        top: false,
         child: _searching
             ? Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(28),
+                  padding: const EdgeInsets.all(Gap.screen),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(
-                        color: PoolUpColors.limeInk,
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          color: M.primaryInk,
+                        ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: Gap.s16),
                       Text(
-                        'Finding backup commuters...',
-                        style: Theme.of(context).textTheme.titleLarge,
+                        'Finding backup commuters',
+                        style: AppText.headline(context).copyWith(color: M.ink),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: Gap.s4),
                       Text(
                         'Checking nearby verified riders on your route',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                        style:
+                            AppText.body(context).copyWith(color: M.secondary),
                       ),
                     ],
                   ),
@@ -99,110 +108,114 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                 ? ErrorStateView(title: _error!, onRetry: _initSearch)
                 : _result == null
                     ? const EmptyStateView(
-                        icon: '🔍',
+                        icon: Icons.search_rounded,
                         title: 'No backup commuters found',
                         subtitle: 'We\'ll notify your crew.',
                       )
                     : ListView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(
+                          Gap.screen,
+                          Gap.s8,
+                          Gap.screen,
+                          Gap.s32,
+                        ),
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              color: PoolUpColors.dangerSoft,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Column(
+                          AppCard(
+                            color: M.dangerSoft,
+                            borderColor: M.dangerSoft,
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Reliability ${_result!.reliabilityDelta}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(color: PoolUpColors.danger),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${_result!.reason} New score: ${_result!.newReliability}/100.',
-                                  style: TextStyle(
-                                    color: PoolUpColors.danger,
-                                    fontWeight: FontWeight.w500,
+                                Icon(Icons.trending_down_rounded,
+                                    color: M.danger),
+                                const SizedBox(width: Gap.s12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Reliability ${_result!.reliabilityDelta}',
+                                        style: AppText.headline(context)
+                                            .copyWith(color: M.danger),
+                                      ),
+                                      const SizedBox(height: Gap.s4),
+                                      Text(
+                                        '${_result!.reason} New score: ${_result!.newReliability}/100.',
+                                        style: AppText.body(context)
+                                            .copyWith(color: M.ink),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'Suggested Backup Commuters',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 10),
-                          ..._result!.matches.map((m) {
-                            final notified = _notifiedIds.contains(m.plan.id);
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            m.rider.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '${m.score}% match · ⭐ ${m.rider.reliability} · ±${m.timeDiffMin} min',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 125,
-                                      height: 42,
-                                      child: ElevatedButton(
-                                        onPressed: notified
-                                            ? null
-                                            : () {
-                                                setState(() => _notifiedIds
-                                                    .add(m.plan.id));
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      'Notified crew & ${m.rider.name}!',
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                        child: Text(notified
-                                            ? 'Notified ✓'
-                                            : 'Notify Crew'),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
+                          const SizedBox(height: Gap.s24),
+                          const SectionHeader('Suggested backup commuters'),
+                          for (final (i, m) in _result!.matches.indexed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Gap.s12),
+                              child: Enter(index: i, child: _backupCard(m)),
+                            ),
+                          const SizedBox(height: Gap.s12),
+                          SecondaryButton(
+                            label: 'Back to home',
                             onPressed: () => context.go('/home'),
-                            child: const Text('Back to Home'),
                           ),
                         ],
                       ),
+      ),
+    );
+  }
+
+  Widget _backupCard(MatchResult m) {
+    final notified = _notifiedIds.contains(m.plan.id);
+    return AppCard(
+      child: Row(
+        children: [
+          AvatarInitials(m.rider.name),
+          const SizedBox(width: Gap.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  m.rider.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.headline(context).copyWith(color: M.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${m.score}% match · ${m.rider.reliability} reliability · ±${m.timeDiffMin} min',
+                  style: AppText.caption(context),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Gap.s8),
+          SizedBox(
+            width: 116,
+            child: notified
+                ? const SecondaryButton(
+                    label: 'Notified',
+                    icon: Icons.check_rounded,
+                    onPressed: null,
+                  )
+                : PrimaryButton(
+                    label: 'Notify',
+                    onPressed: () {
+                      setState(() => _notifiedIds.add(m.plan.id));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Notified crew and ${m.rider.name}'),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

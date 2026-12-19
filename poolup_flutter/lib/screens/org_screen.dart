@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -54,125 +55,125 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final num = AppText.title(context).copyWith(
+      color: M.ink,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Organisation')),
       body: SafeArea(
+        top: false,
         child: _loading
             ? const ListSkeleton(count: 3, itemHeight: 120)
             : _error != null
                 ? ErrorStateView(title: _error!, onRetry: _load)
                 : _org == null
                     ? const EmptyStateView(
-                        icon: '🏛️',
+                        icon: Icons.account_balance_rounded,
                         title: 'Organisation not found',
                         subtitle: 'Select a valid college or office.',
                       )
                     : ListView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(
+                          Gap.screen,
+                          Gap.s8,
+                          Gap.screen,
+                          Gap.s32,
+                        ),
                         children: [
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          Enter(
+                            child: AppCard(
+                              child: Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _org!.name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .headlineMedium,
-                                        ),
-                                      ),
-                                      Icon(Icons.verified_rounded,
-                                          color: PoolUpColors.limeInk),
-                                    ],
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: M.primaryGreenSoft,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Icon(Icons.account_balance_rounded,
+                                        color: M.primaryInk),
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    '${_org!.type.toUpperCase()} · ${_org!.area} · @${_org!.emailDomain}',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
+                                  const SizedBox(width: Gap.s12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                _org!.name,
+                                                style: AppText.headline(context)
+                                                    .copyWith(color: M.ink),
+                                              ),
+                                            ),
+                                            const SizedBox(width: Gap.s4),
+                                            Icon(Icons.verified_rounded,
+                                                size: 16, color: M.info),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${_sentence(_org!.type)} · ${_org!.area} · @${_org!.emailDomain}',
+                                          style: AppText.caption(context),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
                           if (_impact != null) ...[
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          AnimatedIntCounter(
-                                            value: _impact!.rides,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleLarge,
-                                          ),
-                                          const Text('Pooled Rides'),
-                                        ],
+                            const SizedBox(height: Gap.s24),
+                            const SectionHeader('Campus impact'),
+                            Enter(
+                              index: 1,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _stat(
+                                      context,
+                                      Icons.directions_car_rounded,
+                                      AnimatedIntCounter(
+                                        value: _impact!.rides,
+                                        style: num,
                                       ),
+                                      'Pooled rides',
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          AnimatedDoubleCounter(
-                                            value: _impact!.co2SavedKg,
-                                            decimals: 1,
-                                            suffix: ' kg',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleLarge
-                                                ?.copyWith(
-                                                    color: PoolUpColors
-                                                        .primaryGreenDark),
-                                          ),
-                                          const Text('CO₂ Avoided'),
-                                        ],
+                                  const SizedBox(width: Gap.s12),
+                                  Expanded(
+                                    child: _stat(
+                                      context,
+                                      Icons.eco_rounded,
+                                      AnimatedDoubleCounter(
+                                        value: _impact!.co2SavedKg,
+                                        decimals: 1,
+                                        suffix: ' kg',
+                                        style: num,
                                       ),
+                                      'CO₂ avoided',
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 12),
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Text('Total ₹ Saved by Campus'),
-                                    AnimatedDoubleCounter(
-                                      value: _impact!.moneySaved,
-                                      prefix: '₹',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(
-                                              color: PoolUpColors
-                                                  .primaryGreenDark),
-                                    ),
-                                  ],
+                            const SizedBox(height: Gap.s12),
+                            Enter(
+                              index: 2,
+                              child: _stat(
+                                context,
+                                Icons.savings_rounded,
+                                AnimatedDoubleCounter(
+                                  value: _impact!.moneySaved,
+                                  prefix: '₹',
+                                  style: num,
                                 ),
+                                'Total saved by campus',
                               ),
                             ),
                           ],
@@ -181,4 +182,25 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
       ),
     );
   }
+
+  static String _sentence(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).toLowerCase();
+
+  Widget _stat(
+    BuildContext context,
+    IconData icon,
+    Widget value,
+    String label,
+  ) => AppCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: M.primaryInk),
+        const SizedBox(height: Gap.s8),
+        value,
+        const SizedBox(height: Gap.s4),
+        Text(label, style: AppText.caption(context)),
+      ],
+    ),
+  );
 }

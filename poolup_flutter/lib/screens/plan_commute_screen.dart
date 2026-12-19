@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/hyderabad_places.dart';
 import '../data/errors.dart';
+import '../data/hyderabad_places.dart';
+import '../design/metro.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
@@ -33,11 +34,8 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
     final chosen = await showModalBottomSheet<HyderabadPlace>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (_) => _PlacePickerSheet(
-        title: isPickup ? 'Select Pickup Area' : 'Select Drop Destination',
+        title: isPickup ? 'Pickup area' : 'Destination',
       ),
     );
     if (chosen != null) {
@@ -114,16 +112,74 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
     }
   }
 
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(left: Gap.s4, bottom: Gap.s8),
+    child: Text(text.toUpperCase(), style: AppText.sectionLabel(context)),
+  );
+
+  Widget _fieldTitle(String text) => Text(
+    text,
+    style: AppText.label(context).copyWith(color: M.ink),
+  );
+
+  Widget _placeRow({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(Gap.buttonRadius),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: Gap.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: AppText.caption(context)),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline(context).copyWith(color: M.ink),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: M.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const sectionGap = SizedBox(height: Gap.s24);
+    const fieldGap = SizedBox(height: Gap.s16);
     return Scaffold(
       appBar: AppBar(title: const Text('Plan commute')),
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            Gap.screen,
+            Gap.s8,
+            Gap.screen,
+            Gap.s32,
+          ),
           children: [
             SegmentedButton<PlanRole>(
+              showSelectedIcon: false,
               segments: const [
                 ButtonSegment(
                   value: PlanRole.seeking,
@@ -139,212 +195,210 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
               selected: {_role},
               onSelectionChanged: (v) => setState(() => _role = v.first),
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.circle,
-                          color: PoolUpColors.limeInk, size: 16),
-                      title: Text('Pickup',
-                          style: TextStyle(
-                              fontSize: 12, color: PoolUpColors.textSecondary)),
-                      subtitle: Text(
-                        _pickup.label,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      trailing: const Icon(Icons.search_rounded),
-                      onTap: () => _pickPlace(isPickup: true),
-                    ),
-                    const Divider(height: 16),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.location_on_rounded,
-                          color: PoolUpColors.streakOrange, size: 20),
-                      title: Text('Destination',
-                          style: TextStyle(
-                              fontSize: 12, color: PoolUpColors.textSecondary)),
-                      subtitle: Text(
-                        _drop.label,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      trailing: const Icon(Icons.search_rounded),
-                      onTap: () => _pickPlace(isPickup: false),
-                    ),
-                  ],
-                ),
+            sectionGap,
+            _label('Route'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Gap.s16,
+                vertical: Gap.s4,
+              ),
+              child: Column(
+                children: [
+                  _placeRow(
+                    icon: Icons.trip_origin_rounded,
+                    color: M.primaryInk,
+                    label: 'Pickup',
+                    value: _pickup.label,
+                    onTap: () => _pickPlace(isPickup: true),
+                  ),
+                  Divider(height: 1, color: M.cardBorder),
+                  _placeRow(
+                    icon: Icons.place_rounded,
+                    color: M.streakOrange,
+                    label: 'Destination',
+                    value: _drop.label,
+                    onTap: () => _pickPlace(isPickup: false),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Departure time',
-                            style: Theme.of(context).textTheme.titleMedium),
-                        ActionChip(
-                          avatar: const Icon(Icons.schedule_rounded, size: 18),
-                          label: Text(_departTime.format(context)),
-                          onPressed: _pickTime,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text('Time flexibility',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [15, 30, 45].map((m) {
-                        return ChoiceChip(
-                          label: Text('±$m min'),
-                          selected: _flexMinutes == m,
-                          onSelected: (_) => setState(() => _flexMinutes = m),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Commute days',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: List.generate(7, (i) {
-                        final day = i + 1;
-                        return FilterChip(
-                          label: Text(dayLabels[i]),
-                          selected: _days.contains(day),
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                _days.add(day);
-                              } else {
-                                _days.remove(day);
-                              }
-                            });
-                          },
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Schedule',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('Daily'),
-                          selected: _type == PlanType.daily,
-                          onSelected: (_) =>
-                              setState(() => _type = PlanType.daily),
-                        ),
-                        ChoiceChip(
-                          label: const Text('One time'),
-                          selected: _type == PlanType.oneTime,
-                          onSelected: (_) =>
-                              setState(() => _type = PlanType.oneTime),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (_role == PlanRole.offering) ...[
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            sectionGap,
+            _label('Schedule'),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text('Vehicle & Seats',
-                          style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('Bike'),
-                            selected: _vehicle == VehicleType.bike,
-                            onSelected: (_) => setState(() {
-                              _vehicle = VehicleType.bike;
-                              _seats = 1;
-                            }),
-                          ),
-                          ChoiceChip(
-                            label: const Text('Car'),
-                            selected: _vehicle == VehicleType.car,
-                            onSelected: (_) => setState(() {
-                              _vehicle = VehicleType.car;
-                              if (_seats < 1) _seats = 2;
-                            }),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _vehicle == VehicleType.bike
-                                ? '1 passenger seat (Bike locked)'
-                                : 'Available seats',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          if (_vehicle == VehicleType.car)
-                            Row(
-                              children: [
-                                IconButton(
-                                  onPressed: _seats > 1
-                                      ? () => setState(() => _seats--)
-                                      : null,
-                                  icon: const Icon(Icons.remove_circle_outline),
-                                ),
-                                Text('$_seats',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium),
-                                IconButton(
-                                  onPressed: _seats < 4
-                                      ? () => setState(() => _seats++)
-                                      : null,
-                                  icon: const Icon(Icons.add_circle_outline),
-                                ),
-                              ],
-                            ),
-                        ],
+                      Expanded(child: _fieldTitle('Departure time')),
+                      ActionChip(
+                        avatar: const Icon(Icons.schedule_rounded, size: 18),
+                        label: Text(_departTime.format(context)),
+                        onPressed: _pickTime,
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _saving ? null : _saveAndFindMatches,
-              child: _saving
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: PoolUpColors.onLime,
+                  fieldGap,
+                  _fieldTitle('Time flexibility'),
+                  const SizedBox(height: Gap.s8),
+                  Wrap(
+                    spacing: Gap.s8,
+                    children: [15, 30, 45].map((m) {
+                      return ChoiceChip(
+                        label: Text('±$m min'),
+                        selected: _flexMinutes == m,
+                        onSelected: (_) => setState(() => _flexMinutes = m),
+                      );
+                    }).toList(),
+                  ),
+                  fieldGap,
+                  _fieldTitle('Commute days'),
+                  const SizedBox(height: Gap.s8),
+                  Wrap(
+                    spacing: Gap.s8,
+                    runSpacing: Gap.s8,
+                    children: List.generate(7, (i) {
+                      final day = i + 1;
+                      return FilterChip(
+                        showCheckmark: false,
+                        label: Text(dayLabels[i]),
+                        selected: _days.contains(day),
+                        onSelected: (selected) {
+                          setState(() {
+                            if (selected) {
+                              _days.add(day);
+                            } else {
+                              _days.remove(day);
+                            }
+                          });
+                        },
+                      );
+                    }),
+                  ),
+                  fieldGap,
+                  _fieldTitle('Repeat'),
+                  const SizedBox(height: Gap.s8),
+                  Wrap(
+                    spacing: Gap.s8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Daily'),
+                        selected: _type == PlanType.daily,
+                        onSelected: (_) =>
+                            setState(() => _type = PlanType.daily),
                       ),
-                    )
-                  : const Text('Find Matches'),
+                      ChoiceChip(
+                        label: const Text('One time'),
+                        selected: _type == PlanType.oneTime,
+                        onSelected: (_) =>
+                            setState(() => _type = PlanType.oneTime),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            AnimatedSize(
+              duration: Motion.medium,
+              curve: Motion.curve,
+              alignment: Alignment.topCenter,
+              child: _role != PlanRole.offering
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        sectionGap,
+                        _label('Vehicle and seats'),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SegmentedButton<VehicleType>(
+                                showSelectedIcon: false,
+                                segments: const [
+                                  ButtonSegment(
+                                    value: VehicleType.bike,
+                                    label: Text('Bike'),
+                                    icon: Icon(Icons.two_wheeler_rounded),
+                                  ),
+                                  ButtonSegment(
+                                    value: VehicleType.car,
+                                    label: Text('Car'),
+                                    icon: Icon(Icons.directions_car_rounded),
+                                  ),
+                                ],
+                                selected: {
+                                  _vehicle == VehicleType.car
+                                      ? VehicleType.car
+                                      : VehicleType.bike,
+                                },
+                                onSelectionChanged: (v) => setState(() {
+                                  if (v.first == VehicleType.bike) {
+                                    _vehicle = VehicleType.bike;
+                                    _seats = 1;
+                                  } else {
+                                    _vehicle = VehicleType.car;
+                                    if (_seats < 1) _seats = 2;
+                                  }
+                                }),
+                              ),
+                              const SizedBox(height: Gap.s12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _vehicle == VehicleType.bike
+                                          ? 'Bikes carry 1 passenger'
+                                          : 'Available seats',
+                                      style: AppText.body(context)
+                                          .copyWith(color: M.secondary),
+                                    ),
+                                  ),
+                                  if (_vehicle == VehicleType.car) ...[
+                                    IconButton(
+                                      tooltip: 'Fewer seats',
+                                      onPressed: _seats > 1
+                                          ? () => setState(() => _seats--)
+                                          : null,
+                                      icon: const Icon(
+                                          Icons.remove_circle_outline),
+                                    ),
+                                    Text(
+                                      '$_seats',
+                                      style: AppText.headline(context)
+                                          .copyWith(color: M.ink),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'More seats',
+                                      onPressed: _seats < 4
+                                          ? () => setState(() => _seats++)
+                                          : null,
+                                      icon: const Icon(
+                                          Icons.add_circle_outline),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(
+          Gap.screen,
+          Gap.s8,
+          Gap.screen,
+          Gap.s16,
+        ),
+        child: PrimaryButton(
+          label: 'Find matches',
+          loading: _saving,
+          onPressed: _saveAndFindMatches,
         ),
       ),
     );
@@ -365,10 +419,11 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final q = _query.toLowerCase();
     final filtered = hyderabadPlaces
         .where((p) =>
-            p.label.toLowerCase().contains(_query.toLowerCase()) ||
-            p.area.toLowerCase().contains(_query.toLowerCase()))
+            p.label.toLowerCase().contains(q) ||
+            p.area.toLowerCase().contains(q))
         .toList();
 
     return DraggableScrollableSheet(
@@ -377,33 +432,46 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
       maxChildSize: 0.9,
       builder: (context, scrollController) {
         return Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            Gap.screen,
+            Gap.s16,
+            Gap.screen,
+            0,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
+              Text(
+                widget.title,
+                style: AppText.title(context).copyWith(color: M.ink),
+              ),
+              const SizedBox(height: Gap.s12),
               TextField(
                 autofocus: true,
                 decoration: const InputDecoration(
-                  hintText: 'Search Hyderabad area...',
+                  hintText: 'Search Hyderabad areas',
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Gap.s8),
               Expanded(
                 child: ListView.separated(
                   controller: scrollController,
                   itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) =>
+                      Divider(height: 1, color: M.cardBorder),
                   itemBuilder: (_, i) {
                     final place = filtered[i];
                     return ListTile(
-                      leading: Icon(Icons.place_outlined,
-                          color: PoolUpColors.limeInk),
-                      title: Text(place.label),
-                      subtitle: Text(place.area),
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.place_outlined, color: M.secondary),
+                      title: Text(
+                        place.label,
+                        style: AppText.body(context).copyWith(color: M.ink),
+                      ),
+                      subtitle: Text(place.area,
+                          style: AppText.caption(context)),
                       onTap: () => Navigator.of(context).pop(place),
                     );
                   },

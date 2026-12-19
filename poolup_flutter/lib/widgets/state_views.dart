@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../design/glyphs.dart';
+import '../design/metro.dart';
 import '../theme/app_theme.dart';
 
+/// Static placeholder block. No shimmer: nothing loops forever.
 class SkeletonBox extends StatelessWidget {
   final double height;
   final double? width;
@@ -13,21 +14,17 @@ class SkeletonBox extends StatelessWidget {
     super.key,
     required this.height,
     this.width,
-    this.radius = 16,
+    this.radius = Gap.cardRadius,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: PoolUpColors.raised,
-      highlightColor: PoolUpColors.border,
-      child: Container(
-        height: height,
-        width: width ?? double.infinity,
-        decoration: BoxDecoration(
-          color: PoolUpColors.raised,
-          borderRadius: BorderRadius.circular(radius),
-        ),
+    return Container(
+      height: height,
+      width: width ?? double.infinity,
+      decoration: BoxDecoration(
+        color: M.raised,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }
@@ -39,23 +36,28 @@ class DashboardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(
+        Gap.screen,
+        Gap.s16,
+        Gap.screen,
+        Gap.s32,
+      ),
       children: const [
-        SkeletonBox(height: 56, radius: 16),
-        SizedBox(height: 16),
-        SkeletonBox(height: 170, radius: 20),
-        SizedBox(height: 16),
-        SkeletonBox(height: 150, radius: 20),
-        SizedBox(height: 16),
-        SkeletonBox(height: 84, radius: 20),
-        SizedBox(height: 16),
+        SkeletonBox(height: 56, radius: Gap.buttonRadius),
+        SizedBox(height: Gap.s16),
+        SkeletonBox(height: 170),
+        SizedBox(height: Gap.s12),
+        SkeletonBox(height: 150),
+        SizedBox(height: Gap.s12),
+        SkeletonBox(height: 84),
+        SizedBox(height: Gap.s12),
         Row(
           children: [
-            Expanded(child: SkeletonBox(height: 88, radius: 18)),
-            SizedBox(width: 10),
-            Expanded(child: SkeletonBox(height: 88, radius: 18)),
-            SizedBox(width: 10),
-            Expanded(child: SkeletonBox(height: 88, radius: 18)),
+            Expanded(child: SkeletonBox(height: 88)),
+            SizedBox(width: Gap.s12),
+            Expanded(child: SkeletonBox(height: 88)),
+            SizedBox(width: Gap.s12),
+            Expanded(child: SkeletonBox(height: 88)),
           ],
         ),
       ],
@@ -72,16 +74,22 @@ class ListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(
+        Gap.screen,
+        Gap.s16,
+        Gap.screen,
+        Gap.s32,
+      ),
       itemCount: count,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, __) => SkeletonBox(height: itemHeight, radius: 20),
+      separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
+      itemBuilder: (_, _) => SkeletonBox(height: itemHeight),
     );
   }
 }
 
+/// [icon] is an [IconData] or a legacy emoji key understood by [glyphFor].
 class EmptyStateView extends StatelessWidget {
-  final String icon;
+  final Object icon;
   final String title;
   final String subtitle;
   final String? actionLabel;
@@ -98,38 +106,14 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlyphBadge(icon, size: 72),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
-              SizedBox(
-                width: 220,
-                child: ElevatedButton(
-                  onPressed: onAction,
-                  child: Text(actionLabel!),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+    final glyph = icon is IconData ? icon as IconData : glyphFor('$icon');
+    return _StateLayout(
+      badge: _Badge(icon: glyph, fg: M.primaryInk, bg: M.primaryGreenSoft),
+      title: title,
+      message: subtitle,
+      action: actionLabel != null && onAction != null
+          ? PrimaryButton(label: actionLabel!, onPressed: onAction)
+          : null,
     );
   }
 }
@@ -148,46 +132,83 @@ class ErrorStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _StateLayout(
+      badge: _Badge(
+        icon: Icons.wifi_off_rounded,
+        fg: M.danger,
+        bg: M.dangerSoft,
+      ),
+      title: title,
+      message: message,
+      action: SecondaryButton(
+        label: 'Try again',
+        icon: Icons.refresh_rounded,
+        onPressed: onRetry,
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.fg, required this.bg});
+  final IconData icon;
+  final Color fg;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 64,
+    height: 64,
+    decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+    child: Icon(icon, color: fg, size: 28),
+  );
+}
+
+class _StateLayout extends StatelessWidget {
+  const _StateLayout({
+    required this.badge,
+    required this.title,
+    required this.message,
+    this.action,
+  });
+
+  final Widget badge;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: PoolUpColors.dangerSoft,
-                shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Gap.screen,
+          vertical: Gap.s32,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              badge,
+              const SizedBox(height: Gap.s16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AppText.headline(context).copyWith(color: M.ink),
               ),
-              child: Icon(
-                Icons.wifi_off_rounded,
-                color: PoolUpColors.danger,
-                size: 32,
+              const SizedBox(height: Gap.s4),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppText.body(context).copyWith(color: M.secondary),
               ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: 160,
-              child: OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Retry'),
-              ),
-            ),
-          ],
+              if (action != null) ...[
+                const SizedBox(height: Gap.s24),
+                action!,
+              ],
+            ],
+          ),
         ),
       ),
     );

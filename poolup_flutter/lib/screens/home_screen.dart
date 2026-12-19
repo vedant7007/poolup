@@ -6,9 +6,11 @@ import 'package:poolup_client/poolup_client.dart' as p;
 import '../client.dart';
 import '../data/errors.dart';
 import '../design/metro.dart';
+import '../features/tour/tour_target.dart';
 import '../features/voice/voice_reminder_card.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/state_views.dart';
 
@@ -37,7 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(dashboardProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Confirmed for tomorrow\'s pool!')),
+          const SnackBar(content: Text('Confirmed for tomorrow\'s pool')),
         );
       }
     } catch (e) {
@@ -57,55 +59,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final dashAsync = ref.watch(dashboardProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: dashAsync.when(
-          loading: () => const DashboardSkeleton(),
-          error: (_, _) => ErrorStateView(
+    return dashAsync.when(
+      loading: () => const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(child: DashboardSkeleton()),
+      ),
+      error: (_, _) => Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: ErrorStateView(
             title: 'Couldn\'t load your dashboard',
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
-          data: (dash) {
-            final sections = <Widget>[
-              _buildHeader(context, dash),
-              _buildStreak(dash),
-              _buildYourLine(context, dash),
-              _CityTicker(future: _city),
-              if (dash.crew != null) const VoiceReminderCard(),
-              if (dash.nudges.isNotEmpty)
-                _buildNudgesCarousel(context, dash.nudges),
-              _buildImpactRow(dash.rider),
-              _buildQuestsSection(dash.weekQuests),
-              _buildCityImpactCard(context),
-            ];
-            return RefreshIndicator(
-              color: M.limeInk,
-              backgroundColor: M.surface,
-              onRefresh: () async => ref.invalidate(dashboardProvider),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                children: [
-                  for (var i = 0; i < sections.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == sections.length - 1 ? 0 : 24,
-                      ),
-                      child: Enter(index: i, child: sections[i]),
-                    ),
-                ],
-              ),
-            );
-          },
         ),
       ),
+      data: (dash) {
+        // (widget, gap before it): 12 between related cards, 24 between sections.
+        final sections = <(Widget, double)>[
+          (_buildHeader(context, dash), 0),
+          (
+            TourTarget(id: 'streak', child: _buildStreak(context, dash)),
+            Gap.s16,
+          ),
+          (_buildCrew(context, dash), Gap.s12),
+          if (dash.crew != null) (_buildTodayRide(context, dash), Gap.s12),
+          if (dash.crew != null)
+            (
+              const TourTarget(id: 'voice', child: VoiceReminderCard()),
+              Gap.s24,
+            ),
+          if (dash.nudges.isNotEmpty)
+            (_buildNudgesCarousel(context, dash.nudges), Gap.s24),
+          (
+            TourTarget(
+              id: 'impact',
+              child: _CityImpactRow(future: _city),
+            ),
+            Gap.s24,
+          ),
+          (
+            TourTarget(
+              id: 'reliability',
+              child: _buildImpactRow(context, dash.rider),
+            ),
+            Gap.s24,
+          ),
+          (_buildPointsAndQuests(context, dash), Gap.s24),
+        ];
+        return AppScaffold(
+          onRefresh: () async => ref.invalidate(dashboardProvider),
+          children: [
+            for (final (i, (w, gap)) in sections.indexed)
+              Padding(
+                padding: EdgeInsets.only(top: gap),
+                child: Enter(index: i, child: w),
+              ),
+          ],
+        );
+      },
     );
   }
 
-  // 1. Greeting row.
+  // Greeting + theme toggle + avatar.
   Widget _buildHeader(BuildContext context, Dashboard dash) {
     final firstName = dash.rider.name.split(' ').first;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
           child: Column(
@@ -115,16 +133,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 '${_greeting()}, $firstName',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: heading(15, color: M.textMuted),
+                style: AppText.title(context),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Gap.s8),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: Gap.s8,
+                runSpacing: Gap.s8,
                 children: [
-                  SignalChip(dash.tier),
+                  StatusChip(dash.tier, icon: Icons.workspace_premium_rounded),
                   if (dash.rider.orgVerified)
-                    SignalChip('CMRTC verified', color: M.info),
+                    StatusChip(
+                      'CMRTC verified',
+                      color: M.info,
+                      icon: Icons.verified_rounded,
+                    ),
                 ],
               ),
             ],
@@ -132,112 +154,131 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         IconButton(
           tooltip: M.isDark ? 'Switch to light theme' : 'Switch to dark theme',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          constraints: const BoxConstraints(
+            minWidth: Gap.minTap,
+            minHeight: Gap.minTap,
+          ),
           onPressed: () => ref
               .read(themeModeProvider.notifier)
               .set(M.isDark ? ThemeMode.light : ThemeMode.dark),
           icon: Icon(
             M.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-            color: M.textSecondary,
+            color: M.secondary,
           ),
         ),
-        const SizedBox(width: 4),
-        PressScale(
-          onTap: () => context.go('/rewards'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text('POINTS ›', style: overline()),
-              const SizedBox(height: 6),
-              AnimatedIntCounter(
-                value: dash.rider.points,
-                style: displayStyle(28, color: M.limeInk),
-              ),
-            ],
+        const SizedBox(width: Gap.s4),
+        Semantics(
+          button: true,
+          label: 'Profile',
+          child: PressScale(
+            onTap: () => context.go('/profile'),
+            child: AvatarInitials(dash.rider.name, size: 40),
           ),
         ),
       ],
     );
   }
 
-  // 2. Streak hero.
-  Widget _buildStreak(Dashboard dash) {
+  // Streak hero: count-up, Mon–Sun dots, crew/best/freezes.
+  Widget _buildStreak(BuildContext context, Dashboard dash) {
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final todayIndex = DateTime.now().weekday - 1;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('DAY STREAK', style: overline(color: M.streakOrange)),
-        const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 14, bottom: 14),
-            child: ExtrudedNumber('${dash.rider.currentStreak}', size: 112),
+    final freezes = dash.rider.streakFreezes;
+    return AppCard(
+      highlight: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Icon(
+                Icons.local_fire_department_rounded,
+                color: M.streakOrange,
+                size: 32,
+              ),
+              const SizedBox(width: Gap.s8),
+              AnimatedIntCounter(
+                value: dash.rider.currentStreak,
+                style: AppText.heroNumber(size: 48, color: M.streakOrange),
+              ),
+              const SizedBox(width: Gap.s8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Gap.s8),
+                child: Text(
+                  'day streak',
+                  style: AppText.headline(context).copyWith(
+                    color: M.secondary,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(7, (i) {
-            final rode =
-                i < dash.weekDaysRidden.length && dash.weekDaysRidden[i];
-            final isToday = i == todayIndex;
-            return Column(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: rode ? M.primaryGreen : M.background,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: rode || isToday ? M.limeInk : M.border,
-                      width: isToday ? 2.5 : 2,
+          const SizedBox(height: Gap.s16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(7, (i) {
+              final rode =
+                  i < dash.weekDaysRidden.length && dash.weekDaysRidden[i];
+              final isToday = i == todayIndex;
+              return Column(
+                children: [
+                  AnimatedContainer(
+                    duration: Motion.slow,
+                    curve: Motion.curve,
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: rode ? M.primary : M.raised,
+                      shape: BoxShape.circle,
+                      border: isToday
+                          ? Border.all(color: M.primaryInk, width: 2)
+                          : null,
                     ),
-                    boxShadow: rode
-                        ? [
-                            BoxShadow(
-                              color: M.primaryGreen.withAlpha(90),
-                              blurRadius: 10,
-                            ),
-                          ]
+                    child: rode
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: M.onPrimary,
+                          )
                         : null,
                   ),
-                  child: rode
-                      ? Icon(Icons.check_rounded,
-                          size: 15, color: M.onLime)
-                      : null,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  dayLabels[i],
-                  style: overline(
-                    color: isToday ? M.textPrimary : M.textMuted,
+                  const SizedBox(height: Gap.s4),
+                  Text(
+                    dayLabels[i],
+                    style: AppText.caption(context).copyWith(
+                      color: isToday ? M.ink : M.muted,
+                      fontWeight: isToday ? FontWeight.w600 : null,
+                    ),
                   ),
-                ),
-              ],
-            );
-          }),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            SignalChip('Crew ${dash.crew?.streak ?? 0}d',
-                color: M.streakOrange),
-            SignalChip('Best ${dash.rider.bestStreak}d', color: M.textMuted),
-            SignalChip(
-              '${dash.rider.streakFreezes} ${dash.rider.streakFreezes == 1 ? 'freeze' : 'freezes'}',
-              color: M.info,
-            ),
-          ],
-        ),
-      ],
+                ],
+              );
+            }),
+          ),
+          const SizedBox(height: Gap.s16),
+          Wrap(
+            spacing: Gap.s8,
+            runSpacing: Gap.s8,
+            children: [
+              StatusChip(
+                'Crew ${dash.crew?.streak ?? 0} days',
+                color: M.streakOrange,
+                icon: Icons.groups_rounded,
+              ),
+              StatusChip(
+                'Best ${dash.rider.bestStreak} days',
+                color: M.secondary,
+              ),
+              StatusChip(
+                '$freezes ${freezes == 1 ? 'freeze' : 'freezes'}',
+                color: M.info,
+                icon: Icons.ac_unit_rounded,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -253,28 +294,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return (stations: [clean(parts.first), clean(parts.last)], time: time);
   }
 
-  // 3. YOUR LINE.
-  Widget _buildYourLine(BuildContext context, Dashboard dash) {
+  // Crew card: route, members, status, shared streak, primary action.
+  Widget _buildCrew(BuildContext context, Dashboard dash) {
     final crew = dash.crew;
     final ride = dash.todayRide;
 
     if (crew == null) {
-      return HairCard(
-        glow: true,
+      return AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('YOUR LINE', style: overline(color: M.limeInk)),
-            const SizedBox(height: 10),
-            Text('No line yet', style: heading(22)),
-            const SizedBox(height: 6),
+            Text('No crew yet', style: AppText.title(context)),
+            const SizedBox(height: Gap.s4),
             Text(
               'Find verified commuters on your Hyderabad route and start your streak.',
-              style: heading(14, color: M.textMuted)
-                  .copyWith(fontWeight: FontWeight.w500, height: 1.4),
+              style: AppText.body(context).copyWith(color: M.secondary),
             ),
-            const SizedBox(height: 20),
-            LimeButton(
+            const SizedBox(height: Gap.s16),
+            PrimaryButton(
               label: 'Find your crew',
               icon: Icons.search_rounded,
               onPressed: () => context.push('/plan/new'),
@@ -286,87 +323,104 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final line = _parseLine(crew.name);
     final notConfirmed = dash.myMemberStatus == MemberStatus.pending;
-    final statusLabel = ride == null
-        ? 'No ride scheduled'
-        : ride.status == RideStatus.completed
-            ? 'Completed'
-            : ride.status == RideStatus.inProgress
-                ? 'In progress'
-                : 'Ready at ${line.time ?? '8:30 AM'}';
-    final statusColor = ride == null
-        ? M.textMuted
-        : ride.status == RideStatus.inProgress
-            ? M.info
-            : M.limeInk;
+    final (statusLabel, statusColor) = _rideStatus(ride, line.time);
     final lit = ride == null
         ? 0
         : ride.status == RideStatus.completed
-            ? 2
-            : 1;
+        ? 2
+        : 1;
 
-    return HairCard(
-      glow: true,
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text('YOUR LINE', style: overline(color: M.limeInk)),
+                child: Text('Your crew', style: AppText.headline(context)),
               ),
-              Flexible(child: SignalChip(statusLabel, color: statusColor)),
+              Flexible(child: StatusChip(statusLabel, color: statusColor)),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: Gap.s4),
           Text(
             crew.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: heading(20),
+            style: AppText.caption(context),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: Gap.s12),
           MetroLine(
             stations: line.stations,
             lit: lit,
-            subtitles: const ['PICKUP', 'DROP'],
+            subtitles: const ['Pickup', 'Drop'],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Gap.s12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.groups_rounded, size: 16, color: M.primaryGreen),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Shared streak: if one person skips, the whole crew\'s streak breaks.',
-                  style: heading(13, color: M.textMuted),
-                ),
+              Icon(Icons.groups_rounded, size: 20, color: M.secondary),
+              const SizedBox(width: Gap.s8),
+              Text(
+                '${crew.memberIds.length} members',
+                style: AppText.label(context),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Gap.s12),
+          TourTarget(
+            id: 'crew_streak',
+            child: Container(
+              padding: const EdgeInsets.all(Gap.s12),
+              decoration: BoxDecoration(
+                color: M.streakOrangeSoft,
+                borderRadius: BorderRadius.circular(Gap.s12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 18,
+                    color: M.streakOrange,
+                  ),
+                  const SizedBox(width: Gap.s8),
+                  Expanded(
+                    child: Text(
+                      'Shared streak: if one person skips, the whole crew\'s streak breaks.',
+                      style: AppText.label(context).copyWith(color: M.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: Gap.s16),
           if (notConfirmed)
-            LimeButton(
+            PrimaryButton(
               label: 'I\'m in for tomorrow',
               icon: Icons.check_circle_rounded,
               loading: _confirming,
-              onPressed:
-                  _confirming ? null : () => _confirmTomorrow(dash.rider.id),
+              onPressed: _confirming
+                  ? null
+                  : () => _confirmTomorrow(dash.rider.id),
             )
           else
-            LimeButton(
+            PrimaryButton(
               label: 'Open ride',
               icon: Icons.navigation_rounded,
               onPressed: () => context.go('/ride/${ride?.id ?? 0}'),
             ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Gap.s4),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             children: [
               if (!notConfirmed)
-                _TextLink('Find crew', () => context.push('/plan/new')),
-              _TextLink('View crew', () => context.push('/crew/${crew.id}')),
-              _TextLink('Payments', () => context.push('/payments')),
+                TextLink('Find crew', onTap: () => context.push('/plan/new')),
+              TextLink(
+                'View crew',
+                onTap: () => context.push('/crew/${crew.id}'),
+              ),
+              TextLink('Payments', onTap: () => context.push('/payments')),
             ],
           ),
         ],
@@ -374,34 +428,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // 6. Nudges.
+  static (String, Color) _rideStatus(Ride? ride, String? time) {
+    if (ride == null) return ('No ride scheduled', M.secondary);
+    return switch (ride.status) {
+      RideStatus.completed => ('Completed', M.primaryInk),
+      RideStatus.inProgress => ('In progress', M.info),
+      _ => ('Ready at ${time ?? '8:30 AM'}', M.primaryInk),
+    };
+  }
+
+  // Today's ride summary.
+  Widget _buildTodayRide(BuildContext context, Dashboard dash) {
+    final ride = dash.todayRide;
+    final (status, _) = _rideStatus(
+      ride,
+      _parseLine(dash.crew?.name ?? '').time,
+    );
+    final checkedIn = dash.myMemberStatus == MemberStatus.checkedIn;
+    return TourTarget(
+      id: 'today_ride',
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Gap.s16,
+          vertical: Gap.s4,
+        ),
+        child: ListRow(
+          icon: Icons.directions_car_rounded,
+          title: 'Today\'s ride',
+          subtitle: ride == null
+              ? status
+              : '$status · ${checkedIn ? 'Checked in' : 'PIN check-in'}',
+          onTap: () => context.go('/ride/${ride?.id ?? 0}'),
+        ),
+      ),
+    );
+  }
+
+  // Nudges.
   Widget _buildNudgesCarousel(BuildContext context, List<Nudge> nudges) {
-    final tints = [M.limeInk, M.info, M.streakOrange];
+    final tints = [M.primaryInk, M.info, M.streakOrange];
     const icons = [
       Icons.tips_and_updates_rounded,
       Icons.notifications_active_rounded,
       Icons.bolt_rounded,
     ];
     return SizedBox(
-      height: 116,
+      height: 120,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: nudges.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: Gap.s12),
         itemBuilder: (context, index) {
           final n = nudges[index];
           final tint = tints[index % tints.length];
           return SizedBox(
-            width: 260,
-            child: HairCard(
-              padding: const EdgeInsets.all(16),
+            width: 264,
+            child: AppCard(
               onTap: n.action != null ? () => context.go(n.action!) : null,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icons[index % icons.length], color: tint, size: 22),
-                  const SizedBox(width: 12),
+                  Icon(icons[index % icons.length], color: tint, size: 20),
+                  const SizedBox(width: Gap.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,17 +499,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           _noEmoji(n.title),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: heading(14),
+                          style: AppText.label(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: Gap.s4),
                         Text(
                           _noEmoji(n.body),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: heading(12, color: M.textMuted).copyWith(
-                            fontWeight: FontWeight.w500,
-                            height: 1.35,
-                          ),
+                          style: AppText.caption(context),
                         ),
                       ],
                     ),
@@ -434,84 +522,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // 7. Impact tiles.
-  Widget _buildImpactRow(Rider rider) {
-    final numStyle = displayStyle(24);
-    Widget tile(String label, Widget value) => Expanded(
-          child: HairCard(
-            padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: value,
-                ),
-                const SizedBox(height: 8),
-                Text(label, maxLines: 1, style: overline()),
-              ],
-            ),
-          ),
-        );
+  // Personal impact tiles.
+  Widget _buildImpactRow(BuildContext context, Rider rider) {
+    final numStyle = AppText.title(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('YOUR IMPACT', style: overline()),
-        const SizedBox(height: 12),
+        const SectionHeader('Your impact'),
         Row(
           children: [
-            tile(
-              'SAVED',
-              AnimatedDoubleCounter(
-                value: rider.moneySaved,
-                prefix: '₹',
-                style: numStyle.copyWith(color: M.limeInk),
-              ),
-            ),
-            const SizedBox(width: 10),
-            tile(
-              'KG CO₂',
-              AnimatedDoubleCounter(
-                value: rider.co2SavedKg,
-                decimals: 1,
-                style: numStyle,
-              ),
-            ),
-            const SizedBox(width: 10),
-            tile(
-              'KM POOLED',
-              AnimatedDoubleCounter(value: rider.kmPooled, style: numStyle),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // 8. Quests as stations.
-  Widget _buildQuestsSection(List<QuestProgress> quests) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('WEEKLY QUESTS', style: overline()),
-        const SizedBox(height: 14),
-        Stack(
-          children: [
-            if (quests.length > 1)
-              Positioned(
-                left: 10,
-                top: 12,
-                bottom: 30,
-                child: SizedBox(
-                  width: 2,
-                  child: ColoredBox(color: M.border),
+            Expanded(
+              child: _MiniStat(
+                label: 'Saved',
+                value: AnimatedDoubleCounter(
+                  value: rider.moneySaved,
+                  prefix: '₹',
+                  style: numStyle.copyWith(color: M.primaryInk),
                 ),
               ),
-            Column(
-              children: [
-                for (final qp in quests) _QuestStation(qp),
-              ],
+            ),
+            const SizedBox(width: Gap.s12),
+            Expanded(
+              child: _MiniStat(
+                label: 'kg CO₂ cut',
+                value: AnimatedDoubleCounter(
+                  value: rider.co2SavedKg,
+                  decimals: 1,
+                  style: numStyle,
+                ),
+              ),
+            ),
+            const SizedBox(width: Gap.s12),
+            Expanded(
+              child: _MiniStat(
+                label: 'km pooled',
+                value: AnimatedDoubleCounter(
+                  value: rider.kmPooled,
+                  style: numStyle,
+                ),
+              ),
             ),
           ],
         ),
@@ -519,52 +568,89 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // 9. Hyderabad impact link.
-  Widget _buildCityImpactCard(BuildContext context) {
-    return HairCard(
-      padding: const EdgeInsets.all(18),
-      onTap: () => context.push('/impact'),
-      child: Row(
+  // Points + weekly quests, compact.
+  Widget _buildPointsAndQuests(BuildContext context, Dashboard dash) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.location_city_rounded, color: M.info, size: 26),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Hyderabad impact', style: heading(15)),
-                const SizedBox(height: 2),
-                Text(
-                  'What every PoolUp rider saved together',
-                  overflow: TextOverflow.ellipsis,
-                  style: heading(12, color: M.textMuted)
-                      .copyWith(fontWeight: FontWeight.w500),
-                ),
-              ],
+          InkWell(
+            onTap: () => context.go('/rewards'),
+            borderRadius: BorderRadius.circular(Gap.s12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Gap.minTap),
+              child: Row(
+                children: [
+                  Icon(Icons.stars_rounded, color: M.primaryInk, size: 24),
+                  const SizedBox(width: Gap.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedIntCounter(
+                          value: dash.rider.points,
+                          style: AppText.title(context),
+                        ),
+                        Text('PoolPoints', style: AppText.caption(context)),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    'Rewards',
+                    style: AppText.label(context).copyWith(
+                      color: M.primaryInk,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: M.primaryInk),
+                ],
+              ),
             ),
           ),
-          Icon(Icons.arrow_forward_rounded, color: M.limeInk),
+          if (dash.weekQuests.isNotEmpty) ...[
+            const SizedBox(height: Gap.s12),
+            Divider(height: 1, color: M.cardBorder),
+            const SizedBox(height: Gap.s12),
+            Text('Weekly quests', style: AppText.headline(context)),
+            const SizedBox(height: Gap.s8),
+            for (final qp in dash.weekQuests) _QuestRow(qp),
+          ],
         ],
       ),
     );
   }
 }
 
-class _TextLink extends StatelessWidget {
-  const _TextLink(this.label, this.onPressed);
+/// Compact number tile that scales long values down instead of clipping.
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({required this.label, required this.value});
   final String label;
-  final VoidCallback onPressed;
+  final Widget value;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(foregroundColor: M.limeInk),
-        child: Text('$label ›', style: heading(13, color: M.limeInk)),
-      );
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.all(Gap.s12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: value,
+        ),
+        const SizedBox(height: Gap.s4),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.caption(context),
+        ),
+      ],
+    ),
+  );
 }
 
-class _QuestStation extends StatelessWidget {
-  const _QuestStation(this.qp);
+class _QuestRow extends StatelessWidget {
+  const _QuestRow(this.qp);
   final QuestProgress qp;
 
   @override
@@ -572,79 +658,43 @@ class _QuestStation extends StatelessWidget {
     final target = qp.quest.target;
     final done = qp.progress >= target;
     final shown = done ? target : qp.progress;
-    final pct =
-        done ? 1.0 : (qp.progress / target).clamp(0.0, 1.0).toDouble();
+    final pct = done ? 1.0 : (qp.progress / target).clamp(0.0, 1.0).toDouble();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: Gap.s8),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: done ? M.primaryGreen : M.background,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: pct > 0 ? M.limeInk : M.textMuted,
-                width: 3,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(qp.quest.title, style: heading(14)),
-                    ),
-                    const SizedBox(width: 8),
-                    if (done) ...[
-                      const SignalChip('Done'),
-                      const SizedBox(width: 6),
-                    ],
-                    SignalChip('+${qp.quest.rewardPoints} pts'),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: pct),
-                        duration: const Duration(milliseconds: 900),
-                        curve: Curves.easeOutCubic,
-                        builder: (_, v, _) => Container(
-                          height: 8,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: M.border),
-                          ),
-                          alignment: Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: v,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: M.limeInk,
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      '$shown/$target',
-                      style: overline(color: M.textPrimary),
-                    ),
-                  ],
-                ),
+          Row(
+            children: [
+              if (done) ...[
+                Icon(Icons.check_circle_rounded, size: 18, color: M.primaryInk),
+                const SizedBox(width: Gap.s8),
               ],
-            ),
+              Expanded(
+                child: Text(qp.quest.title, style: AppText.label(context)),
+              ),
+              const SizedBox(width: Gap.s8),
+              Text(
+                '+${qp.quest.rewardPoints} pts',
+                style: AppText.caption(context).copyWith(
+                  color: M.primaryInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.s8),
+          Row(
+            children: [
+              Expanded(child: ProgressBar(value: pct, height: 6)),
+              const SizedBox(width: Gap.s12),
+              Text(
+                '$shown/$target',
+                style: AppText.caption(context).copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -652,101 +702,96 @@ class _QuestStation extends StatelessWidget {
   }
 }
 
-/// Single-line marquee of city-wide stats; hidden on error, static when
-/// reduce-motion is on.
-class _CityTicker extends StatefulWidget {
-  const _CityTicker({required this.future});
+/// Static row of city-wide stats; hidden until loaded and on error.
+class _CityImpactRow extends StatelessWidget {
+  const _CityImpactRow({required this.future});
   final Future<p.CityImpact> future;
 
-  @override
-  State<_CityTicker> createState() => _CityTickerState();
-}
-
-class _CityTickerState extends State<_CityTicker>
-    with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 18),
-  );
-
   static String _group(num n) => n.round().toString().replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => ',',
-      );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (reduceMotion(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<p.CityImpact>(
-      future: widget.future,
+      future: future,
       builder: (context, snap) {
         final c = snap.data;
         if (c == null) return const SizedBox.shrink();
-        final text = 'LIVE HYDERABAD IMPACT · SDG 11  ·  '
-            '₹${_group(c.moneySaved)} SAVED BY HYDERABAD POOLING  ·  '
-            '${_group(c.co2SavedKg)} KG CO₂ CUT  ·  '
-            '${c.carsOffRoadDaily.toStringAsFixed(1)} CARS OFF ROAD TODAY  ·  '
-            '${_group(c.rides)} RIDES  ·  ';
-        final style = overline(color: M.limeInk);
-        final strip = Container(
-          height: 36,
-          decoration: BoxDecoration(
-            border: Border.symmetric(horizontal: BorderSide(color: M.border)),
-          ),
-          child: ClipRect(
-            child: reduceMotion(context)
-                ? Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(text,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: style),
-                  )
-                : OverflowBox(
-                    maxWidth: double.infinity,
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedBuilder(
-                      animation: _c,
-                      builder: (_, child) => FractionalTranslation(
-                        translation: Offset(-_c.value / 2, 0),
-                        child: child,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(text, style: style),
-                          Text(text, style: style),
-                        ],
-                      ),
-                    ),
-                  ),
+        final style = AppText.title(context);
+        Widget value(String s) => Text(
+          s,
+          maxLines: 1,
+          style: style.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         );
-        return Semantics(
-          label: text,
-          child: ExcludeSemantics(child: RepaintBoundary(child: strip)),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: Gap.minTap,
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: M.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: Gap.s8),
+                  Expanded(
+                    child: Text(
+                      'LIVE HYDERABAD IMPACT · SDG 11',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.sectionLabel(context),
+                    ),
+                  ),
+                  TextLink('See all', onTap: () => context.push('/impact')),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: _MiniStat(
+                    label: 'Saved by pooling',
+                    value: value('₹${_group(c.moneySaved)}'),
+                  ),
+                ),
+                const SizedBox(width: Gap.s12),
+                Expanded(
+                  child: _MiniStat(
+                    label: 'kg CO₂ cut',
+                    value: value(_group(c.co2SavedKg)),
+                  ),
+                ),
+                const SizedBox(width: Gap.s12),
+                Expanded(
+                  child: _MiniStat(
+                    label: 'Cars off road today',
+                    value: value(c.carsOffRoadDaily.toStringAsFixed(1)),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Gap.s4),
+            Text(
+              '${_group(c.rides)} rides pooled across Hyderabad',
+              style: AppText.caption(context),
+            ),
+          ],
         );
       },
     );
   }
 }
 
-/// Server nudges may carry emoji; Metro Night shows text only.
+/// Server nudges may carry emoji; show text only.
 final _emoji = RegExp(
   r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]',
   unicode: true,

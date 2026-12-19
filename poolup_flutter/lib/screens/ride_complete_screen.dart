@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../design/metro.dart';
 import '../models/models.dart' as m;
+import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 
 class RideCompleteScreen extends StatefulWidget {
@@ -88,45 +89,79 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(
+          Gap.screen,
+          Gap.s8,
+          Gap.screen,
+          Gap.s16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PrimaryButton(
+              label: s.split == null
+                  ? 'View payments'
+                  : 'Pay your share ₹${s.myShare.round()}',
+              onPressed: () => s.split == null
+                  ? context.go('/payments')
+                  : context.go('/split/${s.split!.id}'),
+            ),
+            const SizedBox(height: Gap.s4),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: M.secondary),
+              onPressed: () => context.go('/home'),
+              child: const Text('Back to home'),
+            ),
+          ],
+        ),
+      ),
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 40),
+              padding: const EdgeInsets.fromLTRB(
+                Gap.screen,
+                Gap.s32,
+                Gap.screen,
+                Gap.s32,
+              ),
               children: [
                 Enter(
                   child: Column(
                     children: [
-                      Text(
-                        'RIDE COMPLETED',
-                        style: overline(color: M.limeInk),
+                      StatusChip(
+                        'Ride completed',
+                        icon: Icons.check_circle_rounded,
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: Gap.s12),
                       Text(
-                        'Awesome pool!',
+                        'Great pool',
                         textAlign: TextAlign.center,
-                        style: heading(28),
+                        style: AppText.display(context),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: Gap.s24),
                       _SpinCoin(points: s.pointsEarned),
-                      const SizedBox(height: 14),
-                      Text('POOLPOINTS EARNED', style: overline()),
+                      const SizedBox(height: Gap.s12),
+                      Text(
+                        'PoolPoints earned',
+                        style: AppText.label(context).copyWith(
+                          color: M.secondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: Gap.s32),
                 Enter(
                   index: 1,
-                  child: HairCard(
+                  child: AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'STREAK',
-                          style: overline(color: M.streakOrange),
-                        ),
-                        const SizedBox(height: 14),
+                        Text('Streak', style: AppText.headline(context)),
+                        const SizedBox(height: Gap.s12),
                         Row(
                           children: [
                             Expanded(
@@ -136,64 +171,65 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                               ),
                             ),
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Gap.s8,
+                              ),
                               child: Icon(
                                 Icons.arrow_forward_rounded,
-                                color: M.textMuted,
+                                color: M.muted,
                               ),
                             ),
                             Expanded(
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(end: _streakBumped ? 0 : 1),
-                                duration: still
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 650),
-                                curve: Curves.easeOutBack,
-                                builder: (_, t, c) => Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.identity()
-                                    ..setEntry(3, 2, 0.001)
-                                    ..rotateX(t * math.pi / 2),
-                                  child: c,
-                                ),
-                                child: _StreakCard(
-                                  value: s.newStreak,
-                                  active: true,
+                              child: AnimatedOpacity(
+                                opacity: _streakBumped || still ? 1 : 0,
+                                duration: still ? Duration.zero : Motion.slow,
+                                curve: Motion.curve,
+                                child: AnimatedScale(
+                                  scale: _streakBumped || still ? 1 : 0.96,
+                                  duration: still ? Duration.zero : Motion.slow,
+                                  curve: Motion.curve,
+                                  child: _StreakCard(
+                                    value: s.newStreak,
+                                    active: true,
+                                  ),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: Gap.s12),
                         Text(
-                          'Personal & crew streak (${s.crewStreak} days)',
-                          style: heading(13, color: M.textMuted),
+                          'Personal and crew streak (${s.crewStreak} days)',
+                          style: AppText.caption(context),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: Gap.s12),
                 Enter(
                   index: 2,
-                  child: HairCard(
-                    glow: true,
+                  child: AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('RECEIPT', style: overline()),
-                        const SizedBox(height: 16),
+                        Text('Receipt', style: AppText.headline(context)),
+                        const SizedBox(height: Gap.s12),
                         Row(
                           children: [
                             Expanded(
                               child: _Stat(
                                 value: '₹${s.moneySaved.round()}',
                                 label: 'Saved today',
-                                color: M.limeInk,
+                                color: M.primaryInk,
                               ),
                             ),
-                            Container(width: 1, height: 56, color: M.border),
-                            const SizedBox(width: 16),
+                            Container(
+                              width: 1,
+                              height: 48,
+                              color: M.cardBorder,
+                            ),
+                            const SizedBox(width: Gap.s16),
                             Expanded(
                               child: _Stat(
                                 value: s.co2SavedKg.toStringAsFixed(1),
@@ -205,39 +241,26 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                           ],
                         ),
                         if (s.newBadges.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          Container(height: 1, color: M.border),
-                          const SizedBox(height: 14),
-                          Text('NEW BADGES', style: overline()),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: Gap.s16),
+                          Divider(height: 1, color: M.cardBorder),
+                          const SizedBox(height: Gap.s16),
+                          Text('New badges', style: AppText.label(context)),
+                          const SizedBox(height: Gap.s8),
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: Gap.s8,
+                            runSpacing: Gap.s8,
                             children: [
                               for (final b in s.newBadges)
-                                SignalChip(b.title, color: M.streakOrange),
+                                StatusChip(
+                                  b.title,
+                                  color: M.streakOrange,
+                                  icon: Icons.emoji_events_rounded,
+                                ),
                             ],
                           ),
                         ],
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                LimeButton(
-                  label: s.split == null
-                      ? 'View payments'
-                      : 'Pay your share ₹${s.myShare.round()}',
-                  onPressed: () => s.split == null
-                      ? context.go('/payments')
-                      : context.go('/split/${s.split!.id}'),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton(
-                    style: TextButton.styleFrom(foregroundColor: M.textMuted),
-                    onPressed: () => context.go('/home'),
-                    child: const Text('Back to Home'),
                   ),
                 ),
               ],
@@ -248,7 +271,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
               confettiController: _confetti,
               blastDirectionality: BlastDirectionality.explosive,
               shouldLoop: false,
-              colors: [M.primaryGreen, M.streakOrange, M.danger],
+              colors: [M.primary, M.streakFill, M.info],
             ),
           ),
         ],
@@ -257,7 +280,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
   }
 }
 
-/// 120px lime→orange coin: scale burst + two rotateY turns, then settles.
+/// 104px coin: grows in and turns twice, then settles.
 class _SpinCoin extends StatefulWidget {
   const _SpinCoin({required this.points});
   final int points;
@@ -270,7 +293,7 @@ class _SpinCoinState extends State<_SpinCoin>
     with SingleTickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1800),
+    duration: const Duration(milliseconds: 1400),
   );
 
   @override
@@ -292,28 +315,21 @@ class _SpinCoinState extends State<_SpinCoin>
   @override
   Widget build(BuildContext context) {
     final face = Container(
-      width: 120,
-      height: 120,
+      width: 104,
+      height: 104,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [M.primaryGreen, M.streakOrange],
-        ),
-        border: Border.all(color: M.textPrimary.withAlpha(60), width: 3),
-        boxShadow: [
-          BoxShadow(color: M.primaryGreen.withAlpha(90), blurRadius: 32),
-        ],
+        color: M.primary,
+        boxShadow: M.cardShadow,
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(Gap.s16),
           child: Text(
             '+${widget.points}',
-            style: displayStyle(38, color: M.onLime),
+            style: AppText.heroNumber(size: 36, color: M.onPrimary),
           ),
         ),
       ),
@@ -321,8 +337,12 @@ class _SpinCoinState extends State<_SpinCoin>
     return AnimatedBuilder(
       animation: _c,
       builder: (_, child) {
-        final scale = Tween<double>(begin: 0.3, end: 1).transform(
-          const Interval(0, 0.55, curve: Curves.elasticOut).transform(_c.value),
+        final scale = Tween<double>(begin: 0.6, end: 1).transform(
+          const Interval(
+            0,
+            0.4,
+            curve: Curves.easeOutCubic,
+          ).transform(_c.value),
         );
         final angle = 4 * math.pi * Curves.easeOutCubic.transform(_c.value);
         // Mirror the face while its back is showing so "+N" never reads reversed.
@@ -349,34 +369,27 @@ class _StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 112,
+      height: 104,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: active ? M.raised : M.background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: active ? M.streakOrange.withAlpha(140) : M.border,
-        ),
-        boxShadow: active
-            ? [BoxShadow(color: M.streakOrange.withAlpha(60), blurRadius: 24)]
-            : null,
+        color: active ? M.streakOrangeSoft : M.raised,
+        borderRadius: BorderRadius.circular(Gap.s16),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: Gap.s12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '$value',
-                style: displayStyle(
-                  active ? 64 : 40,
-                  color: active ? M.streakOrange : M.textMuted,
-                ),
+                style: active
+                    ? AppText.heroNumber(size: 48, color: M.streakOrange)
+                    : AppText.display(context).copyWith(color: M.muted),
               ),
-              const SizedBox(height: 6),
-              Text('DAYS', style: overline()),
+              const SizedBox(height: Gap.s4),
+              Text('days', style: AppText.caption(context)),
             ],
           ),
         ),
@@ -399,6 +412,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title = AppText.title(context).copyWith(color: color);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -408,19 +422,19 @@ class _Stat extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               text: value,
-              style: displayStyle(34, color: color),
+              style: title,
               children: [
                 if (unit != null)
                   TextSpan(
                     text: ' $unit',
-                    style: heading(16, color: color),
+                    style: AppText.label(context).copyWith(color: color),
                   ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(label.toUpperCase(), style: overline()),
+        const SizedBox(height: Gap.s4),
+        Text(label, style: AppText.caption(context)),
       ],
     );
   }

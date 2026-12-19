@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../../client.dart';
 import '../../data/errors.dart';
 import '../../providers/app_providers.dart';
+import '../../design/components.dart';
 import '../../theme/app_theme.dart';
 
 /// In-app voice reminder: the server writes tomorrow's reminder in
@@ -48,35 +49,33 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.record_voice_over_rounded,
-                  color: PoolUpColors.limeInk,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Voice reminder',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Hear tomorrow\'s ride reminder in your language. '
-              'Powered by Gnani · Telugu / Hindi / English',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<String>(
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.record_voice_over_rounded,
+                size: 20,
+                color: PoolUpColors.primaryInk,
+              ),
+              const SizedBox(width: Gap.s8),
+              Expanded(
+                child: Text('Voice reminder', style: AppText.headline(context)),
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.s4),
+          Text(
+            'Hear tomorrow\'s ride reminder in your language. '
+            'Powered by Gnani · Telugu / Hindi / English',
+            style: AppText.caption(context),
+          ),
+          const SizedBox(height: Gap.s12),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
               showSelectedIcon: false,
               segments: const [
                 ButtonSegment(value: 'te', label: Text('తెలుగు')),
@@ -86,21 +85,18 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
               selected: {_lang},
               onSelectionChanged: (v) => setState(() => _lang = v.first),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _busy ? null : _play,
-                icon: const Icon(Icons.volume_up_rounded),
-                label: Text(_busy ? 'Loading...' : 'Play reminder'),
-              ),
-            ),
-            if (_text != null) ...[
-              const SizedBox(height: 10),
-              Text(_text!, style: Theme.of(context).textTheme.bodyMedium),
-            ],
+          ),
+          const SizedBox(height: Gap.s12),
+          SecondaryButton(
+            label: _busy ? 'Loading...' : 'Play reminder',
+            icon: Icons.volume_up_rounded,
+            onPressed: _busy ? null : _play,
+          ),
+          if (_text != null) ...[
+            const SizedBox(height: Gap.s12),
+            Text(_text!, style: AppText.body(context)),
           ],
-        ),
+        ],
       ),
     );
   }
