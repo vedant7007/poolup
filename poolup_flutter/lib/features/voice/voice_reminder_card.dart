@@ -56,9 +56,9 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.record_voice_over_rounded,
-                  color: PoolUpColors.primaryGreen,
+                  color: PoolUpColors.limeInk,
                 ),
                 const SizedBox(width: 8),
                 Expanded(

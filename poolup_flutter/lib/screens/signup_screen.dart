@@ -246,14 +246,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       const SizedBox(height: 12),
                       Text(
                         _error!,
-                        style: const TextStyle(color: PoolUpColors.danger),
+                        style: TextStyle(color: PoolUpColors.danger),
                       ),
                     ],
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _submitting ? null : _createAccount,
                       child: _submitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
@@ -304,7 +304,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           color: PoolUpColors.primaryGreenSoft,
                           borderRadius: BorderRadius.circular(99),
                         ),
-                        child: const Text(
+                        child: Text(
                           '✓ Verified',
                           style: TextStyle(
                             color: PoolUpColors.primaryGreenDark,

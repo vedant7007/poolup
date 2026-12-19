@@ -147,9 +147,9 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.circle,
-                          color: PoolUpColors.primaryGreen, size: 16),
-                      title: const Text('Pickup',
+                      leading: Icon(Icons.circle,
+                          color: PoolUpColors.limeInk, size: 16),
+                      title: Text('Pickup',
                           style: TextStyle(
                               fontSize: 12, color: PoolUpColors.textSecondary)),
                       subtitle: Text(
@@ -162,9 +162,9 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
                     const Divider(height: 16),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.location_on_rounded,
+                      leading: Icon(Icons.location_on_rounded,
                           color: PoolUpColors.streakOrange, size: 20),
-                      title: const Text('Destination',
+                      title: Text('Destination',
                           style: TextStyle(
                               fontSize: 12, color: PoolUpColors.textSecondary)),
                       subtitle: Text(
@@ -334,7 +334,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
             ElevatedButton(
               onPressed: _saving ? null : _saveAndFindMatches,
               child: _saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
@@ -400,8 +400,8 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
                   itemBuilder: (_, i) {
                     final place = filtered[i];
                     return ListTile(
-                      leading: const Icon(Icons.place_outlined,
-                          color: PoolUpColors.primaryGreen),
+                      leading: Icon(Icons.place_outlined,
+                          color: PoolUpColors.limeInk),
                       title: Text(place.label),
                       subtitle: Text(place.area),
                       onTap: () => Navigator.of(context).pop(place),

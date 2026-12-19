@@ -54,7 +54,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('${reward.cost}', style: displayStyle(32, color: M.primaryGreen)),
+                  Text('${reward.cost}', style: displayStyle(32, color: M.limeInk)),
                   const SizedBox(width: 8),
                   Text('POOLPOINTS', style: overline()),
                 ],
@@ -144,7 +144,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     ..sort((a, b) => a.cost.compareTo(b.cost)))
                   .firstOrNull;
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
                 children: [
                   Enter(
                     child: HairCard(
@@ -159,7 +159,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                             alignment: Alignment.centerLeft,
                             child: AnimatedIntCounter(
                               value: balance,
-                              style: displayStyle(56, color: M.primaryGreen),
+                              style: displayStyle(56, color: M.limeInk),
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -178,7 +178,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                               value: next == null ? 1 : balance / next.cost,
                               minHeight: 6,
                               backgroundColor: M.border,
-                              color: M.primaryGreen,
+                              color: M.limeInk,
                             ),
                           ),
                         ],
@@ -264,7 +264,7 @@ class _RewardCard extends StatelessWidget {
             '${reward.cost}',
             style: displayStyle(
               20,
-              color: canAfford ? M.primaryGreen : M.textMuted,
+              color: canAfford ? M.limeInk : M.textMuted,
             ),
           ),
           const SizedBox(height: 10),
@@ -308,7 +308,7 @@ class _Voucher extends StatelessWidget {
       decoration: BoxDecoration(
         color: M.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: M.primaryGreen),
+        border: Border.all(color: M.limeInk),
         boxShadow: M.limeGlow,
       ),
       child: Column(
@@ -324,7 +324,7 @@ class _Voucher extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('VOUCHER UNLOCKED', style: overline(color: M.primaryGreen)),
+                      Text('VOUCHER UNLOCKED', style: overline(color: M.limeInk)),
                       const SizedBox(height: 4),
                       Text(reward.title, style: heading(18)),
                     ],
@@ -351,7 +351,7 @@ class _Voucher extends StatelessWidget {
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 2,
-                    color: M.primaryGreen,
+                    color: M.limeInk,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -376,7 +376,7 @@ class _PerforationPainter extends CustomPainter {
     final y = size.height / 2;
     final bg = Paint()..color = M.background;
     final rim = Paint()
-      ..color = M.primaryGreen
+      ..color = M.limeInk
       ..style = PaintingStyle.stroke;
     for (final x in [0.0, size.width]) {
       canvas.drawCircle(Offset(x, y), 12, bg);

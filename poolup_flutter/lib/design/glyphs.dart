@@ -41,20 +41,20 @@ class GlyphBadge extends StatelessWidget {
   const GlyphBadge(
     this.icon, {
     super.key,
-    this.color = M.primaryGreen,
+    this.color,
     this.size = 44,
     this.dimmed = false,
   });
 
   /// Emoji string from the server or any key [glyphFor] knows.
   final String icon;
-  final Color color;
+  final Color? color;
   final double size;
   final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
-    final c = dimmed ? M.textMuted : color;
+    final c = dimmed ? M.textMuted : (color ?? M.limeInk);
     return Container(
       width: size,
       height: size,

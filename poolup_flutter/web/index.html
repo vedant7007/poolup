@@ -19,7 +19,8 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="PoolUp: verified daily carpooling for Hyderabad colleges and offices. Pool daily. Keep the streak.">
-  <meta name="theme-color" content="#0A0D14">
+  <meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F6F5EF" media="(prefers-color-scheme: light)">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -31,11 +32,12 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PoolUp">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -54,6 +56,11 @@
     #splash i { width: 26px; height: 26px; border-radius: 50%;
       border: 3px solid rgba(255,255,255,.35); border-top-color: #C6FF3D;
       animation: spin .8s linear infinite; }
+    @media (prefers-color-scheme: light) {
+      html, body, #splash { background: #F6F5EF; }
+      #splash { color: #0B0D12; }
+      #splash i { border-color: rgba(11,13,18,.2); border-top-color: #5A7A00; }
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
   <link rel="manifest" href="manifest.json">

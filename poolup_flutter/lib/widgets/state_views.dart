@@ -156,11 +156,11 @@ class ErrorStateView extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: PoolUpColors.dangerSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.wifi_off_rounded,
                 color: PoolUpColors.danger,
                 size: 32,

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show SnackBar, Text;
+import 'package:flutter/material.dart' show SnackBar, Text, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -67,8 +67,9 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 }
 
-final sessionProvider =
-    NotifierProvider<SessionNotifier, SessionState>(SessionNotifier.new);
+final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(
+  SessionNotifier.new,
+);
 
 final dashboardProvider = FutureProvider<Dashboard>((ref) async {
   final session = ref.watch(sessionProvider);
@@ -108,3 +109,30 @@ final pendingRequestsProvider = FutureProvider<List<JoinRequest>>((ref) async {
   if (session.riderId == null) return Completer<List<JoinRequest>>().future;
   return ref.watch(repoProvider).pendingRequests(session.riderId!);
 });
+
+const _kThemeKey = 'poolup_theme';
+
+/// 'system' | 'light' | 'dark', persisted. Defaults to system.
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() {
+    _restore();
+    return ThemeMode.system;
+  }
+
+  Future<void> _restore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = ThemeMode.values.asNameMap()[prefs.getString(_kThemeKey)];
+    if (saved != null) state = saved;
+  }
+
+  Future<void> set(ThemeMode mode) async {
+    state = mode;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kThemeKey, mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);

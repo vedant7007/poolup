@@ -163,7 +163,7 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
               child: Text(
                 widget.pickup,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                   color: PoolUpColors.textPrimary,
@@ -176,7 +176,7 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
                 widget.drop,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                   color: PoolUpColors.textPrimary,
@@ -206,15 +206,15 @@ class _AnimatedRouteLineState extends State<AnimatedRouteLine>
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                      const Positioned(
+                      Positioned(
                         left: 0,
                         child: Icon(
                           Icons.circle,
                           size: 10,
-                          color: PoolUpColors.primaryGreen,
+                          color: PoolUpColors.limeInk,
                         ),
                       ),
-                      const Positioned(
+                      Positioned(
                         right: 0,
                         child: Icon(
                           Icons.location_on_rounded,
@@ -327,7 +327,7 @@ class _BadgeUnlockDialogState extends State<BadgeUnlockDialog> {
                     color: PoolUpColors.primaryGreenSoft,
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: const Text(
+                  child: Text(
                     'BADGE UNLOCKED',
                     style: TextStyle(
                       fontSize: 11,
@@ -357,15 +357,17 @@ class _BadgeUnlockDialogState extends State<BadgeUnlockDialog> {
               ],
             ),
           ),
-          ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
-            shouldLoop: false,
-            colors: const [
-              PoolUpColors.primaryGreen,
-              PoolUpColors.streakOrange,
-              Colors.amber,
-            ],
+          RepaintBoundary(
+            child: ConfettiWidget(
+              confettiController: _confetti,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: [
+                PoolUpColors.primaryGreen,
+                PoolUpColors.streakOrange,
+                Colors.amber,
+              ],
+            ),
           ),
         ],
       ),

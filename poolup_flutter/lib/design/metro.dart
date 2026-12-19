@@ -1,5 +1,8 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -12,30 +15,29 @@ bool reduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
 /// Huge display numerals (Unbounded).
-TextStyle displayStyle(double size, {Color color = M.textPrimary}) =>
-    GoogleFonts.unbounded(
-      fontSize: size,
-      fontWeight: FontWeight.w800,
-      letterSpacing: -size * 0.04,
-      height: 1,
-      color: color,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+TextStyle displayStyle(double size, {Color? color}) => GoogleFonts.unbounded(
+  fontSize: size,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -size * 0.04,
+  height: 1,
+  color: color ?? M.textPrimary,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
 
 /// Space Grotesk caps overline with wide tracking.
-TextStyle overline({Color color = M.textMuted}) => GoogleFonts.spaceGrotesk(
+TextStyle overline({Color? color}) => GoogleFonts.spaceGrotesk(
   fontSize: 11,
   fontWeight: FontWeight.w700,
   letterSpacing: 1.6,
-  color: color,
+  color: color ?? M.textMuted,
 );
 
-TextStyle heading(double size, {Color color = M.textPrimary}) =>
-    GoogleFonts.spaceGrotesk(
+TextStyle heading(double size, {Color? color}) =>
+    (M.isDark ? GoogleFonts.spaceGrotesk : GoogleFonts.plusJakartaSans)(
       fontSize: size,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.2,
-      color: color,
+      color: color ?? M.textPrimary,
     );
 
 /// Dark card with a 1px hairline, radius 24. [glow] for the one hero
@@ -46,7 +48,7 @@ class HairCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.glow = false,
-    this.color = M.surface,
+    this.color,
     this.borderColor,
     this.onTap,
   });
@@ -54,7 +56,7 @@ class HairCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final bool glow;
-  final Color color;
+  final Color? color;
   final Color? borderColor;
   final VoidCallback? onTap;
 
@@ -63,12 +65,12 @@ class HairCard extends StatelessWidget {
     final card = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? M.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: borderColor ?? (glow ? M.primaryGreen : M.border),
+          color: borderColor ?? (glow ? M.limeInk : M.border),
         ),
-        boxShadow: glow ? M.limeGlow : null,
+        boxShadow: glow ? M.limeGlow : M.softShadow,
       ),
       child: child,
     );
@@ -115,18 +117,19 @@ class LimeButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.loading = false,
-    this.color = M.primaryGreen,
+    this.color,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool loading;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
+    final color = this.color ?? M.primaryGreen;
     return PressScale(
       onTap: enabled ? onPressed : null,
       child: AnimatedOpacity(
@@ -143,7 +146,7 @@ class LimeButton extends StatelessWidget {
                 : null,
           ),
           child: loading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
@@ -169,20 +172,26 @@ class LimeButton extends StatelessWidget {
 
 /// Pill chip tinted by [color].
 class SignalChip extends StatelessWidget {
-  const SignalChip(this.label, {super.key, this.color = M.primaryGreen});
+  const SignalChip(this.label, {super.key, this.color});
   final String label;
-  final Color color;
+
+  /// Defaults to lime ink. Text uses the colour as-is, so pass an ink-strength
+  /// colour (limeInk, danger, info, streakOrange).
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: color.withAlpha(30),
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: color.withAlpha(90)),
-    ),
-    child: Text(label.toUpperCase(), style: overline(color: color)),
-  );
+  Widget build(BuildContext context) {
+    final color = this.color ?? M.limeInk;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withAlpha(30),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color.withAlpha(90)),
+      ),
+      child: Text(label.toUpperCase(), style: overline(color: color)),
+    );
+  }
 }
 
 /// Background with a dotted grid and 3-4% film grain.
@@ -193,45 +202,78 @@ class MetroBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _GrainPainter(dots: dots),
-    child: child,
+    // Own layer so scrolling/animating children never repaint the grain.
+    painter: _GrainPainter(
+      dots: dots,
+      bg: M.background,
+      dot: M.dot,
+      grain: M.grain,
+    ),
+    child: RepaintBoundary(child: child),
   );
 }
 
 class _GrainPainter extends CustomPainter {
-  _GrainPainter({required this.dots});
+  _GrainPainter({
+    required this.dots,
+    required this.bg,
+    required this.dot,
+    required this.grain,
+  });
   final bool dots;
+  final Color bg, dot, grain;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = M.background);
-    if (dots) {
-      final p = Paint()..color = const Color(0x14F4F1EA);
-      for (double y = 12; y < size.height; y += 24) {
-        for (double x = 12; x < size.width; x += 24) {
-          canvas.drawCircle(Offset(x, y), 0.9, p);
-        }
+  // Point lists for the last size, so a repaint is three draw calls.
+  static Size? _size;
+  static Float32List _dots = Float32List(0), _grain = Float32List(0);
+
+  static void _build(Size size) {
+    if (_size == size) return;
+    _size = size;
+    final d = <double>[];
+    for (double y = 12; y < size.height; y += 24) {
+      for (double x = 12; x < size.width; x += 24) {
+        d
+          ..add(x)
+          ..add(y);
       }
     }
-    // ponytail: fixed-seed grain, regenerated per paint; cache as image if it shows up in profiles.
+    _dots = Float32List.fromList(d);
     final r = math.Random(7);
-    final g = Paint()..color = const Color(0x0AFFFFFF);
     final n = (size.width * size.height / 90).clamp(0, 9000).toInt();
+    _grain = Float32List(n * 2);
     for (var i = 0; i < n; i++) {
-      canvas.drawRect(
-        Rect.fromLTWH(
-          r.nextDouble() * size.width,
-          r.nextDouble() * size.height,
-          1,
-          1,
-        ),
-        g,
-      );
+      _grain[2 * i] = r.nextDouble() * size.width;
+      _grain[2 * i + 1] = r.nextDouble() * size.height;
     }
   }
 
   @override
-  bool shouldRepaint(_GrainPainter old) => old.dots != dots;
+  void paint(Canvas canvas, Size size) {
+    _build(size);
+    canvas.drawRect(Offset.zero & size, Paint()..color = bg);
+    if (dots) {
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        _dots,
+        Paint()
+          ..color = dot
+          ..strokeWidth = 1.8
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    canvas.drawRawPoints(
+      ui.PointMode.points,
+      _grain,
+      Paint()
+        ..color = grain
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GrainPainter old) =>
+      old.dots != dots || old.bg != bg || old.dot != dot;
 }
 
 /// Horizontal metro line: stations with labels, an animated dash flow and
@@ -241,7 +283,7 @@ class MetroLine extends StatefulWidget {
     super.key,
     required this.stations,
     this.lit = 0,
-    this.color = M.primaryGreen,
+    this.color,
     this.glyph = Icons.two_wheeler_rounded,
     this.moving = true,
     this.subtitles,
@@ -252,7 +294,7 @@ class MetroLine extends StatefulWidget {
 
   /// How many stations from the left are lit (reached).
   final int lit;
-  final Color color;
+  final Color? color;
   final IconData glyph;
   final bool moving;
   final List<String>? subtitles;
@@ -288,112 +330,123 @@ class _MetroLineState extends State<MetroLine>
   @override
   Widget build(BuildContext context) {
     final n = widget.stations.length;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth;
-        const pad = 14.0;
-        double xOf(int i) => n == 1 ? w / 2 : pad + (w - 2 * pad) * i / (n - 1);
-        return SizedBox(
-          height: 86,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, _) => CustomPaint(
+    // Lime lines/rings use ink; the moving glyph is a lime fill.
+    final color = widget.color ?? M.limeInk;
+    final fill = widget.color ?? M.primaryGreen;
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          const pad = 14.0;
+          double xOf(int i) =>
+              n == 1 ? w / 2 : pad + (w - 2 * pad) * i / (n - 1);
+          return SizedBox(
+            height: 86,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Painter listens to the controller directly: no widget rebuilds.
+                Positioned.fill(
+                  child: CustomPaint(
                     painter: _LinePainter(
-                      t: _c.value,
+                      anim: _c,
                       n: n,
                       lit: widget.lit,
-                      color: widget.color,
+                      color: color,
+                      track: M.border,
+                      bg: M.background,
+                      muted: M.textMuted,
                     ),
                   ),
                 ),
-              ),
-              if (widget.moving)
-                AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, _) {
-                    final t = Curves.easeInOut.transform(_c.value);
-                    return Positioned(
-                      left: pad + (w - 2 * pad) * t - 14,
-                      top: 0,
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: widget.color,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: widget.color.withAlpha(110),
-                              blurRadius: 14,
-                            ),
-                          ],
+                if (widget.moving)
+                  AnimatedBuilder(
+                    animation: _c,
+                    builder: (_, _) {
+                      final t = Curves.easeInOut.transform(_c.value);
+                      return Positioned(
+                        left: pad + (w - 2 * pad) * t - 14,
+                        top: 0,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: fill,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: fill.withAlpha(110),
+                                blurRadius: 14,
+                              ),
+                            ],
+                          ),
+                          child: Icon(widget.glyph, size: 16, color: M.onLime),
                         ),
-                        child: Icon(widget.glyph, size: 16, color: M.onLime),
-                      ),
-                    );
-                  },
-                ),
-              for (var i = 0; i < n; i++)
-                Positioned(
-                  left: (xOf(i) - 60).clamp(0, w - 120),
-                  width: 120,
-                  top: 46,
-                  child: Column(
-                    crossAxisAlignment: i == 0
-                        ? CrossAxisAlignment.start
-                        : i == n - 1
-                        ? CrossAxisAlignment.end
-                        : CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        widget.stations[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: i == 0
-                            ? TextAlign.left
-                            : i == n - 1
-                            ? TextAlign.right
-                            : TextAlign.center,
-                        style: heading(
-                          13,
-                          color: i < widget.lit ? M.textPrimary : M.textMuted,
-                        ),
-                      ),
-                      if (widget.subtitles != null)
-                        Text(
-                          widget.subtitles![i],
-                          style: overline(),
-                          maxLines: 1,
-                        ),
-                    ],
+                      );
+                    },
                   ),
-                ),
-            ],
-          ),
-        );
-      },
+                for (var i = 0; i < n; i++)
+                  Positioned(
+                    left: (xOf(i) - 60).clamp(0, w - 120),
+                    width: 120,
+                    top: 46,
+                    child: Column(
+                      crossAxisAlignment: i == 0
+                          ? CrossAxisAlignment.start
+                          : i == n - 1
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          widget.stations[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: i == 0
+                              ? TextAlign.left
+                              : i == n - 1
+                              ? TextAlign.right
+                              : TextAlign.center,
+                          style: heading(
+                            13,
+                            color: i < widget.lit ? M.textPrimary : M.textMuted,
+                          ),
+                        ),
+                        if (widget.subtitles != null)
+                          Text(
+                            widget.subtitles![i],
+                            style: overline(),
+                            maxLines: 1,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
 class _LinePainter extends CustomPainter {
   _LinePainter({
-    required this.t,
+    required this.anim,
     required this.n,
     required this.lit,
     required this.color,
-  });
-  final double t;
+    required this.track,
+    required this.bg,
+    required this.muted,
+  }) : super(repaint: anim);
+  final Animation<double> anim;
   final int n;
   final int lit;
-  final Color color;
+  final Color color, track, bg, muted;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = anim.value;
     const pad = 14.0;
     const y = 14.0;
     final x0 = pad, x1 = size.width - pad;
@@ -401,7 +454,7 @@ class _LinePainter extends CustomPainter {
       Offset(x0, y),
       Offset(x1, y),
       Paint()
-        ..color = M.border
+        ..color = track
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round,
     );
@@ -420,12 +473,12 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       final cx = n == 1 ? size.width / 2 : x0 + (x1 - x0) * i / (n - 1);
       final on = i < lit;
-      canvas.drawCircle(Offset(cx, y), 9, Paint()..color = M.background);
+      canvas.drawCircle(Offset(cx, y), 9, Paint()..color = bg);
       canvas.drawCircle(
         Offset(cx, y),
         8,
         Paint()
-          ..color = on ? color : M.textMuted
+          ..color = on ? color : muted
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3,
       );
@@ -434,7 +487,8 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter o) => o.t != t || o.lit != lit;
+  bool shouldRepaint(_LinePainter o) =>
+      o.n != n || o.lit != lit || o.color != color || o.bg != bg;
 }
 
 /// 3D-feeling extruded number: stacked offset layers orange → dark, tilts
@@ -474,34 +528,38 @@ class _ExtrudedNumberState extends State<ExtrudedNumber>
   Widget build(BuildContext context) {
     const layers = 7;
     final face = displayStyle(widget.size, color: M.streakOrange);
-    return MouseRegion(
-      onHover: (e) {
-        final box = context.findRenderObject() as RenderBox?;
-        if (box == null || reduceMotion(context)) return;
-        final s = box.size;
-        setState(
-          () => _tilt = Offset(
-            (e.localPosition.dx / s.width - 0.5) * 2,
-            (e.localPosition.dy / s.height - 0.5) * 2,
+    return RepaintBoundary(
+      child: MouseRegion(
+        onHover: (e) {
+          // Tilt follows a mouse only; touch/stylus never tilt.
+          if (e.kind != PointerDeviceKind.mouse) return;
+          final box = context.findRenderObject() as RenderBox?;
+          if (box == null || reduceMotion(context)) return;
+          final s = box.size;
+          setState(
+            () => _tilt = Offset(
+              (e.localPosition.dx / s.width - 0.5) * 2,
+              (e.localPosition.dy / s.height - 0.5) * 2,
+            ),
+          );
+        },
+        onExit: (_) {
+          if (_tilt != Offset.zero) setState(() => _tilt = Offset.zero);
+        },
+        child: TweenAnimationBuilder<Offset>(
+          tween: Tween(end: _tilt),
+          duration: const Duration(milliseconds: 200),
+          builder: (context, t, child) => Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateX(-t.dy * 10 * math.pi / 180)
+              ..rotateY(t.dx * 10 * math.pi / 180),
+            child: child,
           ),
-        );
-      },
-      onExit: (_) => setState(() => _tilt = Offset.zero),
-      child: TweenAnimationBuilder<Offset>(
-        tween: Tween(end: _tilt),
-        duration: const Duration(milliseconds: 200),
-        builder: (context, t, child) => Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateX(-t.dy * 10 * math.pi / 180)
-            ..rotateY(t.dx * 10 * math.pi / 180),
-          child: child,
-        ),
-        child: AnimatedBuilder(
-          animation: _breath,
-          builder: (_, _) => Stack(
+          child: Stack(
             children: [
+              // Static extrusion; only the glowing face below animates.
               for (var i = layers; i >= 1; i--)
                 Transform.translate(
                   offset: Offset(i * 1.6, i * 1.6),
@@ -509,24 +567,27 @@ class _ExtrudedNumberState extends State<ExtrudedNumber>
                     widget.text,
                     style: face.copyWith(
                       color: Color.lerp(
-                        const Color(0xFF7A2A0C),
+                        M.extrudeDeep,
                         M.background,
                         i / layers,
                       ),
                     ),
                   ),
                 ),
-              Text(
-                widget.text,
-                style: face.copyWith(
-                  shadows: [
-                    Shadow(
-                      color: M.streakOrange.withAlpha(
-                        (90 + 80 * _breath.value).round(),
+              AnimatedBuilder(
+                animation: _breath,
+                builder: (_, _) => Text(
+                  widget.text,
+                  style: face.copyWith(
+                    shadows: [
+                      Shadow(
+                        color: M.streakOrange.withAlpha(
+                          (90 + 80 * _breath.value).round(),
+                        ),
+                        blurRadius: 18 + 14 * _breath.value,
                       ),
-                      blurRadius: 18 + 14 * _breath.value,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -595,7 +656,7 @@ class _MarkPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = M.primaryGreen
+        ..color = M.limeInk
         ..style = PaintingStyle.stroke
         ..strokeWidth = s.width * 0.1
         ..strokeCap = StrokeCap.round
@@ -607,7 +668,7 @@ class _MarkPainter extends CustomPainter {
         p,
         s.width * 0.09,
         Paint()
-          ..color = M.primaryGreen
+          ..color = M.limeInk
           ..style = PaintingStyle.stroke
           ..strokeWidth = s.width * 0.05,
       );

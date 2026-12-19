@@ -78,8 +78,8 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const CircularProgressIndicator(
-                        color: PoolUpColors.primaryGreen,
+                      CircularProgressIndicator(
+                        color: PoolUpColors.limeInk,
                       ),
                       const SizedBox(height: 18),
                       Text(
@@ -125,7 +125,7 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   '${_result!.reason} New score: ${_result!.newReliability}/100.',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: PoolUpColors.danger,
                                     fontWeight: FontWeight.w500,
                                   ),

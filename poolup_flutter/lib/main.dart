@@ -16,6 +16,7 @@ Future<void> main() async {
   // Preload fonts (incl. emoji) so the first frames don't show boxes.
   GoogleFonts.unbounded();
   GoogleFonts.spaceGrotesk();
+  GoogleFonts.plusJakartaSans();
   GoogleFonts.inter();
   GoogleFonts.notoColorEmoji();
   try {
@@ -62,12 +63,25 @@ class PoolUpApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final mode = ref.watch(themeModeProvider);
+    final platform = MediaQuery.platformBrightnessOf(context);
+    final dark =
+        mode == ThemeMode.dark ||
+        (mode == ThemeMode.system && platform == Brightness.dark);
+    // Screens read PoolUpColors statically, so set the palette before the
+    // tree builds; the router subtree is keyed on it so everything rebuilds.
+    PoolUpColors.active = dark ? PoolUpPalette.night : PoolUpPalette.day;
     return MaterialApp.router(
       title: 'PoolUp: Pool daily. Keep the streak.',
       debugShowCheckedModeBanner: false,
       theme: PoolUpTheme.light(),
+      darkTheme: PoolUpTheme.dark(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      themeAnimationDuration: Duration.zero,
       routerConfig: router,
       scaffoldMessengerKey: scaffoldMessengerKey,
+      builder: (context, child) =>
+          KeyedSubtree(key: ValueKey(dark), child: child ?? const SizedBox()),
     );
   }
 }

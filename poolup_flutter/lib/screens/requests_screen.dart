@@ -75,7 +75,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                               backgroundColor: PoolUpColors.primaryGreenSoft,
                               child: Text(
                                 (req.rider?.name ?? 'R').substring(0, 1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: PoolUpColors.primaryGreenDark,
                                 ),
@@ -96,9 +96,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                                       ),
                                       if (req.rider?.orgVerified ?? false) ...[
                                         const SizedBox(width: 6),
-                                        const Icon(Icons.verified_rounded,
+                                        Icon(Icons.verified_rounded,
                                             size: 16,
-                                            color: PoolUpColors.primaryGreen),
+                                            color: PoolUpColors.limeInk),
                                       ],
                                     ],
                                   ),

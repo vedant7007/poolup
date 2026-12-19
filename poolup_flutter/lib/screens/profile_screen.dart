@@ -78,7 +78,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-            child: Text('Verify', style: heading(14, color: M.primaryGreen)),
+            child: Text('Verify', style: heading(14, color: M.limeInk)),
           ),
         ],
       ),
@@ -206,7 +206,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Close', style: heading(14, color: M.primaryGreen)),
+            child: Text('Close', style: heading(14, color: M.limeInk)),
           ),
         ],
       ),
@@ -225,7 +225,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           IconButton(
             tooltip: 'Admin metrics',
-            icon: const Icon(Icons.analytics_outlined, color: M.textMuted),
+            icon: Icon(Icons.analytics_outlined, color: M.textMuted),
             onPressed: () => context.push('/admin'),
           ),
         ],
@@ -246,7 +246,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             );
             final earnedCodes = _earned.map((e) => e.badgeCode).toSet();
             final relColor = r.reliability >= 80
-                ? M.primaryGreen
+                ? M.limeInk
                 : r.reliability >= 50
                 ? M.streakOrange
                 : M.danger;
@@ -269,7 +269,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               child: CustomPaint(
                                 painter: _ArcPainter(
                                   progress: tierProgress,
-                                  color: M.primaryGreen,
+                                  color: M.limeInk,
                                   stroke: 4,
                                 ),
                                 child: Center(
@@ -277,7 +277,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     width: 60,
                                     height: 60,
                                     alignment: Alignment.center,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       color: M.raised,
                                       shape: BoxShape.circle,
                                     ),
@@ -285,7 +285,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                       _initials(r.name),
                                       style: displayStyle(
                                         20,
-                                        color: M.primaryGreen,
+                                        color: M.limeInk,
                                       ),
                                     ),
                                   ),
@@ -331,7 +331,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         ),
                                       ),
                                       if (r.orgVerified)
-                                        const SignalChip(
+                                        SignalChip(
                                           'Verified',
                                           color: M.info,
                                         ),
@@ -409,7 +409,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     _ImpactTile(
                       value: '₹${r.moneySaved.round()}',
                       label: 'SAVED',
-                      color: M.primaryGreen,
+                      color: M.limeInk,
                     ),
                     const SizedBox(width: 10),
                     _ImpactTile(
@@ -516,7 +516,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.5,
-                                    color: M.primaryGreen,
+                                    color: M.limeInk,
                                   ),
                                 ),
                               ),
@@ -527,7 +527,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             tooltip: 'Copy',
                             style: IconButton.styleFrom(
                               foregroundColor: M.textPrimary,
-                              side: const BorderSide(color: M.border),
+                              side: BorderSide(color: M.border),
                             ),
                             onPressed: () {
                               Clipboard.setData(
@@ -594,7 +594,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   '+${p.delta}',
                                   style: displayStyle(
                                     14,
-                                    color: M.primaryGreen,
+                                    color: M.limeInk,
                                   ),
                                 ),
                               ],
@@ -629,13 +629,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ? 'Org email verified'
                             : 'Verify org email',
                         trailing: r.orgVerified
-                            ? const Icon(
+                            ? Icon(
                                 Icons.verified_rounded,
                                 color: M.info,
                                 size: 20,
                               )
                             : null,
                         onTap: r.orgVerified ? null : () => _verifyOrg(r),
+                      ),
+                      _SettingRow(
+                        icon: M.isDark
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        title: 'Theme',
+                        trailing: DropdownButtonHideUnderline(
+                          child: DropdownButton<ThemeMode>(
+                            value: ref.watch(themeModeProvider),
+                            borderRadius: BorderRadius.circular(14),
+                            dropdownColor: M.surface,
+                            itemHeight: 48,
+                            style: heading(14, color: M.textSecondary),
+                            iconEnabledColor: M.textMuted,
+                            onChanged: (m) {
+                              if (m != null) {
+                                ref.read(themeModeProvider.notifier).set(m);
+                              }
+                            },
+                            items: const [
+                              DropdownMenuItem(
+                                value: ThemeMode.system,
+                                child: Text('System'),
+                              ),
+                              DropdownMenuItem(
+                                value: ThemeMode.light,
+                                child: Text('Light'),
+                              ),
+                              DropdownMenuItem(
+                                value: ThemeMode.dark,
+                                child: Text('Dark'),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       _SettingRow(
                         icon: Icons.tune_rounded,
@@ -717,14 +752,14 @@ class _SettingRow extends StatelessWidget {
     required this.title,
     this.trailing,
     this.onTap,
-    this.color = M.textPrimary,
+    this.color,
     this.last = false,
   });
   final IconData icon;
   final String title;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
   final bool last;
 
   @override
@@ -734,16 +769,16 @@ class _SettingRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: M.border)),
+        border: last ? null : Border(bottom: BorderSide(color: M.border)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: color == M.textPrimary ? M.textMuted : color),
+          Icon(icon, size: 20, color: color ?? M.textMuted),
           const SizedBox(width: 14),
           Expanded(child: Text(title, style: heading(15, color: color))),
           trailing ??
               (onTap != null
-                  ? const Icon(Icons.chevron_right_rounded, color: M.textMuted)
+                  ? Icon(Icons.chevron_right_rounded, color: M.textMuted)
                   : const SizedBox.shrink()),
         ],
       ),

@@ -173,8 +173,8 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                             ),
                             if (m.rider.orgVerified) ...[
                               const SizedBox(width: 6),
-                              const Icon(Icons.verified_rounded,
-                                  size: 16, color: PoolUpColors.primaryGreen),
+                              Icon(Icons.verified_rounded,
+                                  size: 16, color: PoolUpColors.limeInk),
                             ],
                           ],
                         ),
@@ -207,14 +207,14 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                             const SizedBox(width: 4),
                             Text(
                               m.plan.vehicle == VehicleType.car ? 'Car' : 'Bike',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12,
                                   color: PoolUpColors.textSecondary),
                             ),
                             const Spacer(),
                             Text(
                               '≈ ₹${m.estShare.round()}/ride',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: PoolUpColors.primaryGreenDark,
                               ),
@@ -270,7 +270,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                     child: ElevatedButton(
                       onPressed: (sending || sent) ? null : () => _onAction(m),
                       child: sending
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 18,
                               width: 18,
                               child: CircularProgressIndicator(
@@ -313,7 +313,7 @@ class _ScoreRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = score >= 80
-        ? PoolUpColors.primaryGreen
+        ? PoolUpColors.limeInk
         : score >= 65
             ? PoolUpColors.streakOrange
             : PoolUpColors.textSecondary;
@@ -384,7 +384,7 @@ class _MatchDnaPanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'MATCH DNA',
                 style: TextStyle(
                   fontSize: 11,
@@ -395,7 +395,7 @@ class _MatchDnaPanel extends StatelessWidget {
               ),
               Text(
                 'MATCH ${match.score}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: PoolUpColors.textPrimary,
@@ -427,7 +427,7 @@ class _DnaBar extends StatelessWidget {
             width: 78,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: PoolUpColors.textSecondary,
@@ -447,7 +447,7 @@ class _DnaBar extends StatelessWidget {
                     minHeight: 8,
                     backgroundColor: PoolUpColors.border,
                     color: pct >= 80
-                        ? PoolUpColors.primaryGreen
+                        ? PoolUpColors.limeInk
                         : PoolUpColors.streakOrange,
                   ),
                 );
@@ -487,7 +487,7 @@ class _MetaPill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           color: PoolUpColors.textSecondary,
           fontWeight: FontWeight.w500,

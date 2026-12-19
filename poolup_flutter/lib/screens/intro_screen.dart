@@ -88,7 +88,7 @@ class _IntroScreenState extends State<IntroScreen> {
               ),
               const SizedBox(height: 14),
               Text('≈ ₹48/RIDE · COST-SHARING ONLY',
-                  style: overline(color: M.primaryGreen)),
+                  style: overline(color: M.limeInk)),
             ],
           ),
         ),
@@ -131,11 +131,11 @@ class _IntroScreenState extends State<IntroScreen> {
             'Collect PoolPoints, unlock badges, climb your college or office leaderboard, and redeem real vouchers.',
         visual: Column(
           children: [
-            Text('+120', style: displayStyle(56, color: M.primaryGreen)),
+            Text('+120', style: displayStyle(56, color: M.limeInk)),
             const SizedBox(height: 6),
             Text('POOLPOINTS THIS WEEK', style: overline()),
             const SizedBox(height: 16),
-            const Wrap(
+            Wrap(
               spacing: 8,
               runSpacing: 8,
               alignment: WrapAlignment.center,
@@ -190,7 +190,7 @@ class _IntroScreenState extends State<IntroScreen> {
                           Center(child: s.visual),
                           const SizedBox(height: 32),
                           Text(s.caption,
-                              style: overline(color: M.primaryGreen)),
+                              style: overline(color: M.limeInk)),
                           const SizedBox(height: 10),
                           Text.rich(
                             TextSpan(
@@ -200,8 +200,8 @@ class _IntroScreenState extends State<IntroScreen> {
                                 TextSpan(text: s.lead),
                                 TextSpan(
                                   text: s.keyword,
-                                  style: const TextStyle(
-                                      color: M.primaryGreen),
+                                  style: TextStyle(
+                                      color: M.limeInk),
                                 ),
                                 TextSpan(text: s.tail),
                               ],
@@ -210,7 +210,7 @@ class _IntroScreenState extends State<IntroScreen> {
                           const SizedBox(height: 14),
                           Text(
                             s.subtitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: M.textSecondary,
                               fontSize: 15,
                               height: 1.45,
@@ -236,7 +236,7 @@ class _IntroScreenState extends State<IntroScreen> {
                     shape: BoxShape.circle,
                     color: active ? M.primaryGreen.withAlpha(40) : null,
                     border: Border.all(
-                      color: active ? M.primaryGreen : M.border,
+                      color: active ? M.limeInk : M.border,
                       width: 2.5,
                     ),
                   ),

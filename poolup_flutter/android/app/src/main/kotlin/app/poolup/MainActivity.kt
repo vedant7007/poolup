@@ -1,4 +1,4 @@
-package `in`.poolup.poolup
+package app.poolup
 
 import io.flutter.embedding.android.FlutterActivity
 

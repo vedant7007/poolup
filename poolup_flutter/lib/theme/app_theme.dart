@@ -1,50 +1,185 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class PoolUpColors {
-  // Metro Night palette (dark only). Names kept so every screen follows.
-  static const Color primaryGreen = Color(0xFFC6FF3D); // neon lime
-  static const Color primaryGreenDark = Color(0xFFC6FF3D);
-  static const Color primaryGreenSoft = Color(0xFF1E2814);
-  static const Color streakOrange = Color(0xFFFF6B2C);
-  static const Color streakOrangeSoft = Color(0xFF2A1A12);
-  static const Color surface = Color(0xFF121826);
-  static const Color raised = Color(0xFF1A2233);
-  static const Color background = Color(0xFF0A0D14);
-  static const Color border = Color(0xFF263047);
-  static const Color textPrimary = Color(0xFFF4F1EA);
-  static const Color textSecondary = Color(0xFFC3C8D2);
-  static const Color textMuted = Color(0xFF8A94A8);
-  static const Color danger = Color(0xFFFF3D7F); // signal pink
-  static const Color dangerSoft = Color(0xFF2A1220);
-  static const Color info = Color(0xFF3DD9FF); // sky
-  static const Color warning = Color(0xFFFFC53D);
-  static const Color streakRed = Color(0xFFFF3D7F);
-  static const Color onLime = Color(0xFF0A0D14);
+/// One set of Metro colours. [PoolUpColors] reads whichever is active.
+class PoolUpPalette {
+  const PoolUpPalette({
+    required this.brightness,
+    required this.primaryGreen,
+    required this.limeInk,
+    required this.primaryGreenSoft,
+    required this.streakOrange,
+    required this.streakOrangeSoft,
+    required this.surface,
+    required this.raised,
+    required this.background,
+    required this.border,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.danger,
+    required this.dangerSoft,
+    required this.info,
+    required this.warning,
+    required this.onLime,
+    required this.dot,
+    required this.grain,
+    required this.extrudeDeep,
+  });
 
-  static const LinearGradient hero = LinearGradient(
+  final Brightness brightness;
+  final Color primaryGreen,
+      limeInk,
+      primaryGreenSoft,
+      streakOrange,
+      streakOrangeSoft,
+      surface,
+      raised,
+      background,
+      border,
+      textPrimary,
+      textSecondary,
+      textMuted,
+      danger,
+      dangerSoft,
+      info,
+      warning,
+      onLime,
+      dot,
+      grain,
+      extrudeDeep;
+
+  /// Metro Night.
+  static const night = PoolUpPalette(
+    brightness: Brightness.dark,
+    primaryGreen: Color(0xFFC6FF3D),
+    limeInk: Color(0xFFC6FF3D),
+    primaryGreenSoft: Color(0xFF1E2814),
+    streakOrange: Color(0xFFFF6B2C),
+    streakOrangeSoft: Color(0xFF2A1A12),
+    surface: Color(0xFF121826),
+    raised: Color(0xFF1A2233),
+    background: Color(0xFF0A0D14),
+    border: Color(0xFF263047),
+    textPrimary: Color(0xFFF4F1EA),
+    textSecondary: Color(0xFFC3C8D2),
+    textMuted: Color(0xFF8A94A8),
+    danger: Color(0xFFFF3D7F),
+    dangerSoft: Color(0xFF2A1220),
+    info: Color(0xFF3DD9FF),
+    warning: Color(0xFFFFC53D),
+    onLime: Color(0xFF0A0D14),
+    dot: Color(0x14F4F1EA),
+    grain: Color(0x0AFFFFFF),
+    extrudeDeep: Color(0xFF7A2A0C),
+  );
+
+  /// Metro Day: the team's green light look.
+  static const day = PoolUpPalette(
+    brightness: Brightness.light,
+    primaryGreen: Color(0xFF16A34A),
+    limeInk: Color(0xFF15803D),
+    primaryGreenSoft: Color(0xFFDCFCE7),
+    streakOrange: Color(0xFFF97316),
+    streakOrangeSoft: Color(0xFFFFEDD5),
+    surface: Color(0xFFFFFFFF),
+    raised: Color(0xFFF1F5F9),
+    background: Color(0xFFF6F8FA),
+    border: Color(0xFFE2E8F0),
+    textPrimary: Color(0xFF0F172A),
+    textSecondary: Color(0xFF334155),
+    textMuted: Color(0xFF64748B),
+    danger: Color(0xFFDC2626),
+    dangerSoft: Color(0xFFFEE2E2),
+    info: Color(0xFF0EA5E9),
+    warning: Color(0xFFD97706),
+    onLime: Color(0xFFFFFFFF),
+    dot: Color(0x1A0F172A),
+    grain: Color(0x080F172A),
+    extrudeDeep: Color(0xFFFDBA74),
+  );
+}
+
+class PoolUpColors {
+  /// Active palette. Set by the app root before the tree builds; the root
+  /// keys the tree on brightness so everything repaints on a switch.
+  static PoolUpPalette active = PoolUpPalette.night;
+  static PoolUpPalette get _p => active;
+
+  static bool get isDark => _p.brightness == Brightness.dark;
+
+  /// Lime as a FILL (buttons, chip fill, glow). Use [limeInk] for lime text,
+  /// lines, rings and icons on backgrounds.
+  static Color get primaryGreen => _p.primaryGreen;
+  static Color get primaryGreenDark => _p.limeInk;
+  static Color get limeInk => _p.limeInk;
+  static Color get primaryGreenSoft => _p.primaryGreenSoft;
+  static Color get streakOrange => _p.streakOrange;
+  static Color get streakOrangeSoft => _p.streakOrangeSoft;
+  static Color get surface => _p.surface;
+  static Color get raised => _p.raised;
+  static Color get background => _p.background;
+  static Color get border => _p.border;
+  static Color get textPrimary => _p.textPrimary;
+  static Color get textSecondary => _p.textSecondary;
+  static Color get textMuted => _p.textMuted;
+  static Color get danger => _p.danger;
+  static Color get dangerSoft => _p.dangerSoft;
+  static Color get info => _p.info;
+  static Color get warning => _p.warning;
+  static Color get streakRed => _p.danger;
+  static Color get onLime => _p.onLime;
+  static Color get dot => _p.dot;
+  static Color get grain => _p.grain;
+  static Color get extrudeDeep => _p.extrudeDeep;
+
+  static LinearGradient get hero => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [raised, surface],
   );
-  static const LinearGradient streak = LinearGradient(
+  static LinearGradient get streak => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [streakOrange, streakRed],
   );
 
-  /// Hairline instead of drop shadows.
-  static const List<BoxShadow> softShadow = [];
-  static const List<BoxShadow> limeGlow = [
-    BoxShadow(color: Color(0x59C6FF3D), blurRadius: 24),
+  /// Dark: hairline only. Light: a soft card shadow.
+  static List<BoxShadow> get softShadow => isDark
+      ? const []
+      : const [
+          BoxShadow(
+            color: Color(0x0F0F172A),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ];
+  static List<BoxShadow> get limeGlow => [
+    BoxShadow(
+      color: primaryGreen.withAlpha(isDark ? 0x59 : 0x40),
+      blurRadius: 24,
+    ),
   ];
 }
 
 class PoolUpTheme {
-  static ThemeData light() {
+  static ThemeData light() => _build(PoolUpPalette.day);
+  static ThemeData dark() => _build(PoolUpPalette.night);
+
+  static ThemeData _build(PoolUpPalette pal) {
+    final prev = PoolUpColors.active;
+    PoolUpColors.active = pal;
+    try {
+      return _theme(pal.brightness);
+    } finally {
+      PoolUpColors.active = prev;
+    }
+  }
+
+  static ThemeData _theme(Brightness brightness) {
     final baseScheme = ColorScheme.fromSeed(
       seedColor: PoolUpColors.primaryGreen,
-      brightness: Brightness.dark,
+      brightness: brightness,
       primary: PoolUpColors.primaryGreen,
       secondary: PoolUpColors.streakOrange,
       onPrimary: PoolUpColors.onLime,
@@ -60,30 +195,30 @@ class PoolUpTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: brightness,
       canvasColor: PoolUpColors.background,
       dividerColor: PoolUpColors.border,
-      iconTheme: const IconThemeData(color: PoolUpColors.textPrimary),
-      snackBarTheme: const SnackBarThemeData(
+      iconTheme: IconThemeData(color: PoolUpColors.textPrimary),
+      snackBarTheme: SnackBarThemeData(
         backgroundColor: PoolUpColors.raised,
         contentTextStyle: TextStyle(color: PoolUpColors.textPrimary),
         behavior: SnackBarBehavior.floating,
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: PoolUpColors.surface,
         surfaceTintColor: Colors.transparent,
       ),
-      dialogTheme: const DialogThemeData(
+      dialogTheme: DialogThemeData(
         backgroundColor: PoolUpColors.surface,
         surfaceTintColor: Colors.transparent,
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: PoolUpColors.raised,
         side: BorderSide(color: PoolUpColors.border),
         labelStyle: TextStyle(color: PoolUpColors.textPrimary),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: PoolUpColors.primaryGreen),
+        style: TextButton.styleFrom(foregroundColor: PoolUpColors.limeInk),
       ),
       colorScheme: baseScheme,
       scaffoldBackgroundColor: Colors.transparent,
@@ -152,7 +287,7 @@ class PoolUpTheme {
           fontWeight: FontWeight.w600,
           color: PoolUpColors.textPrimary,
         ),
-        iconTheme: const IconThemeData(color: PoolUpColors.textPrimary),
+        iconTheme: IconThemeData(color: PoolUpColors.textPrimary),
       ),
       cardTheme: CardThemeData(
         color: PoolUpColors.surface,
@@ -161,7 +296,7 @@ class PoolUpTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: PoolUpColors.border, width: 1),
+          side: BorderSide(color: PoolUpColors.border, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -184,7 +319,7 @@ class PoolUpTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: PoolUpColors.textPrimary,
           minimumSize: const Size(double.infinity, 54),
-          side: const BorderSide(color: PoolUpColors.border, width: 1.2),
+          side: BorderSide(color: PoolUpColors.border, width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -198,20 +333,21 @@ class PoolUpTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: PoolUpColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: PoolUpColors.border),
+          borderSide: BorderSide(color: PoolUpColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: PoolUpColors.border),
+          borderSide: BorderSide(color: PoolUpColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide:
-              const BorderSide(color: PoolUpColors.primaryGreen, width: 1.6),
+          borderSide: BorderSide(color: PoolUpColors.limeInk, width: 1.6),
         ),
       ),
     );

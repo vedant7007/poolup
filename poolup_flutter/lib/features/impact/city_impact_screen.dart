@@ -116,8 +116,8 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
   }
 }
 
-const _tints = [
-  PoolUpColors.primaryGreen,
+List<Color> get _tints => [
+  PoolUpColors.limeInk,
   PoolUpColors.streakOrange,
   PoolUpColors.info,
 ];

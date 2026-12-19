@@ -64,7 +64,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
           backgroundColor: M.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: M.border),
+            side: BorderSide(color: M.border),
           ),
           title: Text('Scan with any UPI app', style: heading(18)),
           content: SizedBox(
@@ -83,7 +83,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
           ),
           actions: [
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
+              style: TextButton.styleFrom(foregroundColor: M.limeInk),
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Close'),
             ),
@@ -157,7 +157,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: M.surface,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         side: BorderSide(color: M.border),
       ),
@@ -255,7 +255,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
         title: Text('Fare split', style: heading(18)),
         actions: [
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
+            style: TextButton.styleFrom(foregroundColor: M.limeInk),
             onPressed: () => context.push('/payments'),
             child: const Text('All Payments'),
           ),
@@ -412,14 +412,15 @@ class _LimeQr extends StatelessWidget {
     data: data,
     version: QrVersions.auto,
     size: size,
-    backgroundColor: M.primaryGreen,
-    eyeStyle: const QrEyeStyle(
+    // Light: classic dark-on-white so every scanner reads it.
+    backgroundColor: M.isDark ? M.primaryGreen : Colors.white,
+    eyeStyle: QrEyeStyle(
       eyeShape: QrEyeShape.square,
-      color: M.onLime,
+      color: M.isDark ? M.onLime : M.textPrimary,
     ),
-    dataModuleStyle: const QrDataModuleStyle(
+    dataModuleStyle: QrDataModuleStyle(
       dataModuleShape: QrDataModuleShape.square,
-      color: M.onLime,
+      color: M.isDark ? M.onLime : M.textPrimary,
     ),
   );
 }
@@ -439,7 +440,7 @@ class _Receipt extends StatelessWidget {
   (String, Color) get _status => switch (split.status) {
     SplitStatus.unpaid => ('Unpaid', M.streakOrange),
     SplitStatus.paidClaimed => ('Awaiting driver', M.info),
-    SplitStatus.settled => ('Settled', M.primaryGreen),
+    SplitStatus.settled => ('Settled', M.limeInk),
     SplitStatus.disputed => ('Disputed', M.danger),
   };
 
@@ -486,7 +487,7 @@ class _Receipt extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '₹${split.amount.toStringAsFixed(0)}',
-                    style: displayStyle(56, color: M.primaryGreen),
+                    style: displayStyle(56, color: M.limeInk),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -514,7 +515,7 @@ class _Receipt extends StatelessWidget {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_user_rounded,
                       size: 16,
                       color: M.textMuted,
@@ -595,7 +596,7 @@ class _DashedDivider extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(
               count,
-              (_) => const SizedBox(
+              (_) => SizedBox(
                 width: 4,
                 height: 1,
                 child: ColoredBox(color: M.border),
@@ -639,7 +640,7 @@ class _Row extends StatelessWidget {
               textAlign: TextAlign.right,
               style: heading(
                 accent ? 17 : 14,
-                color: accent ? M.primaryGreen : M.textPrimary,
+                color: accent ? M.limeInk : M.textPrimary,
               ).copyWith(
                 fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],

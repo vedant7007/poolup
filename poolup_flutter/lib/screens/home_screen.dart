@@ -79,7 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _buildCityImpactCard(context),
             ];
             return RefreshIndicator(
-              color: M.primaryGreen,
+              color: M.limeInk,
               backgroundColor: M.surface,
               onRefresh: () async => ref.invalidate(dashboardProvider),
               child: ListView(
@@ -124,13 +124,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   SignalChip(dash.tier),
                   if (dash.rider.orgVerified)
-                    const SignalChip('CMRTC verified', color: M.info),
+                    SignalChip('CMRTC verified', color: M.info),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(width: 12),
+        IconButton(
+          tooltip: M.isDark ? 'Switch to light theme' : 'Switch to dark theme',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: () => ref
+              .read(themeModeProvider.notifier)
+              .set(M.isDark ? ThemeMode.light : ThemeMode.dark),
+          icon: Icon(
+            M.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            color: M.textSecondary,
+          ),
+        ),
+        const SizedBox(width: 4),
         PressScale(
           onTap: () => context.go('/rewards'),
           child: Column(
@@ -140,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 6),
               AnimatedIntCounter(
                 value: dash.rider.points,
-                style: displayStyle(28, color: M.primaryGreen),
+                style: displayStyle(28, color: M.limeInk),
               ),
             ],
           ),
@@ -184,7 +195,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: rode ? M.primaryGreen : M.background,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: rode || isToday ? M.primaryGreen : M.border,
+                      color: rode || isToday ? M.limeInk : M.border,
                       width: isToday ? 2.5 : 2,
                     ),
                     boxShadow: rode
@@ -197,7 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : null,
                   ),
                   child: rode
-                      ? const Icon(Icons.check_rounded,
+                      ? Icon(Icons.check_rounded,
                           size: 15, color: M.onLime)
                       : null,
                 ),
@@ -253,7 +264,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('YOUR LINE', style: overline(color: M.primaryGreen)),
+            Text('YOUR LINE', style: overline(color: M.limeInk)),
             const SizedBox(height: 10),
             Text('No line yet', style: heading(22)),
             const SizedBox(height: 6),
@@ -286,7 +297,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ? M.textMuted
         : ride.status == RideStatus.inProgress
             ? M.info
-            : M.primaryGreen;
+            : M.limeInk;
     final lit = ride == null
         ? 0
         : ride.status == RideStatus.completed
@@ -301,7 +312,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('YOUR LINE', style: overline(color: M.primaryGreen)),
+                child: Text('YOUR LINE', style: overline(color: M.limeInk)),
               ),
               Flexible(child: SignalChip(statusLabel, color: statusColor)),
             ],
@@ -365,7 +376,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // 6. Nudges.
   Widget _buildNudgesCarousel(BuildContext context, List<Nudge> nudges) {
-    const tints = [M.primaryGreen, M.info, M.streakOrange];
+    final tints = [M.limeInk, M.info, M.streakOrange];
     const icons = [
       Icons.tips_and_updates_rounded,
       Icons.notifications_active_rounded,
@@ -455,7 +466,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               AnimatedDoubleCounter(
                 value: rider.moneySaved,
                 prefix: '₹',
-                style: numStyle.copyWith(color: M.primaryGreen),
+                style: numStyle.copyWith(color: M.limeInk),
               ),
             ),
             const SizedBox(width: 10),
@@ -488,7 +499,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Stack(
           children: [
             if (quests.length > 1)
-              const Positioned(
+              Positioned(
                 left: 10,
                 top: 12,
                 bottom: 30,
@@ -515,7 +526,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onTap: () => context.push('/impact'),
       child: Row(
         children: [
-          const Icon(Icons.location_city_rounded, color: M.info, size: 26),
+          Icon(Icons.location_city_rounded, color: M.info, size: 26),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -532,7 +543,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_rounded, color: M.primaryGreen),
+          Icon(Icons.arrow_forward_rounded, color: M.limeInk),
         ],
       ),
     );
@@ -547,8 +558,8 @@ class _TextLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
         onPressed: onPressed,
-        style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
-        child: Text('$label ›', style: heading(13, color: M.primaryGreen)),
+        style: TextButton.styleFrom(foregroundColor: M.limeInk),
+        child: Text('$label ›', style: heading(13, color: M.limeInk)),
       );
 }
 
@@ -575,7 +586,7 @@ class _QuestStation extends StatelessWidget {
               color: done ? M.primaryGreen : M.background,
               shape: BoxShape.circle,
               border: Border.all(
-                color: pct > 0 ? M.primaryGreen : M.textMuted,
+                color: pct > 0 ? M.limeInk : M.textMuted,
                 width: 3,
               ),
             ),
@@ -617,7 +628,7 @@ class _QuestStation extends StatelessWidget {
                             widthFactor: v,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: M.primaryGreen,
+                                color: M.limeInk,
                                 borderRadius: BorderRadius.circular(99),
                               ),
                             ),
@@ -691,7 +702,7 @@ class _CityTickerState extends State<_CityTicker>
             '${_group(c.co2SavedKg)} KG CO₂ CUT  ·  '
             '${c.carsOffRoadDaily.toStringAsFixed(1)} CARS OFF ROAD TODAY  ·  '
             '${_group(c.rides)} RIDES  ·  ';
-        final style = overline(color: M.primaryGreen);
+        final style = overline(color: M.limeInk);
         final strip = Container(
           height: 36,
           decoration: BoxDecoration(
@@ -726,7 +737,10 @@ class _CityTickerState extends State<_CityTicker>
                   ),
           ),
         );
-        return Semantics(label: text, child: ExcludeSemantics(child: strip));
+        return Semantics(
+          label: text,
+          child: ExcludeSemantics(child: RepaintBoundary(child: strip)),
+        );
       },
     );
   }

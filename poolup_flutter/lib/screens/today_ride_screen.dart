@@ -301,7 +301,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
         actions: [
           IconButton(
             tooltip: 'Crew Details',
-            icon: const Icon(Icons.groups_outlined, color: M.textPrimary),
+            icon: Icon(Icons.groups_outlined, color: M.textPrimary),
             onPressed: () => context.push('/crew/1'),
           ),
         ],
@@ -338,7 +338,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 onAction: () => context.push('/plan/new'),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                 children: [
                   if (useMock) ...[
                     SegmentedButton<bool>(
@@ -448,15 +448,15 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                   Expanded(
                     child: Text(
                       'RIDE PIN',
-                      style: overline(color: M.primaryGreen),
+                      style: overline(color: M.limeInk),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Copy PIN',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.copy_rounded,
                       size: 20,
-                      color: M.primaryGreen,
+                      color: M.limeInk,
                     ),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: ride.pin));
@@ -477,7 +477,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         index: i,
                         child: Text(
                           d,
-                          style: displayStyle(44, color: M.primaryGreen),
+                          style: displayStyle(44, color: M.limeInk),
                         ),
                       ),
                     ),
@@ -499,8 +499,8 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
             Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
-                color: M.primaryGreen,
+              decoration: BoxDecoration(
+                color: M.limeInk,
                 shape: BoxShape.circle,
               ),
             ),
@@ -558,7 +558,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 alreadyCheckedIn
                     ? Icons.check_circle_rounded
                     : Icons.pin_rounded,
-                color: M.primaryGreen,
+                color: M.limeInk,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -603,11 +603,11 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         textAlign: TextAlign.center,
                         maxLength: 1,
                         keyboardType: TextInputType.number,
-                        cursorColor: M.primaryGreen,
+                        cursorColor: M.limeInk,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        style: displayStyle(36, color: M.primaryGreen),
+                        style: displayStyle(36, color: M.limeInk),
                         decoration: const InputDecoration(
                           counterText: '',
                           filled: false,
@@ -633,7 +633,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
                     size: 18,
                     color: M.danger,
@@ -720,7 +720,7 @@ class _FlapTile extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Center(child: child),
-          const IgnorePointer(
+          IgnorePointer(
             child: Divider(height: 1, thickness: 1.5, color: M.background),
           ),
         ],
@@ -760,7 +760,7 @@ class _MemberStation extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = member.rider?.name ?? 'Rider ${member.riderId}';
     final (label, color) = switch (member.status) {
-      MemberStatus.checkedIn => ('Checked in', M.primaryGreen),
+      MemberStatus.checkedIn => ('Checked in', M.limeInk),
       MemberStatus.noShow => ('No-show', M.danger),
       MemberStatus.cancelled => ('Cancelled', M.danger),
       _ => ('Pending', M.streakOrange),

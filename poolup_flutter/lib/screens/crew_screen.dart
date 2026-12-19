@@ -154,7 +154,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                             const SizedBox(width: 4),
                                             Text(
                                               '${_crew!.streak}',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.w700,
                                                 color:
                                                     PoolUpColors.streakOrange,
@@ -200,7 +200,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                         PoolUpColors.primaryGreenSoft,
                                     child: Text(
                                       m.name.substring(0, 1),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: PoolUpColors.primaryGreenDark,
                                       ),
@@ -220,7 +220,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                                             borderRadius:
                                                 BorderRadius.circular(99),
                                           ),
-                                          child: const Text(
+                                          child: Text(
                                             'Driver',
                                             style: TextStyle(
                                               fontSize: 11,
@@ -291,7 +291,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
                             onPressed: _leaveCrew,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: PoolUpColors.danger,
-                              side: const BorderSide(color: PoolUpColors.danger),
+                              side: BorderSide(color: PoolUpColors.danger),
                             ),
                             child: const Text('Leave Crew'),
                           ),

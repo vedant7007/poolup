@@ -121,7 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: M.textPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: M.textPrimary),
           onPressed: () => context.go('/intro'),
         ),
       ),
@@ -143,11 +143,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Text.rich(
                       TextSpan(
                         style: displayStyle(38).copyWith(height: 1.1),
-                        children: const [
+                        children: [
                           TextSpan(text: 'Pool daily.\nKeep the '),
                           TextSpan(
                             text: 'streak.',
-                            style: TextStyle(color: M.primaryGreen),
+                            style: TextStyle(color: M.limeInk),
                           ),
                         ],
                       ),
@@ -172,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.error_outline_rounded, size: 16, color: M.danger),
+        Icon(Icons.error_outline_rounded, size: 16, color: M.danger),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
@@ -193,14 +193,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: M.textMuted.withAlpha(110)),
+      hintStyle: TextStyle(color: M.textMuted.withAlpha(M.isDark ? 110 : 180)),
       prefixIcon: prefix,
       counterText: '',
       filled: true,
       fillColor: M.raised,
-      errorStyle: const TextStyle(color: M.danger),
+      errorStyle: TextStyle(color: M.danger),
       enabledBorder: border(M.border),
-      focusedBorder: border(M.primaryGreen, 1.5),
+      focusedBorder: border(M.limeInk, 1.5),
       errorBorder: border(M.danger),
       focusedErrorBorder: border(M.danger, 1.5),
       border: border(M.border),
@@ -231,7 +231,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               maxLength: 10,
-              cursorColor: M.primaryGreen,
+              cursorColor: M.limeInk,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: mono,
               decoration: _fieldDecoration(
@@ -240,7 +240,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   padding: const EdgeInsets.only(left: 18, right: 10),
                   child: Text(
                     '+91',
-                    style: mono.copyWith(color: M.primaryGreen),
+                    style: mono.copyWith(color: M.limeInk),
                   ),
                 ),
               ).copyWith(
@@ -298,7 +298,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildOtpStep() {
     final tileBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: M.border),
+      borderSide: BorderSide(color: M.border),
     );
     return Column(
       key: const ValueKey('otp-step'),
@@ -336,7 +336,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     textAlign: TextAlign.center,
                     keyboardType: TextInputType.number,
                     maxLength: 1,
-                    cursorColor: M.primaryGreen,
+                    cursorColor: M.limeInk,
                     style: displayStyle(30),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
@@ -347,8 +347,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       border: tileBorder,
                       enabledBorder: tileBorder,
                       focusedBorder: tileBorder.copyWith(
-                        borderSide: const BorderSide(
-                          color: M.primaryGreen,
+                        borderSide: BorderSide(
+                          color: M.limeInk,
                           width: 1.5,
                         ),
                       ),
@@ -394,7 +394,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               label: const Text('Change number'),
             ),
             TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: M.primaryGreen),
+              style: TextButton.styleFrom(foregroundColor: M.limeInk),
               onPressed: () {
                 _fillDemoOtp();
                 _verifyOtp();
@@ -461,7 +461,7 @@ class _TicketStub extends StatelessWidget {
               ),
               SizedBox(
                 width: 72,
-                child: Icon(icon, color: M.primaryGreen, size: 30),
+                child: Icon(icon, color: M.limeInk, size: 30),
               ),
             ],
           ),

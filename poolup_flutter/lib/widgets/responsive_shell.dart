@@ -13,12 +13,14 @@ class ResponsiveMobileFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF05070B),
+      color: PoolUpColors.isDark
+          ? const Color(0xFF05070B)
+          : PoolUpColors.raised,
       alignment: Alignment.center,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: PoolUpColors.background,
             border: Border.symmetric(
               vertical: BorderSide(color: PoolUpColors.border),
@@ -92,11 +94,20 @@ class MainTabShell extends StatelessWidget {
         child: Container(
           height: 64,
           decoration: BoxDecoration(
-            color: PoolUpColors.raised.withAlpha(235),
+            color:
+                (PoolUpColors.isDark
+                        ? PoolUpColors.raised
+                        : PoolUpColors.surface)
+                    .withAlpha(235),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(color: PoolUpColors.border),
-            boxShadow: const [
-              BoxShadow(color: Color(0x99000000), blurRadius: 24),
+            boxShadow: [
+              BoxShadow(
+                color: PoolUpColors.isDark
+                    ? const Color(0x99000000)
+                    : const Color(0x1F0F172A),
+                blurRadius: 24,
+              ),
             ],
           ),
           child: Row(
@@ -112,7 +123,7 @@ class MainTabShell extends StatelessWidget {
                           _tabs[i].$1,
                           size: 22,
                           color: i == index
-                              ? PoolUpColors.primaryGreen
+                              ? PoolUpColors.limeInk
                               : PoolUpColors.textMuted,
                         ),
                         const SizedBox(height: 4),
@@ -120,8 +131,8 @@ class MainTabShell extends StatelessWidget {
                           duration: const Duration(milliseconds: 200),
                           width: i == index ? 6 : 0,
                           height: 6,
-                          decoration: const BoxDecoration(
-                            color: PoolUpColors.primaryGreen,
+                          decoration: BoxDecoration(
+                            color: PoolUpColors.limeInk,
                             shape: BoxShape.circle,
                             boxShadow: PoolUpColors.limeGlow,
                           ),

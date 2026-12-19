@@ -100,7 +100,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                     children: [
                       Text(
                         'RIDE COMPLETED',
-                        style: overline(color: M.primaryGreen),
+                        style: overline(color: M.limeInk),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -135,7 +135,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                                 active: false,
                               ),
                             ),
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(horizontal: 10),
                               child: Icon(
                                 Icons.arrow_forward_rounded,
@@ -189,7 +189,7 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
                               child: _Stat(
                                 value: '₹${s.moneySaved.round()}',
                                 label: 'Saved today',
-                                color: M.primaryGreen,
+                                color: M.limeInk,
                               ),
                             ),
                             Container(width: 1, height: 56, color: M.border),
@@ -243,11 +243,13 @@ class _RideCompleteScreenState extends State<RideCompleteScreen> {
               ],
             ),
           ),
-          ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
-            shouldLoop: false,
-            colors: const [M.primaryGreen, M.streakOrange, M.danger],
+          RepaintBoundary(
+            child: ConfettiWidget(
+              confettiController: _confetti,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: [M.primaryGreen, M.streakOrange, M.danger],
+            ),
           ),
         ],
       ),
@@ -295,7 +297,7 @@ class _SpinCoinState extends State<_SpinCoin>
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [M.primaryGreen, M.streakOrange],

@@ -81,7 +81,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('RANKS', style: overline(color: M.primaryGreen)),
+                        Text('RANKS', style: overline(color: M.limeInk)),
                         const SizedBox(height: 4),
                         Text('Leaderboard', style: heading(28)),
                       ],
@@ -146,7 +146,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 100),
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: M.border)),
                 ),
                 child: _RankTile(entry: meEntry, unit: unit),
@@ -225,10 +225,10 @@ class _Empty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.military_tech_rounded,
             size: 48,
-            color: M.primaryGreen,
+            color: M.limeInk,
           ),
           const SizedBox(height: 14),
           Text('No rankings yet', style: heading(20)),
@@ -244,7 +244,7 @@ class _Empty extends StatelessWidget {
   );
 }
 
-const _medal = [M.primaryGreen, M.info, M.streakOrange];
+List<Color> get _medal => [M.limeInk, M.info, M.streakOrange];
 const _pillarHeight = [150.0, 115.0, 90.0];
 
 class _Podium extends StatelessWidget {
@@ -296,7 +296,7 @@ class _PodiumCol extends StatelessWidget {
           textAlign: TextAlign.center,
           style: heading(
             13,
-            color: entry.isMe ? M.primaryGreen : M.textPrimary,
+            color: entry.isMe ? M.limeInk : M.textPrimary,
           ),
         ),
         Text(
@@ -351,7 +351,7 @@ class _Pillar extends StatelessWidget {
                 '$rank',
                 style: displayStyle(
                   40,
-                  color: first ? M.primaryGreen : M.textPrimary,
+                  color: first ? M.limeInk : M.textPrimary,
                 ),
               ),
             ),
@@ -455,7 +455,7 @@ class _RankTile extends StatelessWidget {
         onTap: onTap,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         color: entry.isMe ? M.primaryGreenSoft : M.surface,
-        borderColor: entry.isMe ? M.primaryGreen : null,
+        borderColor: entry.isMe ? M.limeInk : null,
         child: Row(
           children: [
             SizedBox(
@@ -464,13 +464,13 @@ class _RankTile extends StatelessWidget {
                 '${entry.rank}',
                 style: displayStyle(
                   16,
-                  color: entry.isMe ? M.primaryGreen : M.textMuted,
+                  color: entry.isMe ? M.limeInk : M.textMuted,
                 ),
               ),
             ),
             _Avatar(
               name: entry.name,
-              color: entry.isMe ? M.primaryGreen : M.textMuted,
+              color: entry.isMe ? M.limeInk : M.textMuted,
               size: 36,
             ),
             const SizedBox(width: 12),
@@ -509,7 +509,7 @@ class _RankTile extends StatelessWidget {
               '${entry.value}',
               style: heading(
                 15,
-                color: M.primaryGreen,
+                color: M.limeInk,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
             const SizedBox(width: 3),
