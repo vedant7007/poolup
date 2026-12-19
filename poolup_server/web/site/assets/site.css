@@ -3206,19 +3206,184 @@ main:focus {
 }
 
 /* ----- opening story ----- */
+/* One full-bleed scene: a tilted road plane fills the hero, copy sits on a soft scrim on top. */
 
 .stageStory {
   justify-content: flex-start;
   padding-bottom: 0;
+  --asphalt: #16181c;
+  --mark: rgb(236 238 242 / 0.55);
+  --kerb: #2b2e33;
+  --verge: #0b0c0e;
+  --scrim: var(--night);
 }
 
+:root[data-theme="light"] .stageStory {
+  --asphalt: #74787d;
+  --mark: rgb(255 255 255 / 0.9);
+  --kerb: #c9ccc4;
+  --verge: #b9c2ad;
+}
+
+.roadWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 1300px;
+  perspective-origin: 62% 2%;
+  pointer-events: none;
+  background: var(--night);
+}
+
+.roadPlane {
+  position: absolute;
+  left: 62%;
+  bottom: -3%;
+  width: max(98vw, 1150px);
+  aspect-ratio: 1200 / 1840;
+  transform: translateX(-50%) rotateX(57deg);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.roadSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.rAsphalt {
+  fill: var(--asphalt);
+}
+
+.rNoise {
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+
+:root[data-theme="light"] .rNoise {
+  opacity: 0.3;
+}
+
+.rVerge {
+  fill: var(--verge);
+}
+
+.rKerb {
+  fill: var(--kerb);
+}
+
+.rKerbStripe {
+  fill: none;
+  stroke: #d8d2c4;
+  stroke-width: 7;
+  stroke-dasharray: 26 26;
+  opacity: 0.55;
+}
+
+:root[data-theme="light"] .rKerbStripe {
+  stroke: #2a2d31;
+  opacity: 0.35;
+}
+
+.rEdge {
+  stroke: var(--mark);
+  stroke-width: 4;
+}
+
+.rLane {
+  stroke: var(--mark);
+  stroke-width: 4;
+  stroke-dasharray: 44 52;
+}
+
+.rMedian {
+  fill: #e0b23a;
+  opacity: 0.75;
+}
+
+.rArrow {
+  fill: var(--mark);
+  opacity: 0.7;
+}
+
+/* horizon fog: the far road dissolves into the page */
+.roadFog {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--night) 0%, var(--night) 8%, color-mix(in srgb, var(--night) 0%, transparent) 42%);
+}
+
+.storyScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--night) 94%, transparent) 0%, color-mix(in srgb, var(--night) 78%, transparent) 30%, color-mix(in srgb, var(--night) 0%, transparent) 62%),
+    linear-gradient(0deg, color-mix(in srgb, var(--night) 82%, transparent) 0%, color-mix(in srgb, var(--night) 0%, transparent) 22%);
+}
+
+/* vehicles: drawn in road units, nose toward HITEC City */
+.veh {
+  transition: opacity 0.2s linear;
+}
+
+.vBody {
+  transition: fill 0.6s var(--ease);
+}
+
+.veh.pooled .vBody {
+  fill: var(--lime);
+}
+
+.vHead {
+  transition: opacity 0.4s var(--ease), transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vHead.off {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.vHair {
+  fill: #1d1612;
+}
+
+.vShirt {
+  fill: #dfe3e8;
+}
+
+.vHead:nth-of-type(2n) .vShirt {
+  fill: #9cb3cf;
+}
+
+.vBeam {
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .vBeam {
+  display: none;
+}
+
+:root[data-theme="light"] .vGlow {
+  opacity: 0.35;
+}
+
+/* copy on the scene */
 .storyText {
   position: relative;
   z-index: 4;
   display: grid;
-  max-width: 60rem;
-  margin: clamp(0.5rem, 3vh, 2.5rem) auto 0;
-  text-align: center;
+  max-width: 44rem;
+  margin: clamp(0.5rem, 4vh, 3rem) 0 0;
+  text-align: left;
 }
 
 .beat {
@@ -3237,10 +3402,10 @@ main:focus {
 }
 
 .heroTitle {
-  font-size: clamp(2.4rem, 5.4vw, 4.75rem);
+  font-size: clamp(2.5rem, 5.6vw, 5.25rem);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.038em;
+  line-height: 1;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
@@ -3249,9 +3414,9 @@ main:focus {
 }
 
 .heroSub {
-  max-width: 38rem;
-  margin: 1.1rem auto 0;
-  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  max-width: 34rem;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
   line-height: 1.5;
   color: var(--muted);
   text-wrap: pretty;
@@ -3260,13 +3425,9 @@ main:focus {
 .heroCtas {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem;
   margin-top: 1.75rem;
-}
-
-.heroCtas .btnLime {
-  box-shadow: 0 10px 36px rgb(198 255 61 / 0.32);
 }
 
 .langs {
@@ -3313,16 +3474,17 @@ main:focus {
 .usp {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
-  max-width: 62rem;
-  margin: 1.25rem auto 0;
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
   font-size: 0.66rem;
 }
 
 .usp li {
   padding: 0.4rem 0.75rem;
   border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--night) 55%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--night-fg) 20%, transparent);
   color: var(--muted);
 }
@@ -3338,118 +3500,26 @@ main:focus {
   vertical-align: 1px;
 }
 
-.roadWrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 44vh;
-  min-height: 240px;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-
-.roadSvg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.asphalt {
-  fill: #1a1c22;
-}
-
-:root[data-theme="light"] .asphalt {
-  fill: #d9ddd6;
-}
-
-.edge {
-  stroke: color-mix(in srgb, var(--night-fg) 35%, transparent);
-  stroke-width: 3;
-}
-
-.lane {
-  stroke: color-mix(in srgb, var(--night-fg) 40%, transparent);
-  stroke-width: 3;
-  stroke-dasharray: 34 30;
-}
-
-.sign rect {
-  fill: #0f6b3a;
-}
-
-.sign text {
-  fill: #fff;
-  font: 500 15px var(--sans);
-  text-anchor: middle;
-}
-
-.veh {
-  transition: opacity 0.2s linear;
-}
-
-.vBody {
-  transition: fill 0.6s var(--ease);
-}
-
-.veh.pooled .vBody {
-  fill: var(--lime);
-}
-
-.vGlass {
-  fill: #2c3a48;
-  opacity: 0.9;
-}
-
-.vRoof {
-  fill: rgb(0 0 0 / 0.18);
-}
-
-.vHead {
-  fill: #2b1d14;
-  stroke: #f3c99d;
-  stroke-width: 2.2;
-  transition: opacity 0.4s var(--ease), transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.vHead.off {
-  opacity: 0;
-  transform: scale(0.2);
-}
-
-.vBrake {
-  fill: #ff3030;
-  filter: drop-shadow(0 0 6px #ff3030);
-}
-
-.vLight {
-  fill: #fff6c2;
-}
-
+/* a slim row of numbers along the bottom edge */
 .storyStats {
   position: absolute;
   z-index: 5;
-  left: 50%;
-  bottom: calc(44vh + 1rem);
-  transform: translateX(-50%);
-  display: flex;
-  gap: clamp(1rem, 4vw, 3.5rem);
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(1rem, 3.5vh, 2rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 11rem));
+  gap: clamp(1rem, 3vw, 3rem);
   margin: 0;
-  padding: 0.75rem 1.4rem;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--night) 80%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--night-fg) 16%, transparent);
 }
 
 .storyStats div {
   display: flex;
   flex-direction: column-reverse;
-  align-items: center;
-  gap: 0.15rem;
+  align-items: flex-start;
+  gap: 0.2rem;
 }
 
 .storyStats dt {
@@ -3460,8 +3530,9 @@ main:focus {
 
 .storyStats dd {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
   font-weight: 500;
+  line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   transition: color 0.4s var(--ease);
@@ -3474,13 +3545,12 @@ main:focus {
 .hint {
   position: absolute;
   z-index: 6;
-  left: 50%;
-  bottom: 1.25rem;
-  transform: translateX(-50%);
+  right: var(--pad);
+  bottom: clamp(1rem, 3.5vh, 2rem);
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: #f0f1f5;
+  color: var(--night-fg);
 }
 
 .hintDot {
@@ -3496,6 +3566,71 @@ main:focus {
     opacity: 0.25;
     transform: translateY(5px);
   }
+}
+
+@media (max-height: 820px) and (min-width: 861px) {
+  .storyText {
+    margin-top: 0;
+  }
+  .storyText .kicker {
+    margin-bottom: 0.6rem;
+  }
+  .storyText .heroTitle {
+    font-size: clamp(2.3rem, 8vh, 5.25rem);
+  }
+  .storyText .heroSub {
+    margin-top: 0.7rem;
+    font-size: 1.0625rem;
+  }
+  .storyText .heroCtas {
+    margin-top: 1.1rem;
+  }
+  .storyText .usp {
+    margin-top: 0.9rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .roadWrap {
+    perspective: 700px;
+    perspective-origin: 50% 20%;
+  }
+  .roadPlane {
+    left: 57%;
+    bottom: -4%;
+    width: 300vw;
+    transform: translateX(-50%) rotateX(54deg);
+  }
+  .storyScrim {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--night) 94%, transparent) 0%, color-mix(in srgb, var(--night) 80%, transparent) 40%, color-mix(in srgb, var(--night) 0%, transparent) 66%),
+      linear-gradient(0deg, color-mix(in srgb, var(--night) 88%, transparent) 0%, color-mix(in srgb, var(--night) 0%, transparent) 20%);
+  }
+  .storyStats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    bottom: 3.25rem;
+  }
+  .storyStats dt {
+    font-size: 0.5rem;
+    white-space: normal;
+  }
+  .storyStats dd {
+    font-size: 1.15rem;
+  }
+  .hint {
+    right: auto;
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+  }
+  .usp li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+:root[data-mode="poster"] .stageStory {
+  min-height: 100svh;
 }
 
 /* ----- the film ----- */
@@ -3649,27 +3784,6 @@ main:focus {
 }
 
 @media (max-width: 860px) {
-  .storyStats {
-    gap: 0.9rem;
-    padding: 0.6rem 0.9rem;
-    bottom: calc(34vh + 0.75rem);
-  }
-  .storyStats div:nth-child(4) {
-    display: none;
-  }
-  .storyStats dd {
-    font-size: 1.2rem;
-  }
-  .storyStats dt {
-    font-size: 0.55rem;
-  }
-  .roadWrap {
-    height: 34vh;
-    min-height: 0;
-  }
-  .usp li:nth-child(n + 4) {
-    display: none;
-  }
   .demo.flip .stageApp {
     flex-direction: column;
   }
@@ -3800,34 +3914,596 @@ main:focus {
   transform: none;
 }
 
-/* ----- short laptop screens: keep the opening copy clear of the stats card ----- */
+/* ===== rewards: PoolPoints, tiers, crew streak, store, referral, savings calculator ===== */
 
-@media (max-height: 900px) and (min-width: 861px) {
-  .storyText {
-    margin-top: clamp(0.25rem, 1.5vh, 1rem);
+.rw svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rw .cueTitle {
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  letter-spacing: -0.04em;
+}
+
+.rwTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.rwSide {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.rwRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.rwCalc,
+.rwPanel {
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.rwCalc {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 28px;
+}
+
+.rwPanel {
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.rwCalcHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rwCalcHead .formulaH {
+  margin: 0;
+}
+
+.rwSeg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rwSeg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease-out,
+    color 0.25s ease-out;
+}
+
+.rwSeg button span {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.rwSeg button[aria-checked="true"] {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.rwFields {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.rwField {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.rwField output {
+  color: var(--day-fg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rwField input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #8fd400;
+}
+
+.rwLine {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--card-2);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--day-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.rwOut {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+
+.rwOut p,
+.rwGreen p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rwOut b {
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rwOut .rwHero b {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  color: var(--accent-text);
+}
+
+.rwOut span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.rwGreen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.rwGreen p {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.rwGreen svg {
+  align-self: center;
+  color: var(--accent-text);
+}
+
+.rwGreen b {
+  color: var(--day-fg);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rwNote {
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.rwH {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.rwH svg {
+  color: var(--accent-text);
+}
+
+.rwEarn li,
+.rwStore li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.rwEarn li:last-child,
+.rwStore li:last-child {
+  border-bottom: 0;
+}
+
+.rwEarn span,
+.rwStore span {
+  flex: 1;
+}
+
+.rwEarn b {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.rwSub {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.rwChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.rwChips li {
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rwChips b {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.rwTrack {
+  position: relative;
+  padding-top: 2.4rem;
+}
+
+.rwBar {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.rwBar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+}
+
+.rwTrack[data-in] .rwBar i,
+[data-in] .rwTrack .rwBar i {
+  transform: scaleX(var(--fill));
+}
+
+.rwTiers {
+  position: relative;
+  height: 2.4rem;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+}
+
+.rwTiers li {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+
+.rwTiers li:nth-child(1) {
+  left: 0;
+}
+
+.rwTiers li:nth-child(2) {
+  left: 33.33%;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.rwTiers li:nth-child(3) {
+  left: 66.67%;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.rwTiers li:nth-child(4) {
+  right: 0;
+  align-items: flex-end;
+}
+
+.rwTiers span {
+  color: var(--muted);
+}
+
+.rwYou {
+  position: absolute;
+  top: 0;
+  left: calc(var(--fill) * 100%);
+  transform: translateX(-50%);
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  background: var(--day-fg);
+  color: var(--day);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.rwYou span {
+  color: var(--lime);
+}
+
+.rwCap {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.rwCap b {
+  color: var(--day-fg);
+  font-weight: 500;
+}
+
+.rwCap.mono {
+  font-size: 0.72rem;
+}
+
+.rwMetro {
+  position: relative;
+  padding: 0.5rem 0.4rem 0;
+}
+
+.rwLineM {
+  position: absolute;
+  top: calc(0.5rem + 8px);
+  left: calc(0.4rem + 8px);
+  right: calc(0.4rem + 8px);
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+
+.rwLineM i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+  width: calc(var(--p) * 100%);
+}
+
+.rwMetro ol {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.rwMetro ol li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 20px;
+}
+
+.rwMetro ol li::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 3px var(--line);
+}
+
+.rwMetro ol li.done::before {
+  box-shadow: inset 0 0 0 3px var(--day-fg);
+  background: var(--lime);
+}
+
+.rwMetro ol li.next::before {
+  box-shadow: inset 0 0 0 3px var(--accent-text);
+}
+
+.rwMetro ol li span {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rwDots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  max-width: 11rem;
+  margin-top: 1rem;
+}
+
+.rwDots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.rwDots i.on {
+  background: var(--accent-text);
+  box-shadow: none;
+}
+
+.rwDots i.wk {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 4px);
+}
+
+.rwDots i.now {
+  box-shadow: inset 0 0 0 2px var(--accent-text);
+}
+
+.rwRules {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.rwRules li::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent-text);
+  vertical-align: middle;
+}
+
+.rwStore svg {
+  color: var(--muted);
+}
+
+.rwStore b {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.rwCode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line);
+}
+
+.rwCode span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.rwCode b {
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.rwBoth {
+  margin-top: 0.9rem;
+  font-size: 1rem;
+}
+
+.rwBoth b {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.rwSeats {
+  display: flex;
+  gap: 6px;
+  margin-top: 1rem;
+}
+
+.rwSeats i {
+  flex: 1;
+  height: 28px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--lime);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
+}
+
+.rw :is(.rwLine, .rwNote, .rwSeg span, .rwChips, .rwYou, .rwCode b, .rwTiers, .rwMetro span, .rwEarn b, .rwStore b, .rwBoth b) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1100px) {
+  .rwTop {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .storyText .kicker {
-    margin-bottom: 0.6rem;
+
+  .rwSide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .storyText .heroTitle {
-    font-size: clamp(2.1rem, 7vh, 4.75rem);
+
+  .rwRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .storyText .heroSub {
-    margin-top: 0.7rem;
-    font-size: 1.0625rem;
-  }
-  .storyText .heroCtas {
-    margin-top: 1.1rem;
-  }
-  .roadWrap {
-    height: 34vh;
-    min-height: 200px;
-  }
-  .storyStats {
-    bottom: calc(max(34vh, 200px) + 0.75rem);
-    padding: 0.55rem 1.2rem;
-  }
-  .storyStats dd {
-    font-size: 1.3rem;
+
+  .rwRef {
+    grid-column: 1 / -1;
   }
 }
+
+@media (max-width: 700px) {
+  .rwSide,
+  .rwRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rwOut {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rwOut .rwHero {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .rwGreen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rwSeg button {
+    padding: 0.45rem 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rwBar i,
+  .rwSeg button {
+    transition: none;
+  }
+}
+/* ===== /rewards ===== */

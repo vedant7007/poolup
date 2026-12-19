@@ -148,13 +148,57 @@
   var V = [];
   (function buildTraffic() {
     if (!$.vehicles) return;
-    var solo = ["#6b7280", "#9ca3af", "#4b5563", "#a8a29e", "#78716c", "#94a3b8", "#64748b", "#d6d3d1"];
+    var solo = ["#b8bcc1", "#e6e7e9", "#5f646b", "#1f2a44", "#5a1f27", "#8d9298", "#2f3237", "#d9d6cf"];
     // 16 cars in 4 crews of 4, 4 bikes in 2 pairs.
     var groupsCar = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]];
     var poolSlots = [
       { lane: 0, x: 120 }, { lane: 1, x: 520 }, { lane: 2, x: 260 }, { lane: 0, x: 980 },
       { lane: 2, x: 1180 }, { lane: 1, x: 1340 },
     ];
+    // A person seen from above: shoulders and the top of a head. Index 0 is the driver (right-hand drive).
+    var person = function (x, y, s, off) {
+      return '<g class="vHead' + (off ? " off" : "") + '" transform="translate(' + x + " " + y + ')"><ellipse class="vShirt" cx="-2" cy="0" rx="' + 5 * s + '" ry="' + 9 * s + '"/>' +
+        '<circle class="vHair" cx="1.5" cy="0" r="' + 5.4 * s + '"/></g>';
+    };
+    // Top-down car, nose toward +x. Types: 0 hatchback, 1 sedan, 2 SUV.
+    var carSvg = function (type, color) {
+      var L = [108, 126, 130][type] / 2, w = type === 2 ? 28 : 26, rx = [15, 16, 9][type];
+      var ws = type === 0 ? 14 : 20; // windshield front edge
+      var rear = type === 0 ? -40 : type === 1 ? -44 : -50; // rear glass end
+      return '<path class="vBeam" d="M' + (L - 4) + " -20 L" + (L + 210) + " -64 L" + (L + 210) + " 64 L" + (L - 4) + ' 20 Z" fill="url(#vBeamG)"/>' +
+        '<ellipse class="vBrake vGlow" cx="' + (-L - 8) + '" cy="0" rx="34" ry="34" fill="url(#vTailG)"/>' +
+        '<rect x="' + (-L - 8) + '" y="' + (-w - 9) + '" width="' + (2 * L + 16) + '" height="' + (2 * w + 18) + '" rx="' + (rx + 8) + '" fill="url(#vShadowG)"/>' +
+        '<rect x="' + (ws + 2) + '" y="' + (-w - 5) + '" width="6" height="6" rx="2" fill="' + color + '" class="vBody"/>' +
+        '<rect x="' + (ws + 2) + '" y="' + (w - 1) + '" width="6" height="6" rx="2" fill="' + color + '" class="vBody"/>' +
+        '<rect class="vBody" x="' + -L + '" y="' + -w + '" width="' + 2 * L + '" height="' + 2 * w + '" rx="' + rx + '" fill="' + color + '"/>' +
+        '<rect x="' + -L + '" y="' + -w + '" width="' + 2 * L + '" height="' + 2 * w + '" rx="' + rx + '" fill="url(#vShade)"/>' +
+        '<path d="M' + (L - 6) + " " + (-w + 7) + " Q" + (ws + 16) + " " + (-w + 10) + " " + (ws + 10) + " -6 M" + (L - 6) + " " + (w - 7) + " Q" + (ws + 16) + " " + (w - 10) + " " + (ws + 10) + ' 6" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.5"/>' +
+        '<path d="M' + (ws + 12) + " " + (-w + 5) + " Q" + (ws + 17) + " 0 " + (ws + 12) + " " + (w - 5) + " L" + (ws - 1) + " " + (w - 3) + " L" + (ws - 1) + " " + (-w + 3) + ' Z" fill="url(#vGlass)"/>' +
+        '<path d="M' + (rear + 8) + " " + (-w + 4) + " L" + (rear + 8) + " " + (w - 4) + " L" + rear + " " + (w - 6) + " Q" + (rear - 4) + " 0 " + rear + " " + (-w + 6) + ' Z" fill="url(#vGlass)"/>' +
+        '<rect x="' + (rear + 9) + '" y="' + (-w + 3.5) + '" width="' + (ws - rear - 10) + '" height="' + (2 * w - 7) + '" rx="6" fill="#3b4755"/>' +
+        person(2, 10, 1) + person(2, -10, 1, 1) + person(-22, -10, 1, 1) + person(-22, 10, 1, 1) +
+        '<rect x="' + (rear + 9) + '" y="' + (-w + 3.5) + '" width="' + (ws - rear - 10) + '" height="' + (2 * w - 7) + '" rx="6" fill="url(#vRoofG)" stroke="#000" stroke-opacity=".35"/>' +
+        (type === 2 ? '<path d="M' + (rear + 6) + " " + (-w + 2) + " H" + (ws - 2) + " M" + (rear + 6) + " " + (w - 2) + " H" + (ws - 2) + '" stroke="#1a1c1f" stroke-width="2" stroke-linecap="round"/>' : "") +
+        '<rect class="vLight" x="' + (L - 7) + '" y="' + (-w + 3) + '" width="5" height="11" rx="2.5" fill="#f6f2e4"/>' +
+        '<rect class="vLight" x="' + (L - 7) + '" y="' + (w - 14) + '" width="5" height="11" rx="2.5" fill="#f6f2e4"/>' +
+        '<rect x="' + (-L + 1) + '" y="' + (-w + 3) + '" width="4" height="12" rx="2" fill="#5e1513"/>' +
+        '<rect x="' + (-L + 1) + '" y="' + (w - 15) + '" width="4" height="12" rx="2" fill="#5e1513"/>' +
+        '<rect class="vBrake" x="' + (-L + 1) + '" y="' + (-w + 3) + '" width="4" height="12" rx="2" fill="#ff4034"/>' +
+        '<rect class="vBrake" x="' + (-L + 1) + '" y="' + (w - 15) + '" width="4" height="12" rx="2" fill="#ff4034"/>';
+    };
+    // Top-down motorbike with rider and a pillion seat.
+    var bikeSvg = function (color) {
+      return '<path class="vBeam" d="M30 -5 L150 -34 L150 34 L30 5 Z" fill="url(#vBeamG)"/>' +
+        '<ellipse class="vBrake vGlow" cx="-36" cy="0" rx="18" ry="18" fill="url(#vTailG)"/>' +
+        '<ellipse cx="0" cy="0" rx="40" ry="17" fill="url(#vShadowG)"/>' +
+        '<rect x="-34" y="-3.5" width="16" height="7" rx="3.5" fill="#101114"/><rect x="18" y="-3.5" width="16" height="7" rx="3.5" fill="#101114"/>' +
+        '<rect class="vBody" x="-22" y="-6" width="44" height="12" rx="6" fill="' + color + '"/>' +
+        '<rect x="-22" y="-6" width="44" height="12" rx="6" fill="url(#vShade)"/>' +
+        '<path d="M18 -14 L20 14" stroke="#1a1b1e" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<rect class="vLight" x="25" y="-3" width="4" height="6" rx="2" fill="#f6f2e4"/>' +
+        person(4, 0, 1) + person(-14, 0, 0.95, 1) +
+        '<rect class="vBrake" x="-34" y="-2.5" width="3" height="5" rx="1.5" fill="#ff4034"/>';
+    };
     var i, k = 0;
     for (i = 0; i < 20; i++) {
       var bike = i >= 16;
@@ -171,23 +215,7 @@
       var g = document.createElementNS(SVGNS, "g");
       g.setAttribute("class", "veh");
       var color = solo[k++ % solo.length];
-      if (!bike) {
-        g.innerHTML =
-          '<rect class="vBody" x="-62" y="-27" width="124" height="54" rx="15" fill="' + color + '"/>' +
-          '<path class="vGlass" d="M26 -21 Q36 0 26 21 L16 19 Q22 0 16 -19 Z"/>' +
-          '<path class="vGlass" d="M-44 -19 Q-50 0 -44 19 L-38 18 Q-42 0 -38 -18 Z"/>' +
-          '<rect class="vRoof" x="-34" y="-20" width="48" height="40" rx="8"/>' +
-          '<circle class="vHead" cx="2" cy="-9" r="7.5"/><circle class="vHead off" cx="2" cy="9" r="7.5"/>' +
-          '<circle class="vHead off" cx="-22" cy="-9" r="7.5"/><circle class="vHead off" cx="-22" cy="9" r="7.5"/>' +
-          '<rect class="vLight" x="56" y="-22" width="5" height="10" rx="2"/><rect class="vLight" x="56" y="12" width="5" height="10" rx="2"/>' +
-          '<rect class="vBrake" x="-62" y="-22" width="4" height="11" rx="2"/><rect class="vBrake" x="-62" y="11" width="4" height="11" rx="2"/>';
-      } else {
-        g.innerHTML =
-          '<rect class="vBody" x="-30" y="-7" width="60" height="14" rx="7" fill="' + color + '"/>' +
-          '<rect x="-36" y="-4" width="12" height="8" rx="4" fill="#111"/><rect x="24" y="-4" width="12" height="8" rx="4" fill="#111"/>' +
-          '<circle class="vHead" cx="4" cy="0" r="7.5"/><circle class="vHead off" cx="-14" cy="0" r="7.5"/>' +
-          '<rect class="vBrake" x="-37" y="-3" width="3" height="6" rx="1.5"/>';
-      }
+      g.innerHTML = bike ? bikeSvg(color) : carSvg((i * 7) % 3, color);
       $.vehicles.appendChild(g);
       v.el = g;
       v.heads = g.querySelectorAll(".vHead");
@@ -1056,3 +1084,73 @@
   [km, ppl, mile].forEach(function (el) { el.addEventListener("input", calc); });
   calc();
 })();
+
+/* ===== rewards: savings calculator (cost-sharing only) ===== */
+(function () {
+  var sec = document.getElementById("rewards");
+  if (!sec) return;
+  var q = function (k) { return sec.querySelector('[data-t="' + k + '"]'); };
+  var PETROL = 115.69;
+  var CO2_PER_KM = 0.116;
+  var CO2_PER_TREE = 21;
+  var km = q("rwKm"), ppl = q("rwPpl"), days = q("rwDays");
+  var vehBtns = Array.prototype.slice.call(sec.querySelectorAll("[data-veh]"));
+  var mileage = 15;
+  var rupee = function (n) { return "₹" + Math.round(n).toLocaleString("en-IN"); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Each output eases from its shown value to the new one (260 ms, ease-out cubic).
+  var outs = {
+    rwDay: { el: q("rwDay"), v: 0, f: rupee },
+    rwMonth: { el: q("rwMonth"), v: 0, f: rupee },
+    rwYear: { el: q("rwYear"), v: 0, f: rupee },
+    rwCo2: { el: q("rwCo2"), v: 0, f: function (n) { return Math.round(n).toLocaleString("en-IN") + " kg"; } },
+    rwTrees: { el: q("rwTrees"), v: 0, f: function (n) { return (Math.round(n * 10) / 10).toLocaleString("en-IN"); } }
+  };
+  function tween(o, to) {
+    var from = o.v, t0 = 0;
+    o.v = to;
+    if (o.raf) cancelAnimationFrame(o.raf);
+    if (reduce) { o.el.textContent = o.f(to); return; }
+    o.raf = requestAnimationFrame(function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / 260);
+      var e = 1 - Math.pow(1 - k, 3);
+      o.el.textContent = o.f(from + (to - from) * e);
+      if (k < 1) o.raf = requestAnimationFrame(step);
+    });
+  }
+
+  function calc() {
+    var d = +km.value, p = +ppl.value, n = +days.value;
+    var alone = (d * 2 / mileage) * PETROL;
+    var share = alone / p;
+    var saved = alone - share;
+    var co2Month = d * 2 * n * CO2_PER_KM;
+    q("rwKmOut").textContent = d + " km";
+    q("rwPplOut").textContent = p;
+    q("rwDaysOut").textContent = n;
+    q("rwLine").textContent = d + " km × 2 / " + mileage + " km/l × ₹" + PETROL + " = " + rupee(alone) +
+      " alone; split " + p + " ways = " + rupee(share) + "; you save " + rupee(saved) + " a day";
+    tween(outs.rwDay, saved);
+    tween(outs.rwMonth, saved * n);
+    tween(outs.rwYear, saved * n * 12);
+    tween(outs.rwCo2, co2Month);
+    tween(outs.rwTrees, co2Month * 12 / CO2_PER_TREE);
+  }
+
+  vehBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      vehBtns.forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
+      mileage = +b.dataset.mile;
+      // A bike carries two people at most.
+      ppl.max = b.dataset.veh === "bike" ? "2" : "4";
+      if (+ppl.value > +ppl.max) ppl.value = ppl.max;
+      ppl.disabled = b.dataset.veh === "bike";
+      calc();
+    });
+  });
+  [km, ppl, days].forEach(function (el) { el.addEventListener("input", calc); });
+  calc();
+})();
+/* ===== /rewards ===== */
