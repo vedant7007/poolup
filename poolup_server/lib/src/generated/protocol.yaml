@@ -1,0 +1,11 @@
+ride:
+  - dashboard:
+  - todayRide:
+  - confirmTomorrow:
+  - startRide:
+  - checkIn:
+  - completeRide:
+  - cancel:
+  - markNoShow:
+  - history:
+  - members:

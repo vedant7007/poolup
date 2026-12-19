@@ -11,6 +11,10 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:poolup_client/src/protocol/match_result.dart' as _ikf5d7f0;
+import 'package:poolup_client/src/protocol/ride.dart' as _idum5y8f;
+import 'package:poolup_client/src/protocol/ride_member.dart' as _i7ctujkf;
+import 'package:poolup_client/src/protocol/ride_summary.dart' as _ipaorojb;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'badge.dart' as _i55tj3uz;
 import 'commute_plan.dart' as _inzpjabo;
@@ -147,6 +151,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ii805qkz.Nudge>>,
           _isc.getType<List<_ipwrhial.QuestProgress>>,
           _isc.getType<List<_i55tj3uz.Badge>>,
+          _isc.getType<List<_ipaorojb.RideSummary>>,
+          _isc.getType<List<_ikf5d7f0.MatchResult>>,
+          _isc.getType<List<_idum5y8f.Ride>>,
+          _isc.getType<List<_i7ctujkf.RideMember>>,
         ],
         modules: const [],
         classNames: const [
@@ -398,6 +406,28 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == List<_i55tj3uz.Badge>) {
       return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    if (t == List<_ipaorojb.RideSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_ipaorojb.RideSummary>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ikf5d7f0.MatchResult>) {
+      return (data as List)
+              .map((e) => deserialize<_ikf5d7f0.MatchResult>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idum5y8f.Ride>) {
+      return (data as List).map((e) => deserialize<_idum5y8f.Ride>(e)).toList()
+          as T;
+    }
+    if (t == List<_i7ctujkf.RideMember>) {
+      return (data as List)
+              .map((e) => deserialize<_i7ctujkf.RideMember>(e))
+              .toList()
           as T;
     }
     return super.deserialize<T>(data, t);
