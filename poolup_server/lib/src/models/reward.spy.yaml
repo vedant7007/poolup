@@ -1,0 +1,8 @@
+class: Reward
+table: reward
+fields:
+  title: String
+  partner: String
+  cost: int
+  icon: String
+  stock: int

@@ -1,0 +1,6 @@
+class: Nudge
+fields:
+  type: String
+  title: String
+  body: String
+  action: String?

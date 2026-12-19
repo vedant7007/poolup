@@ -1,0 +1,8 @@
+class: LeaderboardEntry
+fields:
+  rank: int
+  id: int
+  name: String
+  subtitle: String
+  value: int
+  isMe: bool

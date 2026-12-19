@@ -1,0 +1,10 @@
+class: Dispute
+table: dispute
+fields:
+  splitId: int
+  raisedById: int
+  reason: String
+  note: String?
+  status: DisputeStatus
+  resolution: String?
+  createdAt: DateTime

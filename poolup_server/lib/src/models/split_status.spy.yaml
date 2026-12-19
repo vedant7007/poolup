@@ -1,0 +1,7 @@
+enum: SplitStatus
+serialized: byName
+values:
+  - unpaid
+  - paidClaimed
+  - settled
+  - disputed

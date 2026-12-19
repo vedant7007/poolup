@@ -1,0 +1,18 @@
+class: MatchResult
+fields:
+  plan: CommutePlan
+  rider: Rider
+  crewId: int?
+  score: int
+  pickupScore: double
+  dropScore: double
+  timeScore: double
+  dayScore: double
+  orgScore: double
+  reliabilityScore: double
+  pickupKm: double
+  dropKm: double
+  timeDiffMin: int
+  sharedDays: List<int>
+  sameOrg: bool
+  estShare: double

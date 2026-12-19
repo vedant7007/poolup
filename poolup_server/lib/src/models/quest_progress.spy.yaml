@@ -1,0 +1,5 @@
+class: QuestProgress
+fields:
+  quest: Quest
+  progress: int
+  completed: bool

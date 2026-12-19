@@ -1,0 +1,8 @@
+enum: MemberStatus
+serialized: byName
+values:
+  - pending
+  - confirmed
+  - checkedIn
+  - noShow
+  - cancelled

@@ -1,0 +1,5 @@
+enum: PlanRole
+serialized: byName
+values:
+  - offering
+  - seeking

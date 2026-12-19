@@ -1,0 +1,7 @@
+class: Quest
+table: quest
+fields:
+  code: String
+  title: String
+  target: int
+  rewardPoints: int

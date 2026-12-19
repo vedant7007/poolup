@@ -1,0 +1,12 @@
+class: RideMember
+table: ride_member
+fields:
+  rideId: int
+  riderId: int
+  status: MemberStatus
+  checkedInAt: DateTime?
+  confirmedVia: String?
+indexes:
+  ride_member_idx:
+    fields: rideId, riderId
+    unique: true

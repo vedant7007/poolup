@@ -1,0 +1,7 @@
+class: Redemption
+table: redemption
+fields:
+  riderId: int
+  rewardId: int
+  code: String
+  createdAt: DateTime

@@ -1,0 +1,11 @@
+class: Crew
+table: crew
+fields:
+  name: String
+  driverId: int
+  planId: int
+  memberIds: List<int>
+  streak: int, default=0
+  bestStreak: int, default=0
+  lastCompletedDate: DateTime?
+  active: bool, default=true

@@ -1,0 +1,18 @@
+class: Ride
+table: ride
+fields:
+  crewId: int
+  date: DateTime
+  status: RideStatus
+  pin: String
+  distanceKm: double
+  tollCost: double, default=0
+  detourKm: double, default=0
+  petrolPrice: double, default=115.69
+  totalCost: double, default=0
+  perHead: double, default=0
+  completedAt: DateTime?
+indexes:
+  ride_crew_date_idx:
+    fields: crewId, date
+    unique: true

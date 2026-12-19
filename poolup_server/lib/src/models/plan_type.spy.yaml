@@ -1,0 +1,5 @@
+enum: PlanType
+serialized: byName
+values:
+  - daily
+  - oneTime

@@ -1,0 +1,12 @@
+class: RideSummary
+fields:
+  riderId: int
+  ride: Ride
+  myShare: double
+  pointsEarned: int
+  newStreak: int
+  crewStreak: int
+  moneySaved: double
+  co2SavedKg: double
+  newBadges: List<Badge>
+  split: Split?

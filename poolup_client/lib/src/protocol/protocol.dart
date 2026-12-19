@@ -1,0 +1,623 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: dead_code, unnecessary_type_check
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'badge.dart' as _i55tj3uz;
+import 'commute_plan.dart' as _inzpjabo;
+import 'crew.dart' as _i3jf2iu1;
+import 'dashboard.dart' as _iar7vmfg;
+import 'dispute.dart' as _i3t9u0j8;
+import 'dispute_status.dart' as _ix28q5s0;
+import 'impact_stats.dart' as _imo0i0bf;
+import 'join_request.dart' as _iky4bv31;
+import 'leaderboard_entry.dart' as _ikawkn1p;
+import 'match_result.dart' as _iai9feud;
+import 'member_status.dart' as _iolegqnm;
+import 'nudge.dart' as _ii805qkz;
+import 'org.dart' as _i39vs1pn;
+import 'plan_role.dart' as _idkmmfoz;
+import 'plan_type.dart' as _i0thmm5k;
+import 'points_entry.dart' as _if2q0175;
+import 'quest.dart' as _ik9j81j5;
+import 'quest_progress.dart' as _ipwrhial;
+import 'redemption.dart' as _i0o5iace;
+import 'reward.dart' as _it4ykhj1;
+import 'ride.dart' as _igk99k6l;
+import 'ride_member.dart' as _id0d8094;
+import 'ride_status.dart' as _i68drtv8;
+import 'ride_summary.dart' as _isdt0dzf;
+import 'rider.dart' as _ip9hsy4o;
+import 'rider_badge.dart' as _i7apsmnq;
+import 'split.dart' as _ixlvpu3w;
+import 'split_status.dart' as _iq9ucdy6;
+import 'vehicle_type.dart' as _ipxcwtjv;
+export 'badge.dart';
+export 'commute_plan.dart';
+export 'crew.dart';
+export 'dashboard.dart';
+export 'dispute.dart';
+export 'dispute_status.dart';
+export 'impact_stats.dart';
+export 'join_request.dart';
+export 'leaderboard_entry.dart';
+export 'match_result.dart';
+export 'member_status.dart';
+export 'nudge.dart';
+export 'org.dart';
+export 'plan_role.dart';
+export 'plan_type.dart';
+export 'points_entry.dart';
+export 'quest.dart';
+export 'quest_progress.dart';
+export 'redemption.dart';
+export 'reward.dart';
+export 'ride.dart';
+export 'ride_member.dart';
+export 'ride_status.dart';
+export 'ride_summary.dart';
+export 'rider.dart';
+export 'rider_badge.dart';
+export 'split.dart';
+export 'split_status.dart';
+export 'vehicle_type.dart';
+export 'client.dart';
+
+class Protocol extends _isc.SerializationManager
+    implements _isc.ProtocolDeserializationProvider {
+  Protocol._();
+
+  factory Protocol() => _instance;
+
+  static final Protocol _instance = Protocol._();
+
+  @override
+  _isc.ProtocolDeserialization get deserializationMetadata =>
+      _isc.ProtocolDeserialization.cached(
+        this,
+        types: const [
+          _isc.getType<_i55tj3uz.Badge>,
+          _isc.getType<_inzpjabo.CommutePlan>,
+          _isc.getType<_i3jf2iu1.Crew>,
+          _isc.getType<_iar7vmfg.Dashboard>,
+          _isc.getType<_i3t9u0j8.Dispute>,
+          _isc.getType<_ix28q5s0.DisputeStatus>,
+          _isc.getType<_imo0i0bf.ImpactStats>,
+          _isc.getType<_iky4bv31.JoinRequest>,
+          _isc.getType<_ikawkn1p.LeaderboardEntry>,
+          _isc.getType<_iai9feud.MatchResult>,
+          _isc.getType<_iolegqnm.MemberStatus>,
+          _isc.getType<_ii805qkz.Nudge>,
+          _isc.getType<_i39vs1pn.Org>,
+          _isc.getType<_idkmmfoz.PlanRole>,
+          _isc.getType<_i0thmm5k.PlanType>,
+          _isc.getType<_if2q0175.PointsEntry>,
+          _isc.getType<_ik9j81j5.Quest>,
+          _isc.getType<_ipwrhial.QuestProgress>,
+          _isc.getType<_i0o5iace.Redemption>,
+          _isc.getType<_it4ykhj1.Reward>,
+          _isc.getType<_igk99k6l.Ride>,
+          _isc.getType<_id0d8094.RideMember>,
+          _isc.getType<_i68drtv8.RideStatus>,
+          _isc.getType<_isdt0dzf.RideSummary>,
+          _isc.getType<_ip9hsy4o.Rider>,
+          _isc.getType<_i7apsmnq.RiderBadge>,
+          _isc.getType<_ixlvpu3w.Split>,
+          _isc.getType<_iq9ucdy6.SplitStatus>,
+          _isc.getType<_ipxcwtjv.VehicleType>,
+          _isc.getType<_i55tj3uz.Badge?>,
+          _isc.getType<_inzpjabo.CommutePlan?>,
+          _isc.getType<_i3jf2iu1.Crew?>,
+          _isc.getType<_iar7vmfg.Dashboard?>,
+          _isc.getType<_i3t9u0j8.Dispute?>,
+          _isc.getType<_ix28q5s0.DisputeStatus?>,
+          _isc.getType<_imo0i0bf.ImpactStats?>,
+          _isc.getType<_iky4bv31.JoinRequest?>,
+          _isc.getType<_ikawkn1p.LeaderboardEntry?>,
+          _isc.getType<_iai9feud.MatchResult?>,
+          _isc.getType<_iolegqnm.MemberStatus?>,
+          _isc.getType<_ii805qkz.Nudge?>,
+          _isc.getType<_i39vs1pn.Org?>,
+          _isc.getType<_idkmmfoz.PlanRole?>,
+          _isc.getType<_i0thmm5k.PlanType?>,
+          _isc.getType<_if2q0175.PointsEntry?>,
+          _isc.getType<_ik9j81j5.Quest?>,
+          _isc.getType<_ipwrhial.QuestProgress?>,
+          _isc.getType<_i0o5iace.Redemption?>,
+          _isc.getType<_it4ykhj1.Reward?>,
+          _isc.getType<_igk99k6l.Ride?>,
+          _isc.getType<_id0d8094.RideMember?>,
+          _isc.getType<_i68drtv8.RideStatus?>,
+          _isc.getType<_isdt0dzf.RideSummary?>,
+          _isc.getType<_ip9hsy4o.Rider?>,
+          _isc.getType<_i7apsmnq.RiderBadge?>,
+          _isc.getType<_ixlvpu3w.Split?>,
+          _isc.getType<_iq9ucdy6.SplitStatus?>,
+          _isc.getType<_ipxcwtjv.VehicleType?>,
+          _isc.getType<List<int>>,
+          _isc.getType<List<_ii805qkz.Nudge>>,
+          _isc.getType<List<_ipwrhial.QuestProgress>>,
+          _isc.getType<List<_i55tj3uz.Badge>>,
+        ],
+        modules: const [],
+        classNames: const [
+          'Badge',
+          'CommutePlan',
+          'Crew',
+          'Dashboard',
+          'Dispute',
+          'DisputeStatus',
+          'ImpactStats',
+          'JoinRequest',
+          'LeaderboardEntry',
+          'MatchResult',
+          'MemberStatus',
+          'Nudge',
+          'Org',
+          'PlanRole',
+          'PlanType',
+          'PointsEntry',
+          'Quest',
+          'QuestProgress',
+          'Redemption',
+          'Reward',
+          'Ride',
+          'RideMember',
+          'RideStatus',
+          'RideSummary',
+          'Rider',
+          'RiderBadge',
+          'Split',
+          'SplitStatus',
+          'VehicleType',
+        ],
+      );
+
+  static String? getClassNameFromObjectJson(dynamic data) =>
+      _isc.ProtocolDeserialization.readClassName(data);
+
+  @override
+  T deserialize<T>(
+    dynamic data, [
+    Type? t,
+  ]) {
+    t ??= T;
+    final rawDataClassName = _isc.ProtocolDeserialization.readClassName(data);
+    final dataClassName = rawDataClassName;
+    if (dataClassName != null && dataClassName != getClassNameForType(t)) {
+      try {
+        return deserializeByClassName({
+          'className': dataClassName,
+          'data': data,
+        });
+      } on _isc.DeserializationClassNameNotFoundException catch (_) {
+        // If the className is not recognized (e.g., older client receiving
+        // data with a new subtype), fall back to deserializing without the
+        // className, using the expected type T.
+      }
+    }
+
+    if (t == _i55tj3uz.Badge) {
+      return _i55tj3uz.Badge.fromJson(data) as T;
+    }
+    if (t == _inzpjabo.CommutePlan) {
+      return _inzpjabo.CommutePlan.fromJson(data) as T;
+    }
+    if (t == _i3jf2iu1.Crew) {
+      return _i3jf2iu1.Crew.fromJson(data) as T;
+    }
+    if (t == _iar7vmfg.Dashboard) {
+      return _iar7vmfg.Dashboard.fromJson(data) as T;
+    }
+    if (t == _i3t9u0j8.Dispute) {
+      return _i3t9u0j8.Dispute.fromJson(data) as T;
+    }
+    if (t == _ix28q5s0.DisputeStatus) {
+      return _ix28q5s0.DisputeStatus.fromJson(data) as T;
+    }
+    if (t == _imo0i0bf.ImpactStats) {
+      return _imo0i0bf.ImpactStats.fromJson(data) as T;
+    }
+    if (t == _iky4bv31.JoinRequest) {
+      return _iky4bv31.JoinRequest.fromJson(data) as T;
+    }
+    if (t == _ikawkn1p.LeaderboardEntry) {
+      return _ikawkn1p.LeaderboardEntry.fromJson(data) as T;
+    }
+    if (t == _iai9feud.MatchResult) {
+      return _iai9feud.MatchResult.fromJson(data) as T;
+    }
+    if (t == _iolegqnm.MemberStatus) {
+      return _iolegqnm.MemberStatus.fromJson(data) as T;
+    }
+    if (t == _ii805qkz.Nudge) {
+      return _ii805qkz.Nudge.fromJson(data) as T;
+    }
+    if (t == _i39vs1pn.Org) {
+      return _i39vs1pn.Org.fromJson(data) as T;
+    }
+    if (t == _idkmmfoz.PlanRole) {
+      return _idkmmfoz.PlanRole.fromJson(data) as T;
+    }
+    if (t == _i0thmm5k.PlanType) {
+      return _i0thmm5k.PlanType.fromJson(data) as T;
+    }
+    if (t == _if2q0175.PointsEntry) {
+      return _if2q0175.PointsEntry.fromJson(data) as T;
+    }
+    if (t == _ik9j81j5.Quest) {
+      return _ik9j81j5.Quest.fromJson(data) as T;
+    }
+    if (t == _ipwrhial.QuestProgress) {
+      return _ipwrhial.QuestProgress.fromJson(data) as T;
+    }
+    if (t == _i0o5iace.Redemption) {
+      return _i0o5iace.Redemption.fromJson(data) as T;
+    }
+    if (t == _it4ykhj1.Reward) {
+      return _it4ykhj1.Reward.fromJson(data) as T;
+    }
+    if (t == _igk99k6l.Ride) {
+      return _igk99k6l.Ride.fromJson(data) as T;
+    }
+    if (t == _id0d8094.RideMember) {
+      return _id0d8094.RideMember.fromJson(data) as T;
+    }
+    if (t == _i68drtv8.RideStatus) {
+      return _i68drtv8.RideStatus.fromJson(data) as T;
+    }
+    if (t == _isdt0dzf.RideSummary) {
+      return _isdt0dzf.RideSummary.fromJson(data) as T;
+    }
+    if (t == _ip9hsy4o.Rider) {
+      return _ip9hsy4o.Rider.fromJson(data) as T;
+    }
+    if (t == _i7apsmnq.RiderBadge) {
+      return _i7apsmnq.RiderBadge.fromJson(data) as T;
+    }
+    if (t == _ixlvpu3w.Split) {
+      return _ixlvpu3w.Split.fromJson(data) as T;
+    }
+    if (t == _iq9ucdy6.SplitStatus) {
+      return _iq9ucdy6.SplitStatus.fromJson(data) as T;
+    }
+    if (t == _ipxcwtjv.VehicleType) {
+      return _ipxcwtjv.VehicleType.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_i55tj3uz.Badge?>()) {
+      return (data != null ? _i55tj3uz.Badge.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_inzpjabo.CommutePlan?>()) {
+      return (data != null ? _inzpjabo.CommutePlan.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i3jf2iu1.Crew?>()) {
+      return (data != null ? _i3jf2iu1.Crew.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iar7vmfg.Dashboard?>()) {
+      return (data != null ? _iar7vmfg.Dashboard.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i3t9u0j8.Dispute?>()) {
+      return (data != null ? _i3t9u0j8.Dispute.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ix28q5s0.DisputeStatus?>()) {
+      return (data != null ? _ix28q5s0.DisputeStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_imo0i0bf.ImpactStats?>()) {
+      return (data != null ? _imo0i0bf.ImpactStats.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iky4bv31.JoinRequest?>()) {
+      return (data != null ? _iky4bv31.JoinRequest.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ikawkn1p.LeaderboardEntry?>()) {
+      return (data != null ? _ikawkn1p.LeaderboardEntry.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iai9feud.MatchResult?>()) {
+      return (data != null ? _iai9feud.MatchResult.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iolegqnm.MemberStatus?>()) {
+      return (data != null ? _iolegqnm.MemberStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ii805qkz.Nudge?>()) {
+      return (data != null ? _ii805qkz.Nudge.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i39vs1pn.Org?>()) {
+      return (data != null ? _i39vs1pn.Org.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_idkmmfoz.PlanRole?>()) {
+      return (data != null ? _idkmmfoz.PlanRole.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i0thmm5k.PlanType?>()) {
+      return (data != null ? _i0thmm5k.PlanType.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_if2q0175.PointsEntry?>()) {
+      return (data != null ? _if2q0175.PointsEntry.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ik9j81j5.Quest?>()) {
+      return (data != null ? _ik9j81j5.Quest.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ipwrhial.QuestProgress?>()) {
+      return (data != null ? _ipwrhial.QuestProgress.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i0o5iace.Redemption?>()) {
+      return (data != null ? _i0o5iace.Redemption.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_it4ykhj1.Reward?>()) {
+      return (data != null ? _it4ykhj1.Reward.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_igk99k6l.Ride?>()) {
+      return (data != null ? _igk99k6l.Ride.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_id0d8094.RideMember?>()) {
+      return (data != null ? _id0d8094.RideMember.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i68drtv8.RideStatus?>()) {
+      return (data != null ? _i68drtv8.RideStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_isdt0dzf.RideSummary?>()) {
+      return (data != null ? _isdt0dzf.RideSummary.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ip9hsy4o.Rider?>()) {
+      return (data != null ? _ip9hsy4o.Rider.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i7apsmnq.RiderBadge?>()) {
+      return (data != null ? _i7apsmnq.RiderBadge.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ixlvpu3w.Split?>()) {
+      return (data != null ? _ixlvpu3w.Split.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iq9ucdy6.SplitStatus?>()) {
+      return (data != null ? _iq9ucdy6.SplitStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ipxcwtjv.VehicleType?>()) {
+      return (data != null ? _ipxcwtjv.VehicleType.fromJson(data) : null) as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == List<_ii805qkz.Nudge>) {
+      return (data as List).map((e) => deserialize<_ii805qkz.Nudge>(e)).toList()
+          as T;
+    }
+    if (t == List<_ipwrhial.QuestProgress>) {
+      return (data as List)
+              .map((e) => deserialize<_ipwrhial.QuestProgress>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i55tj3uz.Badge>) {
+      return (data as List).map((e) => deserialize<_i55tj3uz.Badge>(e)).toList()
+          as T;
+    }
+    return super.deserialize<T>(data, t);
+  }
+
+  static String? getClassNameForType(Type type) {
+    return switch (type) {
+      _i55tj3uz.Badge => 'Badge',
+      _inzpjabo.CommutePlan => 'CommutePlan',
+      _i3jf2iu1.Crew => 'Crew',
+      _iar7vmfg.Dashboard => 'Dashboard',
+      _i3t9u0j8.Dispute => 'Dispute',
+      _ix28q5s0.DisputeStatus => 'DisputeStatus',
+      _imo0i0bf.ImpactStats => 'ImpactStats',
+      _iky4bv31.JoinRequest => 'JoinRequest',
+      _ikawkn1p.LeaderboardEntry => 'LeaderboardEntry',
+      _iai9feud.MatchResult => 'MatchResult',
+      _iolegqnm.MemberStatus => 'MemberStatus',
+      _ii805qkz.Nudge => 'Nudge',
+      _i39vs1pn.Org => 'Org',
+      _idkmmfoz.PlanRole => 'PlanRole',
+      _i0thmm5k.PlanType => 'PlanType',
+      _if2q0175.PointsEntry => 'PointsEntry',
+      _ik9j81j5.Quest => 'Quest',
+      _ipwrhial.QuestProgress => 'QuestProgress',
+      _i0o5iace.Redemption => 'Redemption',
+      _it4ykhj1.Reward => 'Reward',
+      _igk99k6l.Ride => 'Ride',
+      _id0d8094.RideMember => 'RideMember',
+      _i68drtv8.RideStatus => 'RideStatus',
+      _isdt0dzf.RideSummary => 'RideSummary',
+      _ip9hsy4o.Rider => 'Rider',
+      _i7apsmnq.RiderBadge => 'RiderBadge',
+      _ixlvpu3w.Split => 'Split',
+      _iq9ucdy6.SplitStatus => 'SplitStatus',
+      _ipxcwtjv.VehicleType => 'VehicleType',
+      _ => null,
+    };
+  }
+
+  @override
+  String? getClassNameForObject(Object? data) {
+    String? className = super.getClassNameForObject(data);
+    if (className != null) return className;
+
+    if (data is Map<String, dynamic> && data['__className__'] is String) {
+      return (data['__className__'] as String).replaceFirst('poolup.', '');
+    }
+
+    switch (data) {
+      case _i55tj3uz.Badge():
+        return 'Badge';
+      case _inzpjabo.CommutePlan():
+        return 'CommutePlan';
+      case _i3jf2iu1.Crew():
+        return 'Crew';
+      case _iar7vmfg.Dashboard():
+        return 'Dashboard';
+      case _i3t9u0j8.Dispute():
+        return 'Dispute';
+      case _ix28q5s0.DisputeStatus():
+        return 'DisputeStatus';
+      case _imo0i0bf.ImpactStats():
+        return 'ImpactStats';
+      case _iky4bv31.JoinRequest():
+        return 'JoinRequest';
+      case _ikawkn1p.LeaderboardEntry():
+        return 'LeaderboardEntry';
+      case _iai9feud.MatchResult():
+        return 'MatchResult';
+      case _iolegqnm.MemberStatus():
+        return 'MemberStatus';
+      case _ii805qkz.Nudge():
+        return 'Nudge';
+      case _i39vs1pn.Org():
+        return 'Org';
+      case _idkmmfoz.PlanRole():
+        return 'PlanRole';
+      case _i0thmm5k.PlanType():
+        return 'PlanType';
+      case _if2q0175.PointsEntry():
+        return 'PointsEntry';
+      case _ik9j81j5.Quest():
+        return 'Quest';
+      case _ipwrhial.QuestProgress():
+        return 'QuestProgress';
+      case _i0o5iace.Redemption():
+        return 'Redemption';
+      case _it4ykhj1.Reward():
+        return 'Reward';
+      case _igk99k6l.Ride():
+        return 'Ride';
+      case _id0d8094.RideMember():
+        return 'RideMember';
+      case _i68drtv8.RideStatus():
+        return 'RideStatus';
+      case _isdt0dzf.RideSummary():
+        return 'RideSummary';
+      case _ip9hsy4o.Rider():
+        return 'Rider';
+      case _i7apsmnq.RiderBadge():
+        return 'RiderBadge';
+      case _ixlvpu3w.Split():
+        return 'Split';
+      case _iq9ucdy6.SplitStatus():
+        return 'SplitStatus';
+      case _ipxcwtjv.VehicleType():
+        return 'VehicleType';
+    }
+    return null;
+  }
+
+  @override
+  dynamic deserializeByClassName(Map<String, dynamic> data) {
+    var dataClassName = data['className'];
+    if (dataClassName is! String) {
+      return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Badge') {
+      return deserialize<_i55tj3uz.Badge>(data['data']);
+    }
+    if (dataClassName == 'CommutePlan') {
+      return deserialize<_inzpjabo.CommutePlan>(data['data']);
+    }
+    if (dataClassName == 'Crew') {
+      return deserialize<_i3jf2iu1.Crew>(data['data']);
+    }
+    if (dataClassName == 'Dashboard') {
+      return deserialize<_iar7vmfg.Dashboard>(data['data']);
+    }
+    if (dataClassName == 'Dispute') {
+      return deserialize<_i3t9u0j8.Dispute>(data['data']);
+    }
+    if (dataClassName == 'DisputeStatus') {
+      return deserialize<_ix28q5s0.DisputeStatus>(data['data']);
+    }
+    if (dataClassName == 'ImpactStats') {
+      return deserialize<_imo0i0bf.ImpactStats>(data['data']);
+    }
+    if (dataClassName == 'JoinRequest') {
+      return deserialize<_iky4bv31.JoinRequest>(data['data']);
+    }
+    if (dataClassName == 'LeaderboardEntry') {
+      return deserialize<_ikawkn1p.LeaderboardEntry>(data['data']);
+    }
+    if (dataClassName == 'MatchResult') {
+      return deserialize<_iai9feud.MatchResult>(data['data']);
+    }
+    if (dataClassName == 'MemberStatus') {
+      return deserialize<_iolegqnm.MemberStatus>(data['data']);
+    }
+    if (dataClassName == 'Nudge') {
+      return deserialize<_ii805qkz.Nudge>(data['data']);
+    }
+    if (dataClassName == 'Org') {
+      return deserialize<_i39vs1pn.Org>(data['data']);
+    }
+    if (dataClassName == 'PlanRole') {
+      return deserialize<_idkmmfoz.PlanRole>(data['data']);
+    }
+    if (dataClassName == 'PlanType') {
+      return deserialize<_i0thmm5k.PlanType>(data['data']);
+    }
+    if (dataClassName == 'PointsEntry') {
+      return deserialize<_if2q0175.PointsEntry>(data['data']);
+    }
+    if (dataClassName == 'Quest') {
+      return deserialize<_ik9j81j5.Quest>(data['data']);
+    }
+    if (dataClassName == 'QuestProgress') {
+      return deserialize<_ipwrhial.QuestProgress>(data['data']);
+    }
+    if (dataClassName == 'Redemption') {
+      return deserialize<_i0o5iace.Redemption>(data['data']);
+    }
+    if (dataClassName == 'Reward') {
+      return deserialize<_it4ykhj1.Reward>(data['data']);
+    }
+    if (dataClassName == 'Ride') {
+      return deserialize<_igk99k6l.Ride>(data['data']);
+    }
+    if (dataClassName == 'RideMember') {
+      return deserialize<_id0d8094.RideMember>(data['data']);
+    }
+    if (dataClassName == 'RideStatus') {
+      return deserialize<_i68drtv8.RideStatus>(data['data']);
+    }
+    if (dataClassName == 'RideSummary') {
+      return deserialize<_isdt0dzf.RideSummary>(data['data']);
+    }
+    if (dataClassName == 'Rider') {
+      return deserialize<_ip9hsy4o.Rider>(data['data']);
+    }
+    if (dataClassName == 'RiderBadge') {
+      return deserialize<_i7apsmnq.RiderBadge>(data['data']);
+    }
+    if (dataClassName == 'Split') {
+      return deserialize<_ixlvpu3w.Split>(data['data']);
+    }
+    if (dataClassName == 'SplitStatus') {
+      return deserialize<_iq9ucdy6.SplitStatus>(data['data']);
+    }
+    if (dataClassName == 'VehicleType') {
+      return deserialize<_ipxcwtjv.VehicleType>(data['data']);
+    }
+    return super.deserializeByClassName(data);
+  }
+
+  @override
+  String getModuleName() => 'poolup';
+
+  /// Maps any `Record`s known to this [Protocol] to their JSON representation
+  ///
+  /// Throws in case the record type is not known.
+  ///
+  /// This method will return `null` (only) for `null` inputs.
+  Map<String, dynamic>? mapRecordToJson(Record? record) {
+    if (record == null) {
+      return null;
+    }
+    throw Exception('Unsupported record type ${record.runtimeType}');
+  }
+}

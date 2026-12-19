@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: poolup
+      POSTGRES_PASSWORD: "X3T4Lfa-3-LgXSWGxwgp44YEHi_SMH-W"
+    volumes:
+      - poolup_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: poolup_test
+      POSTGRES_PASSWORD: "RVbUijOgyMi1mJJPT-HKrgFpe89qBehU"
+    volumes:
+      - poolup_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  poolup_data:
+  poolup_test_data:

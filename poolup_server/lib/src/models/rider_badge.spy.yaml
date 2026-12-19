@@ -1,0 +1,10 @@
+class: RiderBadge
+table: rider_badge
+fields:
+  riderId: int
+  badgeCode: String
+  earnedAt: DateTime
+indexes:
+  rider_badge_idx:
+    fields: riderId, badgeCode
+    unique: true

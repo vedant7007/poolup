@@ -1,0 +1,10 @@
+class: PointsEntry
+table: points_entry
+fields:
+  riderId: int
+  delta: int
+  reason: String
+  createdAt: DateTime
+indexes:
+  points_rider_idx:
+    fields: riderId

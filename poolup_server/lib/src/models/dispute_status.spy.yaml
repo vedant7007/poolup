@@ -1,0 +1,7 @@
+enum: DisputeStatus
+serialized: byName
+values:
+  - open
+  - accepted
+  - rejected
+  - escalated

@@ -1,0 +1,6 @@
+class: ImpactStats
+fields:
+  rides: int
+  moneySaved: double
+  co2SavedKg: double
+  kmPooled: double

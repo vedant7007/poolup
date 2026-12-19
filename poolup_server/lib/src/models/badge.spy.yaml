@@ -1,0 +1,11 @@
+class: Badge
+table: badge
+fields:
+  code: String
+  title: String
+  description: String
+  icon: String
+indexes:
+  badge_code_idx:
+    fields: code
+    unique: true

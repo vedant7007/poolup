@@ -1,0 +1,8 @@
+class: JoinRequest
+table: join_request
+fields:
+  crewId: int
+  riderId: int
+  planId: int
+  status: String
+  createdAt: DateTime

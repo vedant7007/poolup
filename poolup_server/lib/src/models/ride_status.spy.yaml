@@ -1,0 +1,7 @@
+enum: RideStatus
+serialized: byName
+values:
+  - scheduled
+  - inProgress
+  - completed
+  - cancelled

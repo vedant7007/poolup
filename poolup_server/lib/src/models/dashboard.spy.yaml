@@ -1,0 +1,10 @@
+class: Dashboard
+fields:
+  rider: Rider
+  tier: String
+  nextTierAt: int
+  crew: Crew?
+  todayRide: Ride?
+  myMemberStatus: MemberStatus?
+  nudges: List<Nudge>
+  weekQuests: List<QuestProgress>

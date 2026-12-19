@@ -1,0 +1,40 @@
+class: Rider
+table: rider
+fields:
+  name: String
+  phone: String
+  gender: String?
+  orgId: int?
+  orgVerified: bool, default=false
+  vehicle: VehicleType
+  mileageKmpl: double?
+  upiVpa: String?
+  homeLabel: String?
+  homeLat: double?
+  homeLng: double?
+  workLabel: String?
+  workLat: double?
+  workLng: double?
+  womenOnly: bool, default=false
+  points: int, default=0
+  lifetimePoints: int, default=0
+  reliability: int, default=80
+  currentStreak: int, default=0
+  bestStreak: int, default=0
+  lastRideDate: DateTime?
+  streakFreezes: int, default=0
+  moneySaved: double, default=0
+  co2SavedKg: double, default=0
+  kmPooled: double, default=0
+  ridesCompleted: int, default=0
+  referralCode: String
+  referredById: int?
+  isAmbassador: bool, default=false
+  createdAt: DateTime
+indexes:
+  rider_phone_idx:
+    fields: phone
+    unique: true
+  rider_referral_idx:
+    fields: referralCode
+    unique: true

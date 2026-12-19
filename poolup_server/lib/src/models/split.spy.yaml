@@ -1,0 +1,10 @@
+class: Split
+table: split
+fields:
+  rideId: int
+  payerId: int
+  payeeId: int
+  amount: double
+  status: SplitStatus
+  upiLink: String
+  paidAt: DateTime?

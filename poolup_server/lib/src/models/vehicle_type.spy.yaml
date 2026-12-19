@@ -1,0 +1,6 @@
+enum: VehicleType
+serialized: byName
+values:
+  - none
+  - bike
+  - car

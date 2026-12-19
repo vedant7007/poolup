@@ -1,0 +1,23 @@
+class: CommutePlan
+table: commute_plan
+fields:
+  riderId: int
+  role: PlanRole
+  type: PlanType
+  vehicle: VehicleType
+  seats: int, default=1
+  pickupLabel: String
+  pickupLat: double
+  pickupLng: double
+  dropLabel: String
+  dropLat: double
+  dropLng: double
+  departMinutes: int
+  flexMinutes: int, default=30
+  days: List<int>
+  oneTimeDate: DateTime?
+  distanceKm: double, default=0
+  active: bool, default=true
+indexes:
+  plan_rider_idx:
+    fields: riderId

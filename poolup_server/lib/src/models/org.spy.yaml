@@ -1,0 +1,7 @@
+class: Org
+table: org
+fields:
+  name: String
+  type: String
+  emailDomain: String
+  area: String
