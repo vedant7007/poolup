@@ -11,6 +11,7 @@ import '../../design/metro.dart';
 import '../../l10n/locale_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
+import '../safety/speed_monitor.dart';
 import 'driver_card_view.dart';
 
 /// "Missed my bus": post a ride-now request valid for 20 minutes, see a
@@ -27,6 +28,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   HyderabadPlace _from = _place('Kompally');
   HyderabadPlace _to = _place('CMR Technical');
   p.LivePoolView? _view;
+  p.LivePoolView? _drive;
   List<p.LivePoolView> _waiting = [];
   bool _busy = false;
   Timer? _poll;
@@ -58,9 +60,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       final cur = await repo.liveCurrent(_me);
       final waiting = await repo.liveOpenForDriver(_me);
       final me = await repo.getRider(_me);
+      p.LivePoolView? drive;
+      try {
+        drive = await repo.liveDriving(_me);
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _view = cur;
+        _drive = drive;
         _waiting = waiting;
         _hasVehicle = me.vehicle.name != 'none';
       });
@@ -202,9 +209,76 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
             Text(ref.t('i_no_waiting'), style: AppText.caption(context)),
           ],
         ],
+        if (_drive != null) ..._driving(context, _drive!),
         if (_waiting.isNotEmpty) ..._driverList(context),
       ],
     );
+  }
+
+  Future<void> _completeDrive(p.LivePoolView d) async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(repoProvider).liveComplete(_me, d.request.id!);
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(ref.t('j_completed'))),
+      );
+      await _load();
+    } catch (e) {
+      showError(e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Driver side after accepting: who to pick up, the rider's card, the
+  /// speed monitor and a button to finish the trip.
+  List<Widget> _driving(BuildContext context, p.LivePoolView d) {
+    final r = d.request;
+    final name = d.rider?.name ?? '';
+    return [
+      const SizedBox(height: Gap.s24),
+      AppCard(
+        highlight: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            StatusChip(ref.t('f_accepted'), icon: Icons.check_rounded),
+            const SizedBox(height: Gap.s12),
+            Text(
+              ref.t('j_pickup_title', {'n': name}),
+              style: AppText.title(context),
+            ),
+            const SizedBox(height: Gap.s4),
+            Text(
+              '${r.fromLabel}  to  ${r.toLabel}',
+              style: AppText.caption(context),
+            ),
+            const SizedBox(height: Gap.s8),
+            Text(ref.t('j_pickup_sub'), style: AppText.caption(context)),
+            if (r.estShare > 0) ...[
+              const SizedBox(height: Gap.s8),
+              Text(
+                ref.t('f_share_est', {'x': r.estShare.toStringAsFixed(0)}),
+                style: AppText.label(context),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (d.rider != null) ...[
+        const SizedBox(height: Gap.s12),
+        DriverCardView(card: d.rider!),
+      ],
+      const SizedBox(height: Gap.s12),
+      SpeedMonitor(tripKey: 'live:${r.id}'),
+      const SizedBox(height: Gap.s12),
+      PrimaryButton(
+        label: ref.t('j_complete'),
+        icon: Icons.flag_rounded,
+        loading: _busy,
+        onPressed: () => _completeDrive(d),
+      ),
+    ];
   }
 
   List<Widget> _form(BuildContext context) => [

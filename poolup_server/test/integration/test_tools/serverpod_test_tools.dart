@@ -1503,6 +1503,37 @@ class _LiveEndpoint {
     });
   }
 
+  _ida.Future<_irxq19tx.LivePoolView?> driving(
+    _ist.TestSessionBuilder sessionBuilder,
+    int driverId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'live',
+            method: 'driving',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'live',
+          methodName: 'driving',
+          parameters: _ist.testObjectToJson({'driverId': driverId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_irxq19tx.LivePoolView?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_iljb4di1.LiveRequest> complete(
     _ist.TestSessionBuilder sessionBuilder,
     int riderId,

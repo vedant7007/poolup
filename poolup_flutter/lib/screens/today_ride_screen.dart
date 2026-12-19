@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/safety/speed_monitor.dart';
 import '../data/errors.dart';
 import '../data/repo.dart' show useMock;
 import '../models/models.dart';
@@ -303,7 +304,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
           IconButton(
             tooltip: ref.t('b_crew_details'),
             icon: Icon(Icons.groups_outlined, color: M.ink),
-            onPressed: () => context.push('/crew/1'),
+            onPressed: () => context.push('/crew/${_crew?.id ?? _ride?.crewId ?? 1}'),
           ),
         ],
       ),
@@ -427,6 +428,11 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                         ? _buildDriverView(context)
                         : _buildRiderView(context),
                   ),
+                  if (_driverMode &&
+                      _ride!.status == RideStatus.inProgress) ...[
+                    const SizedBox(height: Gap.s24),
+                    SpeedMonitor(tripKey: 'ride:$_rideId'),
+                  ],
                   const SizedBox(height: Gap.s24),
                   Enter(
                     index: 3,

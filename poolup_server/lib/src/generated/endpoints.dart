@@ -903,6 +903,24 @@ class Endpoints extends _is.EndpointDispatch {
                 params['requestId'],
               ),
         ),
+        'driving': _is.MethodConnector(
+          name: 'driving',
+          params: {
+            'driverId': _is.ParameterDescription(
+              name: 'driverId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['live'] as _ixgr9pqx.LiveEndpoint).driving(
+                session,
+                params['driverId'],
+              ),
+        ),
         'complete': _is.MethodConnector(
           name: 'complete',
           params: {

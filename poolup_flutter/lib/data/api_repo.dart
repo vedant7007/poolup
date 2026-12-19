@@ -749,6 +749,23 @@ class ApiRepo implements Repo {
       client.live.setDrivingNow(driverId, on);
 
   @override
+  Future<p.LivePoolView?> liveDriving(int driverId) =>
+      client.live.driving(driverId);
+
+  @override
+  Future<p.LiveRequest> liveComplete(int riderId, int requestId) =>
+      client.live.complete(riderId, requestId);
+
+  @override
+  Future<p.TripSafety> safetyPing(
+    int driverId,
+    String tripKey,
+    double lat,
+    double lng,
+    double speedKmh,
+  ) => client.safety.ping(driverId, tripKey, lat, lng, speedKmh);
+
+  @override
   Future<p.CommutePlan> scheduleSave(p.CommutePlan plan) =>
       client.schedule.saveTrip(plan);
 

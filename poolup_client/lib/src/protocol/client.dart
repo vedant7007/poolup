@@ -464,6 +464,15 @@ class EndpointLive extends _isc.EndpointRef {
     },
   );
 
+  /// The driver's accepted live trip from the last 2 hours, if any, with
+  /// the rider's card, so the driver sees who to pick up and where.
+  _ida.Future<_ijpzt3rz.LivePoolView?> driving(int driverId) =>
+      caller.callServerEndpoint<_ijpzt3rz.LivePoolView?>(
+        'live',
+        'driving',
+        {'driverId': driverId},
+      );
+
   /// Driver (or rider) marks the live trip done. Ends sharing.
   _ida.Future<_ikh1sggp.LiveRequest> complete(
     int riderId,

@@ -119,11 +119,12 @@ import 'strings_f.dart';
 import 'strings_g.dart';
 import 'strings_h.dart';
 import 'strings_i.dart';
+import 'strings_j.dart';
 
 enum AppLang { en, te, hi }
 
 String tr(String key, AppLang lang, [Map<String, Object> args = const {}]) {
-  final m = _s[key] ?? extraA[key] ?? extraB[key] ?? extraC[key] ?? extraD[key] ?? extraE[key] ?? extraF[key] ?? extraG[key] ?? extraH[key] ?? extraI[key];
+  final m = _s[key] ?? extraA[key] ?? extraB[key] ?? extraC[key] ?? extraD[key] ?? extraE[key] ?? extraF[key] ?? extraG[key] ?? extraH[key] ?? extraI[key] ?? extraJ[key];
   var out = m?[lang] ?? m?[AppLang.en] ?? key;
   args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
   return out;

@@ -39,6 +39,7 @@ live:
   - setDrivingNow:
   - openForDriver:
   - accept:
+  - driving:
   - complete:
   - rateDriver:
 payment:

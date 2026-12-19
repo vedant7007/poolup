@@ -111,6 +111,15 @@ abstract class Repo {
   Future<List<p.LivePoolView>> liveOpenForDriver(int driverId);
   Future<p.LivePoolView> liveAccept(int driverId, int requestId);
   Future<p.DriverProfile> liveSetDrivingNow(int driverId, bool on);
+  Future<p.LivePoolView?> liveDriving(int driverId);
+  Future<p.LiveRequest> liveComplete(int riderId, int requestId);
+  Future<p.TripSafety> safetyPing(
+    int driverId,
+    String tripKey,
+    double lat,
+    double lng,
+    double speedKmh,
+  );
   // Scheduled trips (one-time future pools)
   Future<p.CommutePlan> scheduleSave(p.CommutePlan plan);
   Future<List<p.ScheduledTrip>> scheduleUpcoming(int riderId);
@@ -1889,6 +1898,28 @@ class MockRepo implements Repo {
   @override
   Future<p.LivePoolView> liveAccept(int driverId, int requestId) async =>
       _needsServer();
+
+  @override
+  Future<p.LivePoolView?> liveDriving(int driverId) async => null;
+
+  @override
+  Future<p.LiveRequest> liveComplete(int riderId, int requestId) async =>
+      _needsServer();
+
+  @override
+  Future<p.TripSafety> safetyPing(
+    int driverId,
+    String tripKey,
+    double lat,
+    double lng,
+    double speedKmh,
+  ) async => p.TripSafety(
+    tripKey: tripKey,
+    driverId: driverId,
+    lastSpeedKmh: speedKmh,
+    maxSpeedKmh: speedKmh,
+    overspeedActive: speedKmh > 80,
+  );
 
   @override
   Future<p.DriverProfile> liveSetDrivingNow(int driverId, bool on) async =>

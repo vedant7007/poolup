@@ -280,6 +280,33 @@ class LiveEndpoint extends Endpoint {
     );
   }
 
+  /// The driver's accepted live trip from the last 2 hours, if any, with
+  /// the rider's card, so the driver sees who to pick up and where.
+  Future<LivePoolView?> driving(Session session, int driverId) async {
+    final now = DateTime.now().toUtc();
+    final req = await LiveRequest.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.driverId.equals(driverId) &
+          t.status.equals(LivePool.accepted) &
+          (t.createdAt > now.subtract(const Duration(hours: 2))),
+      orderBy: (t) => t.id.desc(),
+    );
+    if (req == null) return null;
+    final rider = await Rider.db.findById(session, req.riderId);
+    final driver = await Rider.db.findById(session, driverId);
+    return LivePoolView(
+      request: req,
+      secondsLeft: 0,
+      driver: driver == null ? null : await Trips.card(session, driver),
+      rider: rider == null ? null : await Trips.card(session, rider),
+      driversNearby: 1,
+      transit: const [],
+      pickupKm: 0,
+      nightRule: LivePool.isNight(now),
+    );
+  }
+
   /// Driver (or rider) marks the live trip done. Ends sharing.
   Future<LiveRequest> complete(
     Session session,
