@@ -6,6 +6,7 @@ import 'package:serverpod/serverpod.dart';
 import '../core/errors.dart';
 import '../core/notify/sos_alert.dart';
 import '../core/notify/twilio_client.dart';
+import '../core/ride_engine.dart';
 import '../core/safety.dart';
 import '../core/trips.dart';
 import '../generated/protocol.dart';
@@ -230,6 +231,45 @@ class SafetyEndpoint extends Endpoint {
     );
   }
 
+  /// "with driver Sai Teja, silver Maruti Baleno TS09 AB 1234" for the
+  /// SOS text: the trip's driver, else the rider's daily crew driver.
+  Future<String?> _rideDetails(
+    Session session,
+    Rider rider,
+    TripSafety? safety,
+  ) async {
+    try {
+      int? driverId;
+      if (safety != null) {
+        driverId = (await Trips.load(session, safety.tripKey)).driverId;
+      }
+      driverId ??= (await RideEngine.activeCrewFor(session, rider.id!))
+          ?.driverId;
+      if (driverId == null) return null;
+      final d = await Rider.db.findById(session, driverId);
+      if (d == null) return null;
+      final card = await Trips.card(session, d);
+      final car = [
+        card.vehicleColour,
+        card.vehicleMake,
+        card.vehicleModel,
+      ].whereType<String>().where((x) => x.trim().isNotEmpty).join(' ');
+      final who = driverId == rider.id
+          ? '${rider.name.split(' ').first} is driving'
+          : 'with driver ${card.name}';
+      final parts = [
+        who,
+        if (car.isNotEmpty) car,
+        if ((card.plateNumber ?? '').isNotEmpty) 'number ${card.plateNumber}',
+        'driver phone ${Phones.e164(d.phone) ?? d.phone}',
+      ];
+      return parts.join(', ');
+    } catch (e) {
+      session.log('SOS ride details failed: $e', level: LogLevel.warning);
+      return null;
+    }
+  }
+
   /// SMS + WhatsApp to every contact and a voice call to the first one.
   /// Waits at most [SosAlert.waitBudget] so the SOS answer is never held
   /// up; slower sends finish in the background. Never throws.
@@ -255,6 +295,7 @@ class SafetyEndpoint extends Endpoint {
       final (aLat, aLng) = safety == null
           ? (lat, lng)
           : SosAlert.bestPosition(lat, lng, safety);
+      final details = await _rideDetails(session, rider, safety);
       final sending = SosAlert.send(
         client,
         rider: rider,
@@ -262,6 +303,7 @@ class SafetyEndpoint extends Endpoint {
         lat: aLat,
         lng: aLng,
         shareToken: shareToken,
+        rideDetails: details,
       );
       final done = await sending.timeout(
         SosAlert.waitBudget,

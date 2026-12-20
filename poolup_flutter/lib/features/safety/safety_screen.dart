@@ -40,6 +40,14 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
     p.Helpline(label: 'Women helpline', number: '1091'),
   ];
 
+  /// Known helpline numbers get a translated name; others keep the server label.
+  String _helplineName(p.Helpline h) => switch (h.number) {
+    '112' => _t('mq_hl_national'),
+    '100' => _t('mq_hl_police'),
+    '1091' => _t('mq_hl_women'),
+    _ => h.label,
+  };
+
   int get _me => ref.read(sessionProvider).riderId ?? 1;
 
   /// Translation outside build (callbacks, sheets).
@@ -292,7 +300,7 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
             children: [
               for (final h in helplines)
                 ListRow(
-                  title: '${h.label}  ${h.number}',
+                  title: '${_helplineName(h)}  ${h.number}',
                   icon: Icons.call_outlined,
                   trailing: TextButton(
                     onPressed: () => _call(h.number),

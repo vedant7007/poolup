@@ -36,7 +36,7 @@ class LlmConfig {
 
   /// Default model; override with the `llmModel` password.
   static const defaultModel = 'claude-haiku-5-5';
-  static const maxTokens = 300;
+  static const maxTokens = 1024;
   static const timeout = Duration(seconds: 20);
   static const maxIterations = 4;
 }
@@ -181,18 +181,41 @@ Future<LoopResult> runToolLoop({
     if (res['stop_reason'] != 'tool_use' || uses.isEmpty) {
       if (said.isNotEmpty) return LoopResult(said, calls, i);
       // The model sometimes ends with no text after tool results because
-      // it already spoke before calling the tool. Use what it said, or
-      // ask once more with tools off so it must answer in words.
-      if (spoken.isNotEmpty) return LoopResult(spoken.last, calls, i);
-      if (!last && tools.isNotEmpty) {
+      // it already said "let me check". Ask once more, tools off, with a
+      // nudge to tell the rider what it found.
+      if (tools.isNotEmpty) {
+        final nudged = [...convo];
+        final tail = nudged.isEmpty ? null : nudged.last;
+        if (tail != null && tail['role'] == 'user' && tail['content'] is List) {
+          nudged[nudged.length - 1] = {
+            'role': 'user',
+            'content': [
+              ...(tail['content'] as List),
+              {
+                'type': 'text',
+                'text':
+                    '(Now tell the rider what you found, in plain spoken '
+                    'words, and give the next step.)',
+              },
+            ],
+          };
+        }
         final again = await post({
           ...body,
+          'messages': nudged,
           'tool_choice': {'type': 'none'},
         });
         final t = responseText(again).trim();
         if (t.isNotEmpty) return LoopResult(t, calls, i + 1);
       }
-      return LoopResult('', calls, i);
+      if (spoken.isNotEmpty) return LoopResult(spoken.last, calls, i);
+      final kinds = [
+        for (final b in content)
+          if (b is Map) '${b['type']}',
+      ].join(',');
+      throw LlmException(
+        'no text: stop=${res['stop_reason']} blocks=[$kinds] iter=$i',
+      );
     }
     convo.add({'role': 'assistant', 'content': content});
     final results = <Map<String, dynamic>>[];
@@ -208,7 +231,13 @@ Future<LoopResult> runToolLoop({
       try {
         out = await runTool(name, input);
       } catch (e) {
-        out = jsonEncode({'ok': false, 'error': 'Tool failed'});
+        var why = '$e'.replaceFirst(RegExp(r'^\w*Exception:?\s*'), '');
+        if (why.length > 160) why = why.substring(0, 160);
+        out = jsonEncode({
+          'ok': false,
+          'error': why.isEmpty ? 'Tool failed' : why,
+          'note': 'Explain this simply to the rider and offer the next step.',
+        });
         isError = true;
       }
       results.add({
@@ -218,8 +247,42 @@ Future<LoopResult> runToolLoop({
         if (isError) 'is_error': true,
       });
     }
+    if (i == maxIterations - 1) {
+      // One call left: tell the model to stop looking things up and talk.
+      results.add({
+        'type': 'text',
+        'text':
+            '(Answer the rider now in plain spoken words using what you '
+            'have. Do not call any more tools.)',
+      });
+    }
     convo.add({'role': 'user', 'content': results});
   }
-  // Unreachable in practice: the last call has tools switched off.
-  return LoopResult('', calls, maxIterations);
+  // The model kept asking for tools. Use anything it said along the way,
+  // else one last call that must answer in words.
+  if (spoken.isNotEmpty) return LoopResult(spoken.last, calls, maxIterations);
+  final last = convo.last;
+  if (last['role'] == 'user' && last['content'] is List) {
+    final c = [...(last['content'] as List)];
+    if (!c.any((b) => b is Map && b['type'] == 'text')) {
+      c.add({
+        'type': 'text',
+        'text': '(Answer the rider now in plain spoken words. No tools.)',
+      });
+      convo[convo.length - 1] = {'role': 'user', 'content': c};
+    }
+  }
+  final fin = await post({
+    'model': model,
+    'max_tokens': maxTokens,
+    'system': system,
+    'messages': convo,
+    if (tools.isNotEmpty) 'tools': tools,
+    if (tools.isNotEmpty) 'tool_choice': {'type': 'none'},
+  });
+  final t = responseText(fin).trim();
+  if (t.isNotEmpty) return LoopResult(t, calls, maxIterations + 1);
+  throw LlmException(
+    'no text after tools ${calls.join(',')} stop=${fin['stop_reason']}',
+  );
 }

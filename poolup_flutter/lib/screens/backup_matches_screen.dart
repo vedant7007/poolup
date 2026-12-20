@@ -64,7 +64,7 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _error = 'Couldn\'t find backup commuters.';
+        _error = tr('mq_err_backup', ref.read(langProvider));
       });
     }
   }
@@ -92,12 +92,12 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                       ),
                       const SizedBox(height: Gap.s16),
                       Text(
-                        'Finding backup commuters',
+                        ref.t('mq_finding_backup'),
                         style: AppText.headline(context).copyWith(color: M.ink),
                       ),
                       const SizedBox(height: Gap.s4),
                       Text(
-                        'Checking nearby verified riders on your route',
+                        ref.t('mq_checking_nearby'),
                         textAlign: TextAlign.center,
                         style:
                             AppText.body(context).copyWith(color: M.secondary),
@@ -109,10 +109,10 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
             : _error != null
                 ? ErrorStateView(title: _error!, onRetry: _initSearch)
                 : _result == null
-                    ? const EmptyStateView(
+                    ? EmptyStateView(
                         icon: Icons.search_rounded,
-                        title: 'No backup commuters found',
-                        subtitle: 'We\'ll notify your crew.',
+                        title: ref.t('mq_no_backup'),
+                        subtitle: ref.t('mq_will_notify_crew'),
                       )
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(
@@ -137,13 +137,13 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Reliability ${_result!.reliabilityDelta}',
+                                        ref.t('mq_reliability', {'n': _result!.reliabilityDelta}),
                                         style: AppText.headline(context)
                                             .copyWith(color: M.danger),
                                       ),
                                       const SizedBox(height: Gap.s4),
                                       Text(
-                                        '${_result!.reason} New score: ${_result!.newReliability}/100.',
+                                        '${_result!.reason} ${ref.t('mq_new_score', {'n': _result!.newReliability})}',
                                         style: AppText.body(context)
                                             .copyWith(color: M.ink),
                                       ),
@@ -154,7 +154,16 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                             ),
                           ),
                           const SizedBox(height: Gap.s24),
-                          const SectionHeader('Suggested backup commuters'),
+                          SectionHeader(ref.t('mq_suggested_backup')),
+                          if (_result!.matches.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Gap.s12),
+                              child: Text(
+                                ref.t('mq_will_notify_crew'),
+                                style: AppText.body(context)
+                                    .copyWith(color: M.secondary),
+                              ),
+                            ),
                           for (final (i, m) in _result!.matches.indexed)
                             Padding(
                               padding: const EdgeInsets.only(bottom: Gap.s12),
@@ -162,7 +171,7 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                             ),
                           const SizedBox(height: Gap.s12),
                           SecondaryButton(
-                            label: 'Back to home',
+                            label: ref.t('mq_back_home'),
                             onPressed: () => context.go('/home'),
                           ),
                         ],
@@ -190,7 +199,11 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${m.score}% match · ${m.rider.reliability} reliability · ±${m.timeDiffMin} min',
+                  ref.t('mq_match_line', {
+                    'score': m.score,
+                    'rel': m.rider.reliability,
+                    'min': m.timeDiffMin,
+                  }),
                   style: AppText.caption(context),
                 ),
               ],
@@ -200,18 +213,20 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
           SizedBox(
             width: 116,
             child: notified
-                ? const SecondaryButton(
-                    label: 'Notified',
+                ? SecondaryButton(
+                    label: ref.t('mq_notified'),
                     icon: Icons.check_rounded,
                     onPressed: null,
                   )
                 : PrimaryButton(
-                    label: 'Notify',
+                    label: ref.t('mq_notify'),
                     onPressed: () {
                       setState(() => _notifiedIds.add(m.plan.id));
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Notified crew and ${m.rider.name}'),
+                          content: Text(
+                            ref.t('mq_notified_crew', {'name': m.rider.name}),
+                          ),
                         ),
                       );
                     },

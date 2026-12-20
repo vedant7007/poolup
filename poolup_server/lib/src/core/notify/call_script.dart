@@ -99,8 +99,12 @@ class CallScript {
   }
 
   static const mediaOnly =
-      'I can read text messages and shared locations. Please type your '
-      'question or share your location.';
+      'I can read text, voice notes and shared locations. Please type or '
+      'speak your question, or share your location.';
+
+  static const voiceNotHeard =
+      'Sorry, I could not hear that voice note clearly. Please say it '
+      'again a little slowly, or type it.';
 
   static const locationOnly = 'Here is my location';
 

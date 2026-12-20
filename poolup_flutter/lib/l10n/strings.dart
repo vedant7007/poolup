@@ -295,7 +295,7 @@ const Map<String, Map<AppLang, String>> _s = {
   'days_caps': {_en: 'DAYS', _te: 'రోజులు', _hi: 'दिन'},
 
   // ── split / UPI ──
-  'err_split': {_en: "Couldn't load fare split.", _te: 'ఛార్జీ విభజన లోడ్ కాలేదు.', _hi: 'किराया बँटवारा लोड नहीं हुआ।'},
+  'err_split': {_en: "Couldn't load the fuel split.", _te: 'ఇంధన ఖర్చు విభజన లోడ్ కాలేదు.', _hi: 'ईंधन खर्च का बँटवारा लोड नहीं हुआ।'},
   'scan_upi': {_en: 'Scan with any UPI app', _te: 'ఏదైనా UPI యాప్‌తో స్కాన్ చేయండి', _hi: 'किसी भी UPI ऐप से स्कैन करें'},
   'amount_to': {_en: '₹{amount} to {name}', _te: '{name}కి ₹{amount}', _hi: '{name} को ₹{amount}'},
   'driver': {_en: 'Driver', _te: 'డ్రైవర్', _hi: 'ड्राइवर'},
@@ -314,7 +314,7 @@ const Map<String, Map<AppLang, String>> _s = {
   'dispute_hint': {_en: 'Add details for the driver...', _te: 'డ్రైవర్ కోసం వివరాలు రాయండి...', _hi: 'ड्राइवर के लिए जानकारी लिखें...'},
   'submit_dispute': {_en: 'Submit dispute', _te: 'వివాదం సమర్పించండి', _hi: 'शिकायत भेजें'},
   'dispute_submitted': {_en: 'Dispute submitted.', _te: 'వివాదం సమర్పించాం.', _hi: 'शिकायत भेज दी गई।'},
-  'fare_split': {_en: 'Fare split', _te: 'ఛార్జీ విభజన', _hi: 'किराया बँटवारा'},
+  'fare_split': {_en: 'Fuel split', _te: 'ఇంధన ఖర్చు విభజన', _hi: 'ईंधन खर्च बँटवारा'},
   'all_payments': {_en: 'All Payments', _te: 'అన్ని చెల్లింపులు', _hi: 'सभी पेमेंट्स'},
   'split_not_found': {_en: 'Split not found', _te: 'విభజన దొరకలేదు', _hi: 'बँटवारा नहीं मिला'},
   'all_settled': {_en: "You're all settled up ✓", _te: 'మీ లెక్కలన్నీ సరిపోయాయి ✓', _hi: 'आपका सब हिसाब साफ़ ✓'},

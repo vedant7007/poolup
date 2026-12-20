@@ -190,6 +190,48 @@ class TwilioClient {
     }, 'call');
   }
 
+  /// Downloads an inbound media file (a WhatsApp voice note). Twilio
+  /// answers with a redirect to a signed storage URL, which must be
+  /// fetched without our credentials. Returns null on any failure.
+  Future<List<int>?> downloadMedia(String url, {int maxBytes = 3000000}) async {
+    if (config.accountSid == null || config.authToken == null) return null;
+    final auth = base64Encode(
+      utf8.encode('${config.accountSid}:${config.authToken}'),
+    );
+    final owned = _http == null;
+    final client = _http ?? http.Client();
+    try {
+      var uri = Uri.parse(url);
+      for (var hop = 0; hop < 4; hop++) {
+        final req = http.Request('GET', uri)..followRedirects = false;
+        if (uri.host.endsWith('twilio.com')) {
+          req.headers['Authorization'] = 'Basic $auth';
+        }
+        final res = await http.Response.fromStream(
+          await client.send(req).timeout(timeout),
+        );
+        if (res.statusCode >= 300 && res.statusCode < 400) {
+          final loc = res.headers['location'];
+          if (loc == null) return null;
+          uri = uri.resolve(loc);
+          continue;
+        }
+        if (res.statusCode != 200) {
+          _log('media download failed: ${res.statusCode}');
+          return null;
+        }
+        if (res.bodyBytes.length > maxBytes) return null;
+        return res.bodyBytes;
+      }
+      return null;
+    } catch (e) {
+      _log('media download failed: $e');
+      return null;
+    } finally {
+      if (owned) client.close();
+    }
+  }
+
   Future<bool> _post(String path, Map<String, String> form, String what) async {
     final url = Uri.parse(
       '$apiBase/Accounts/${config.accountSid}/$path',

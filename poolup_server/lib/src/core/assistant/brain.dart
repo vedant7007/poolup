@@ -181,6 +181,21 @@ class AssistantBrain {
     } catch (e) {
       onError?.call(e);
     }
+    // Safety net: a plain conversational reply with no tools, so the
+    // rider still hears a real answer instead of a canned line.
+    try {
+      final res = await post({
+        'model': model,
+        'max_tokens': LlmConfig.maxTokens,
+        'system': system,
+        'messages': buildMessages(history, userText),
+      });
+      final t = Prompt.clean(responseText(res));
+      if (t.isNotEmpty) return t;
+      onError?.call('plain retry empty: stop=${res['stop_reason']}');
+    } catch (e) {
+      onError?.call('plain retry failed: $e');
+    }
     return fallback();
   }
 

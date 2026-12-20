@@ -109,8 +109,14 @@ class VoiceIO {
     return _available!;
   }
 
+  // The device recogniser (Chrome / Android) shows words live as the
+  // rider speaks and respects the chosen language, so it comes first.
+  // Server transcription is the fallback where the device has none.
   bool get _useRecorder =>
-      _cloudListen != null && _cloudListenOk != false && _cloudSpeakOk != false;
+      !_sttAvailable &&
+      _cloudListen != null &&
+      _cloudListenOk != false &&
+      _cloudSpeakOk != false;
 
   /// Listens once in [lang] (en, hi, te). [onText] gets partial and final
   /// text; [onDone] fires exactly once when listening ends, with the last

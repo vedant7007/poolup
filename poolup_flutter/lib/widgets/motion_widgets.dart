@@ -1,9 +1,11 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/glyphs.dart';
 import '../models/models.dart' as m;
 import '../theme/app_theme.dart';
+import '../l10n/locale_provider.dart';
 
 class AnimatedIntCounter extends StatelessWidget {
   final int value;
@@ -320,7 +322,9 @@ class _BadgeUnlockDialogState extends State<BadgeUnlockDialog> {
                 const SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Awesome!'),
+                  child: Text(
+                    tr('mq_awesome', ProviderScope.containerOf(context).read(langProvider)),
+                  ),
                 ),
               ],
             ),

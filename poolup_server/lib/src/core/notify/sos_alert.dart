@@ -52,11 +52,15 @@ class SosAlert {
     required double lat,
     required double lng,
     String? shareToken,
+    String? rideDetails,
   }) {
     final b = StringBuffer()
-      ..write('PoolUp SOS: $riderName pressed SOS during a car pool trip ')
-      ..write('and may need help. ')
+      ..write('PoolUp SOS: $riderName reported an emergency and may need ')
+      ..write('help. ')
       ..write('Location: ${mapsLink(lat, lng)} ');
+    if (rideDetails != null && rideDetails.isNotEmpty) {
+      b.write('Ride: $rideDetails. ');
+    }
     if (shareToken != null && shareToken.isNotEmpty) {
       b.write('Live trip: ${shareLink(shareToken)} ');
     }
@@ -102,9 +106,11 @@ class SosAlert {
     required double lat,
     required double lng,
     String? shareToken,
+    String? rideDetails,
   }) async {
     if (contacts.isEmpty || !client.config.hasAccount) return const [];
     final text = message(
+      rideDetails: rideDetails,
       riderName: rider.name,
       riderPhone: rider.phone,
       lat: lat,

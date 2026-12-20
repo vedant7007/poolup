@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -155,6 +156,9 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
   }
 
   Future<void> _startConversation() async {
+    // The person may have allowed the mic in settings since the last try:
+    // a tap on the orb asks again instead of staying blocked for good.
+    if (_micBlocked && _micAvailable == true) _micBlocked = false;
     if (!_canListen) {
       setState(() => _hint = _micBlocked ? 'k_mic_blocked' : 'k_no_mic');
       _inputFocus.requestFocus();
@@ -504,6 +508,26 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(ref.t('k_title'), style: AppText.headline(context)),
         actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gap.s4),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: M.danger,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(Gap.minTap, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+              onPressed: () {
+                HapticFeedback.heavyImpact();
+                _send('SOS. I am in danger, I need help now.');
+              },
+              icon: const Icon(Icons.sos_rounded, size: 20),
+              label: const Text(
+                'SOS',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: ref.t(_muted ? 'k_unmute' : 'k_mute'),
             constraints: const BoxConstraints(
@@ -641,11 +665,14 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
                   if (_phase == VoicePhase.listening && _live.isNotEmpty) ...[
                     const SizedBox(height: Gap.s8),
                     Text(
-                      _live,
+                      '"$_live"',
                       textAlign: TextAlign.center,
-                      maxLines: 3,
+                      maxLines: 4,
                       overflow: TextOverflow.ellipsis,
-                      style: bigText.copyWith(color: M.textSecondary),
+                      style: bigText.copyWith(
+                        color: M.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                   if (active)

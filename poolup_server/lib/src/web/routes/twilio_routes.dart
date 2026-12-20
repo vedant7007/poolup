@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:serverpod/serverpod.dart';
 
 import '../../core/assistant/brain.dart';
+import '../../core/assistant/speech.dart';
 import '../../core/notify/call_script.dart';
 import '../../core/notify/twilio_client.dart';
 import '../../core/notify/twiml.dart';
@@ -79,8 +81,21 @@ abstract class _TwilioRoute extends Route {
   static Future<Rider?> riderByPhone(Session session, String? from) async {
     final p = Phones.last10(from);
     if (p == null) return null;
-    return Rider.db.findFirstRow(session, where: (t) => t.phone.equals(p));
+    final own = await Rider.db.findFirstRow(
+      session,
+      where: (t) => t.phone.equals(p),
+    );
+    if (own != null) return own;
+    // Team phones used for live demos speak as the demo rider Ravi.
+    if (!demoPhones.contains(p)) return null;
+    return Rider.db.findFirstRow(
+      session,
+      where: (t) => t.phone.equals(demoRiderPhone),
+    );
   }
+
+  static const demoRiderPhone = '9000000001';
+  static const demoPhones = {'8897749889', '8008154808', '9392380501'};
 
   /// Runs the shared assistant in its own session so it can outlive this
   /// request (slow answers are delivered later).
@@ -141,6 +156,29 @@ class TwilioWhatsAppRoute extends _TwilioRoute {
     final hasLocation =
         lat != null && lng != null && lat.abs() <= 90 && lng.abs() <= 180;
     var text = (params['Body'] ?? '').trim();
+    var heardVoice = false;
+    final mediaType = (params['MediaContentType0'] ?? '').toLowerCase();
+    final mediaUrl = params['MediaUrl0'];
+    if (text.isEmpty && mediaUrl != null && mediaType.startsWith('audio')) {
+      // A voice note: download it from Twilio and turn it into text.
+      final audio = await TwilioClient(
+        TwilioConfig.fromPasswords(session.passwords),
+        log: (m) => stdout.writeln('[whatsapp] $m'),
+      ).downloadMedia(mediaUrl);
+      if (audio != null && audio.isNotEmpty) {
+        final heard = await GnaniSpeech.listen(
+          session,
+          audioBase64: base64Encode(audio),
+          mimeType: mediaType,
+          language: 'auto',
+        );
+        text = heard.trim();
+        heardVoice = text.isNotEmpty;
+      }
+      if (text.isEmpty) {
+        return xml((Twiml()..message(CallScript.voiceNotHeard)).build());
+      }
+    }
     if (text.isEmpty && hasLocation) text = CallScript.locationOnly;
     if (text.isEmpty) {
       return xml((Twiml()..message(CallScript.mediaOnly)).build());
@@ -179,7 +217,8 @@ class TwilioWhatsAppRoute extends _TwilioRoute {
       );
       return xml((Twiml()..message(CallScript.oneMoment(lang))).build());
     }
-    final out = reply?.text.trim() ?? '';
+    var out = reply?.text.trim() ?? '';
+    if (heardVoice && out.isNotEmpty) out = 'Heard: "$text"\n\n$out';
     return xml(
       (Twiml()..message(
             out.isEmpty

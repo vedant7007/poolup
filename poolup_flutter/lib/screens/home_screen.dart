@@ -504,7 +504,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${line.stations.first} to ${_short(line.stations.last)}',
+                    ref.t('mq_route', {
+                      'from': line.stations.first,
+                      'to': _short(line.stations.last),
+                    }),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.headline(context),

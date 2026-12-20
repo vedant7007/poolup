@@ -157,7 +157,7 @@ void main() {
         lng: 78.3489,
         shareToken: 'abc123',
       );
-      expect(m, startsWith('PoolUp SOS: Lakshmi Rao pressed SOS'));
+      expect(m, startsWith('PoolUp SOS: Lakshmi Rao reported an emergency'));
       expect(m, contains('https://maps.google.com/?q=17.440100,78.348900'));
       expect(
         m,

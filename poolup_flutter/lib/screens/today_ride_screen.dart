@@ -276,8 +276,14 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
         '/ride/$_rideId/done',
         extra:
             summaries.where((x) => x.split == null).firstOrNull ??
-            summaries.first,
+            summaries.firstOrNull,
       );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_t('mq_err_complete'))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -876,12 +882,21 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 label: ref.t('b_simulate_completion'),
                 icon: Icons.flag_rounded,
                 onPressed: () async {
-                  final summaries = await ref
-                      .read(repoProvider)
-                      .completeRide(_rideId, 2, 0, 0.5);
-                  ref.invalidate(dashboardProvider);
-                  if (!context.mounted) return;
-                  context.go('/ride/$_rideId/done', extra: summaries.first);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final failed = _t('mq_err_complete');
+                  try {
+                    final summaries = await ref
+                        .read(repoProvider)
+                        .completeRide(_rideId, 2, 0, 0.5);
+                    ref.invalidate(dashboardProvider);
+                    if (!context.mounted) return;
+                    context.go(
+                      '/ride/$_rideId/done',
+                      extra: summaries.firstOrNull,
+                    );
+                  } catch (_) {
+                    messenger.showSnackBar(SnackBar(content: Text(failed)));
+                  }
                 },
               ),
             ],

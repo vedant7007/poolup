@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../../theme/app_theme.dart';
+import '../../l10n/locale_provider.dart';
 
 /// Map base style. Satellite is the default and the most "real" look.
 enum RideMapStyle { satellite, streets }
@@ -400,7 +402,7 @@ class _RideMapState extends State<RideMap> with TickerProviderStateMixin {
                   const SizedBox(height: 8),
                   _GlassButton(
                     icon: Icons.my_location_rounded,
-                    tooltip: 'Recenter',
+                    tooltip: tr('mq_recenter', ProviderScope.containerOf(context).read(langProvider)),
                     onTap: _recenter,
                   ),
                 ],
