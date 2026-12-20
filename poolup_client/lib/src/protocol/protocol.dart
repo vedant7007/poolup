@@ -31,6 +31,8 @@ import 'package:poolup_client/src/protocol/rider_badge.dart' as _iv480llx;
 import 'package:poolup_client/src/protocol/scheduled_trip.dart' as _i62b4vr3;
 import 'package:poolup_client/src/protocol/split.dart' as _i593yfo8;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'assistant_message.dart' as _ifhlu51x;
+import 'assistant_reply.dart' as _iomb4prw;
 import 'badge.dart' as _i55tj3uz;
 import 'city_impact.dart' as _i4jng5j8;
 import 'commute_plan.dart' as _inzpjabo;
@@ -77,6 +79,8 @@ import 'trip_safety.dart' as _ijyzq6lb;
 import 'trip_share.dart' as _i7nlz6n7;
 import 'vehicle_type.dart' as _ipxcwtjv;
 import 'voice_prompt.dart' as _ifzfmkb5;
+export 'assistant_message.dart';
+export 'assistant_reply.dart';
 export 'badge.dart';
 export 'city_impact.dart';
 export 'commute_plan.dart';
@@ -138,6 +142,8 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_ifhlu51x.AssistantMessage>,
+          _isc.getType<_iomb4prw.AssistantReply>,
           _isc.getType<_i55tj3uz.Badge>,
           _isc.getType<_i4jng5j8.CityImpact>,
           _isc.getType<_inzpjabo.CommutePlan>,
@@ -184,6 +190,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i7nlz6n7.TripShare>,
           _isc.getType<_ipxcwtjv.VehicleType>,
           _isc.getType<_ifzfmkb5.VoicePrompt>,
+          _isc.getType<_ifhlu51x.AssistantMessage?>,
+          _isc.getType<_iomb4prw.AssistantReply?>,
           _isc.getType<_i55tj3uz.Badge?>,
           _isc.getType<_i4jng5j8.CityImpact?>,
           _isc.getType<_inzpjabo.CommutePlan?>,
@@ -239,6 +247,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_i34bvq9q.TripRequest>>,
           _isc.getType<List<_ix4iatm0.EmergencyContact>>,
           _isc.getType<List<_iwv4gkec.Helpline>>,
+          _isc.getType<List<String>?>,
           _isc.getType<Map<String, double>>,
           _isc.getType<List<_ia2uuooz.Org>>,
           _isc.getType<List<_iicwvbtt.JoinRequest>>,
@@ -262,6 +271,8 @@ class Protocol extends _isc.SerializationManager
         ],
         modules: const [],
         classNames: const [
+          'AssistantMessage',
+          'AssistantReply',
           'Badge',
           'CityImpact',
           'CommutePlan',
@@ -335,6 +346,12 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _ifhlu51x.AssistantMessage) {
+      return _ifhlu51x.AssistantMessage.fromJson(data) as T;
+    }
+    if (t == _iomb4prw.AssistantReply) {
+      return _iomb4prw.AssistantReply.fromJson(data) as T;
+    }
     if (t == _i55tj3uz.Badge) {
       return _i55tj3uz.Badge.fromJson(data) as T;
     }
@@ -472,6 +489,14 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _ifzfmkb5.VoicePrompt) {
       return _ifzfmkb5.VoicePrompt.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_ifhlu51x.AssistantMessage?>()) {
+      return (data != null ? _ifhlu51x.AssistantMessage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iomb4prw.AssistantReply?>()) {
+      return (data != null ? _iomb4prw.AssistantReply.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i55tj3uz.Badge?>()) {
       return (data != null ? _i55tj3uz.Badge.fromJson(data) : null) as T;
@@ -663,6 +688,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == _isc.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == Map<String, double>) {
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<double>(v)),
@@ -778,6 +809,8 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ifhlu51x.AssistantMessage => 'AssistantMessage',
+      _iomb4prw.AssistantReply => 'AssistantReply',
       _i55tj3uz.Badge => 'Badge',
       _i4jng5j8.CityImpact => 'CityImpact',
       _inzpjabo.CommutePlan => 'CommutePlan',
@@ -838,6 +871,10 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _ifhlu51x.AssistantMessage():
+        return 'AssistantMessage';
+      case _iomb4prw.AssistantReply():
+        return 'AssistantReply';
       case _i55tj3uz.Badge():
         return 'Badge';
       case _i4jng5j8.CityImpact():
@@ -939,6 +976,12 @@ class Protocol extends _isc.SerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'AssistantMessage') {
+      return deserialize<_ifhlu51x.AssistantMessage>(data['data']);
+    }
+    if (dataClassName == 'AssistantReply') {
+      return deserialize<_iomb4prw.AssistantReply>(data['data']);
     }
     if (dataClassName == 'Badge') {
       return deserialize<_i55tj3uz.Badge>(data['data']);

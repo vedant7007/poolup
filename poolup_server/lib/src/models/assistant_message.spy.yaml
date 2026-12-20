@@ -1,0 +1,14 @@
+### Conversation memory for the assistant, per rider and channel.
+class: AssistantMessage
+table: assistant_message
+fields:
+  riderId: int
+  ### app, whatsapp or phone.
+  channel: String
+  ### user or assistant.
+  role: String
+  text: String
+  createdAt: DateTime
+indexes:
+  assistant_message_rider_idx:
+    fields: riderId, channel, createdAt

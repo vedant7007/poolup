@@ -831,4 +831,27 @@ class ApiRepo implements Repo {
 
   @override
   Future<p.InviteInfo> invite(int riderId) => client.safety.invite(riderId);
+
+  @override
+  Future<p.AssistantReply> assistantChat(
+    int riderId,
+    String text,
+    String language, {
+    double? lat,
+    double? lng,
+  }) => client.assistant.chat(riderId, text, language, lat, lng);
+
+  @override
+  Future<void> assistantReset(int riderId) => client.assistant.reset(riderId);
+
+  @override
+  Future<String> assistantSpeak(String text, String language) =>
+      client.assistant.speak(text, language);
+
+  @override
+  Future<String> assistantListen(
+    String audioBase64,
+    String mimeType,
+    String language,
+  ) => client.assistant.listen(audioBase64, mimeType, language);
 }

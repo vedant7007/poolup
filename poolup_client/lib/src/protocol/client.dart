@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:poolup_client/src/protocol/assistant_reply.dart' as _i2x3mycy;
 import 'package:poolup_client/src/protocol/badge.dart' as _ig05wsoj;
 import 'package:poolup_client/src/protocol/city_impact.dart' as _i0x47m2z;
 import 'package:poolup_client/src/protocol/commute_plan.dart' as _i51d3sal;
@@ -72,6 +73,71 @@ class EndpointAdmin extends _isc.EndpointRef {
         'metrics',
         {},
       );
+}
+
+/// Conversational assistant for the app (voice and text).
+/// {@category Endpoint}
+class EndpointAssistant extends _isc.EndpointRef {
+  EndpointAssistant(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'assistant';
+
+  _ida.Future<_i2x3mycy.AssistantReply> chat(
+    int riderId,
+    String text,
+    String language,
+    double? lat,
+    double? lng,
+  ) => caller.callServerEndpoint<_i2x3mycy.AssistantReply>(
+    'assistant',
+    'chat',
+    {
+      'riderId': riderId,
+      'text': text,
+      'language': language,
+      'lat': lat,
+      'lng': lng,
+    },
+  );
+
+  /// Clears the app conversation (new chat).
+  _ida.Future<void> reset(int riderId) => caller.callServerEndpoint<void>(
+    'assistant',
+    'reset',
+    {'riderId': riderId},
+  );
+
+  /// Natural Indian-language voice for [text] (Gnani Timbre TTS).
+  /// Returns base64 WAV, or an empty string when unavailable so the app
+  /// falls back to the device voice.
+  _ida.Future<String> speak(
+    String text,
+    String language,
+  ) => caller.callServerEndpoint<String>(
+    'assistant',
+    'speak',
+    {
+      'text': text,
+      'language': language,
+    },
+  );
+
+  /// Transcribes a short recording (max 30 s) with Gnani Prisma STT.
+  /// Returns the transcript, or an empty string on failure.
+  _ida.Future<String> listen(
+    String audioBase64,
+    String mimeType,
+    String language,
+  ) => caller.callServerEndpoint<String>(
+    'assistant',
+    'listen',
+    {
+      'audioBase64': audioBase64,
+      'mimeType': mimeType,
+      'language': language,
+    },
+  );
 }
 
 /// Demo phone login, sign-up, org verification and profile edits.
@@ -1073,6 +1139,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointAdmin admin = EndpointAdmin(this);
 
+  late final EndpointAssistant assistant = EndpointAssistant(this);
+
   late final EndpointAuth auth = EndpointAuth(this);
 
   late final EndpointCrew crew = EndpointCrew(this);
@@ -1096,6 +1164,7 @@ class Client extends _isc.ServerpodClientShared {
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'admin': admin,
+    'assistant': assistant,
     'auth': auth,
     'crew': crew,
     'game': game,

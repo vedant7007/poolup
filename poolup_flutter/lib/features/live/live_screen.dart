@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:poolup_client/poolup_client.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/errors.dart';
 import '../../data/hyderabad_places.dart';
@@ -64,14 +66,18 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       try {
         drive = await repo.liveDriving(_me);
       } catch (_) {}
+      final hasVehicle = me.vehicle.name != 'none';
+      final drivingNow = hasVehicle && await _restoreDrivingNow();
       if (!mounted) return;
       setState(() {
         _view = cur;
         _drive = drive;
         _waiting = waiting;
-        _hasVehicle = me.vehicle.name != 'none';
+        _hasVehicle = hasVehicle;
+        _drivingNow = drivingNow;
       });
       _schedule();
+      _scheduleDriverPoll();
     } catch (e) {
       if (mounted) showError(e);
     }
@@ -148,19 +154,54 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     }
   }
 
+  String get _drivingKey => 'poolup_driving_now_until_$_me';
+
+  /// The server keeps "driving now" for an hour but has no getter for it,
+  /// so the expiry the server returned is kept on the device.
+  Future<bool> _restoreDrivingNow() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ms = prefs.getInt(_drivingKey);
+    if (ms == null) return false;
+    if (DateTime.fromMillisecondsSinceEpoch(ms).isAfter(DateTime.now())) {
+      return true;
+    }
+    await prefs.remove(_drivingKey);
+    return false;
+  }
+
+  Future<void> _saveDrivingNow(DateTime? until) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (until == null) {
+      await prefs.remove(_drivingKey);
+    } else {
+      await prefs.setInt(_drivingKey, until.millisecondsSinceEpoch);
+    }
+  }
+
+  void _scheduleDriverPoll() {
+    _driverPoll?.cancel();
+    if (_drivingNow) {
+      _driverPoll = Timer.periodic(
+        const Duration(seconds: 6),
+        (_) => _refreshWaiting(),
+      );
+    }
+  }
+
   /// Driver: "driving now" for 60 minutes shows riders waiting on any of
   /// the driver's routes, not only in the 30 minutes before departure.
   Future<void> _setDrivingNow(bool on) async {
+    HapticFeedback.selectionClick();
     setState(() => _drivingNow = on);
     try {
-      await ref.read(repoProvider).liveSetDrivingNow(_me, on);
-      _driverPoll?.cancel();
-      if (on) {
-        _driverPoll = Timer.periodic(
-          const Duration(seconds: 6),
-          (_) => _refreshWaiting(),
-        );
-      }
+      final profile = await ref.read(repoProvider).liveSetDrivingNow(_me, on);
+      await _saveDrivingNow(
+        on
+            ? (profile.drivingNowUntil?.toLocal() ??
+                  DateTime.now().add(const Duration(hours: 1)))
+            : null,
+      );
+      _scheduleDriverPoll();
       await _refreshWaiting();
     } catch (e) {
       if (mounted) setState(() => _drivingNow = !on);

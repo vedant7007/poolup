@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/back_home.dart';
 
 /// Core PoolUp components. Colours come from [PoolUpColors], sizes from [Gap],
 /// text from [AppText]. See lib/design/README.md.
@@ -122,10 +123,15 @@ class PrimaryButton extends StatelessWidget {
           opacity: enabled || loading ? 1 : 0.45,
           duration: Motion.fast,
           child: Container(
-            height: Gap.buttonHeight,
+            // Grows for a second line (long Telugu label, large text)
+            // instead of cutting the label off.
+            constraints: const BoxConstraints(minHeight: Gap.buttonHeight),
             width: double.infinity,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: Gap.s16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.s16,
+              vertical: Gap.s8,
+            ),
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(Gap.buttonRadius),
@@ -160,7 +166,8 @@ class _ButtonLabel extends StatelessWidget {
       Flexible(
         child: Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
+          textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
           style: AppText.headline(
             context,
@@ -202,10 +209,15 @@ class SecondaryButton extends StatelessWidget {
           opacity: onPressed != null ? 1 : 0.45,
           duration: Motion.fast,
           child: Container(
-            height: Gap.buttonHeight,
+            // Grows for a second line (long Telugu label, large text)
+            // instead of cutting the label off.
+            constraints: const BoxConstraints(minHeight: Gap.buttonHeight),
             width: double.infinity,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: Gap.s16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.s16,
+              vertical: Gap.s8,
+            ),
             decoration: BoxDecoration(
               color: _C.card,
               borderRadius: BorderRadius.circular(Gap.buttonRadius),
@@ -357,20 +369,28 @@ class StatusChip extends StatelessWidget {
         color: c.withAlpha(_C.isDark ? 0x26 : 0x1A),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: c),
-            const SizedBox(width: Gap.s4),
+      // One Text (icon as a WidgetSpan) so a long label, for example in
+      // Telugu or with large text on, ends in "..." inside the space it
+      // gets instead of painting over its neighbours.
+      child: Text.rich(
+        TextSpan(
+          children: [
+            if (icon != null)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Gap.s4),
+                  child: Icon(icon, size: 14, color: c),
+                ),
+              ),
+            TextSpan(text: label),
           ],
-          Text(
-            label,
-            style: AppText.caption(
-              context,
-            ).copyWith(color: c, fontWeight: FontWeight.w600),
-          ),
-        ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppText.caption(
+          context,
+        ).copyWith(color: c, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -482,7 +502,11 @@ class ListRow extends StatelessWidget {
         leading ??
         (icon == null
             ? null
-            : Icon(icon, size: 22, color: destructive ? _C.danger : _C.secondary));
+            : Icon(
+                icon,
+                size: 22,
+                color: destructive ? _C.danger : _C.secondary,
+              ));
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -564,6 +588,7 @@ class AppScaffold extends StatelessWidget {
       appBar: title == null
           ? null
           : AppBar(
+              leading: showBack == false ? null : backOrHome(context),
               title: Text(title!),
               actions: actions,
               automaticallyImplyLeading: showBack ?? true,

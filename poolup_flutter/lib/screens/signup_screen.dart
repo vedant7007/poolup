@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   final String? phone;
@@ -144,7 +145,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     const fieldGap = SizedBox(height: Gap.s12);
 
     return Scaffold(
-      appBar: AppBar(title: Text(ref.t('d_create_profile'))),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('d_create_profile'))),
       body: SafeArea(
         top: false,
         child: orgsAsync.when(

@@ -8,6 +8,7 @@ import '../../design/metro.dart';
 import '../../l10n/locale_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/state_views.dart';
 import 'schedule_format.dart';
 
 /// Scheduled pooling: one trip on one future day ("Sat 6 PM, Kompally to
@@ -168,9 +169,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         Text(ref.t('i_upcoming'), style: AppText.sectionLabel(context)),
         const SizedBox(height: Gap.s8),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.all(Gap.s24),
-            child: Center(child: CircularProgressIndicator()),
+          const Column(
+            children: [
+              SkeletonBox(height: 96),
+              SizedBox(height: Gap.s12),
+              SkeletonBox(height: 96),
+            ],
           )
         else if (_trips.isEmpty)
           AppCard(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:poolup_client/poolup_client.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,6 +32,7 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
   String? _trip;
   double _lat = 17.5406, _lng = 78.4867;
   bool _busy = false;
+  bool _locating = false;
 
   static final _defaultHelplines = [
     p.Helpline(label: 'National emergency', number: '112'),
@@ -86,6 +88,66 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
 
   Future<void> _call(String number) =>
       launchUrl(Uri(scheme: 'tel', path: number));
+
+  /// Best current position: a fresh GPS fix, else the last known one,
+  /// else the trip position we already have.
+  Future<(double, double)> _currentPosition() async {
+    try {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
+        return (_lat, _lng);
+      }
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 8),
+        ),
+      );
+      return (pos.latitude, pos.longitude);
+    } catch (_) {
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null) return (last.latitude, last.longitude);
+      } catch (_) {
+        // Not available on this platform.
+      }
+      return (_lat, _lng);
+    }
+  }
+
+  /// Opens WhatsApp with a Google Maps link to where the rider is now
+  /// (and the live trip link after an SOS). The rider picks who to send
+  /// it to; nothing is sent by itself.
+  Future<void> _sendLocationOnWhatsApp() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final (lat, lng) = await _currentPosition();
+      final map =
+          'https://maps.google.com/?q=${lat.toStringAsFixed(6)},${lng.toStringAsFixed(6)}';
+      final lines = [
+        _t(_sos == null ? 'l_wa_text' : 'l_wa_text_sos', {'map': map}),
+      ];
+      final token = _sos?.shareToken;
+      if (token != null && token.isNotEmpty) {
+        final url = '${shareBase(await serverUrl)}/share?token=$token';
+        lines.add(_t('l_wa_live_link', {'url': url}));
+      }
+      final uri = Uri.parse(
+        'https://wa.me/?text=${Uri.encodeComponent(lines.join('\n'))}',
+      );
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok) showError(Exception(), _t('l_wa_failed'));
+    } catch (e) {
+      showError(e, _t('l_wa_failed'));
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
 
   Future<void> _share() async {
     final trip = _trip;
@@ -199,6 +261,28 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
           AppCard(
             child: Text(ref.t('f_no_trip'), style: AppText.body(context)),
           ),
+        if (_sos != null) ...[
+          const SizedBox(height: Gap.s16),
+          _FamilyAlerted(
+            alerted: _sos!.alerted ?? const [],
+            hasContacts: _contacts.isNotEmpty,
+          ),
+        ],
+        const SizedBox(height: Gap.s24),
+        Text(ref.t('l_quick_help'), style: AppText.sectionLabel(context)),
+        const SizedBox(height: Gap.s8),
+        PrimaryButton(
+          label: ref.t('l_call_112'),
+          icon: Icons.call_rounded,
+          color: M.danger,
+          onPressed: () => _call('112'),
+        ),
+        const SizedBox(height: Gap.s12),
+        SecondaryButton(
+          label: _locating ? ref.t('l_locating') : ref.t('l_send_location_wa'),
+          icon: Icons.my_location_rounded,
+          onPressed: _locating ? null : _sendLocationOnWhatsApp,
+        ),
         const SizedBox(height: Gap.s24),
         Text(ref.t('f_helplines'), style: AppText.sectionLabel(context)),
         const SizedBox(height: Gap.s8),
@@ -263,6 +347,43 @@ class _SafetyScreenState extends ConsumerState<SafetyScreen> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// After an SOS: who was messaged automatically, or a nudge to use the
+/// WhatsApp button when nobody could be reached.
+class _FamilyAlerted extends ConsumerWidget {
+  const _FamilyAlerted({required this.alerted, required this.hasContacts});
+
+  final List<String> alerted;
+  final bool hasContacts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (alerted.isEmpty) {
+      if (!hasContacts) return const SizedBox.shrink();
+      return AppCard(
+        child: Text(
+          ref.t('l_family_not_alerted'),
+          style: AppText.body(context),
+        ),
+      );
+    }
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListRow(
+            title: ref.t('l_family_alerted'),
+            subtitle: ref.t('l_family_alerted_hint'),
+            icon: Icons.verified_user_outlined,
+          ),
+          for (final line in alerted)
+            ListRow(title: line, icon: Icons.check_rounded),
+        ],
+      ),
     );
   }
 }

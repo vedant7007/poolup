@@ -59,9 +59,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _snack(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
+  bool _savingWomenOnly = false;
+
   Future<void> _setWomenOnly(m.Rider rider, bool v) async {
-    await ref.read(repoProvider).updateProfile(rider.copyWith(womenOnly: v));
-    ref.invalidate(dashboardProvider);
+    if (_savingWomenOnly) return;
+    HapticFeedback.selectionClick();
+    setState(() => _savingWomenOnly = true);
+    try {
+      await ref.read(repoProvider).updateProfile(rider.copyWith(womenOnly: v));
+      ref.invalidate(dashboardProvider);
+    } catch (_) {
+      if (mounted) _snack(_t('m_save_failed'));
+    } finally {
+      if (mounted) setState(() => _savingWomenOnly = false);
+    }
   }
 
   Future<void> _verifyOrg(m.Rider rider) async {
@@ -107,7 +118,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
+        builder: (ctx, setModalState) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             Gap.screen,
             Gap.s24,
@@ -184,17 +195,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
 
     if (saved == true && mounted) {
-      await ref
-          .read(repoProvider)
-          .updateProfile(
-            rider.copyWith(
-              upiVpa: upiCtrl.text.trim(),
-              vehicle: vehicle,
-              womenOnly: womenOnly,
-            ),
-          );
-      ref.invalidate(dashboardProvider);
-      if (mounted) _snack(_t('d_settings_updated'));
+      try {
+        await ref
+            .read(repoProvider)
+            .updateProfile(
+              rider.copyWith(
+                upiVpa: upiCtrl.text.trim(),
+                vehicle: vehicle,
+                womenOnly: womenOnly,
+              ),
+            );
+        ref.invalidate(dashboardProvider);
+        if (mounted) _snack(_t('d_settings_updated'));
+      } catch (_) {
+        if (mounted) _snack(_t('m_save_failed'));
+      }
     }
   }
 
@@ -330,7 +345,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             Flexible(child: StatusChip(dash.tier)),
                             const Spacer(),
                             Text(
-                              ref.t('d_pts_progress', {'a': r.lifetimePoints, 'b': dash.nextTierAt}),
+                              ref.t('d_pts_progress', {
+                                'a': r.lifetimePoints,
+                                'b': dash.nextTierAt,
+                              }),
                               style: AppText.caption(context).copyWith(
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
@@ -486,7 +504,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(ref.t('d_refer_earn'), style: AppText.headline(context)),
+                      Text(
+                        ref.t('d_refer_earn'),
+                        style: AppText.headline(context),
+                      ),
                       const SizedBox(height: Gap.s4),
                       Text(
                         ref.t('d_refer_body'),
@@ -632,7 +653,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           value: r.womenOnly,
                           activeThumbColor: M.onPrimary,
                           activeTrackColor: M.primary,
-                          onChanged: (v) => _setWomenOnly(r, v),
+                          onChanged: _savingWomenOnly
+                              ? null
+                              : (v) => _setWomenOnly(r, v),
                         ),
                       ),
                       _SettingRow(
@@ -723,6 +746,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                      _SettingRow(
+                        icon: Icons.text_increase_rounded,
+                        title: ref.t('m_large_text'),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref
+                              .read(largeTextProvider.notifier)
+                              .set(!ref.read(largeTextProvider));
+                        },
+                        trailing: Switch(
+                          value: ref.watch(largeTextProvider),
+                          activeThumbColor: M.onPrimary,
+                          activeTrackColor: M.primary,
+                          onChanged: (v) {
+                            HapticFeedback.selectionClick();
+                            ref.read(largeTextProvider.notifier).set(v);
+                          },
                         ),
                       ),
                       _SettingRow(

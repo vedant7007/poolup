@@ -152,90 +152,100 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                   (items.where((r) => r.cost > balance).toList()
                         ..sort((a, b) => a.cost.compareTo(b.cost)))
                       .firstOrNull;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Gap.screen,
-                  Gap.s8,
-                  Gap.screen,
-                  Gap.s32,
-                ),
-                children: [
-                  Enter(
-                    child: AppCard(
-                      highlight: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ref.t('c_balance'),
-                            style: AppText.label(
-                              context,
-                            ).copyWith(color: M.secondary),
-                          ),
-                          const SizedBox(height: Gap.s8),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: AnimatedIntCounter(
-                              value: balance,
-                              style: AppText.heroNumber(
-                                size: 48,
-                                color: M.ink,
+              return RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(dashboardProvider);
+                  ref.invalidate(rewardsProvider);
+                  try {
+                    await ref.read(rewardsProvider.future);
+                  } catch (_) {}
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    Gap.screen,
+                    Gap.s8,
+                    Gap.screen,
+                    Gap.s32,
+                  ),
+                  children: [
+                    Enter(
+                      child: AppCard(
+                        highlight: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ref.t('c_balance'),
+                              style: AppText.label(
+                                context,
+                              ).copyWith(color: M.secondary),
+                            ),
+                            const SizedBox(height: Gap.s8),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: AnimatedIntCounter(
+                                value: balance,
+                                style: AppText.heroNumber(
+                                  size: 48,
+                                  color: M.ink,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: Gap.s16),
-                          Text(
-                            next == null
-                                ? ref.t('c_all_unlocked')
-                                : ref.t('c_more_to', {
-                                    'n': next.cost - balance,
-                                    'title': next.title,
-                                  }),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.caption(context),
-                          ),
-                          const SizedBox(height: Gap.s8),
-                          ProgressBar(
-                            value: next == null ? 1 : balance / next.cost,
-                          ),
-                        ],
+                            const SizedBox(height: Gap.s16),
+                            Text(
+                              next == null
+                                  ? ref.t('c_all_unlocked')
+                                  : ref.t('c_more_to', {
+                                      'n': next.cost - balance,
+                                      'title': next.title,
+                                    }),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption(context),
+                            ),
+                            const SizedBox(height: Gap.s8),
+                            ProgressBar(
+                              value: next == null ? 1 : balance / next.cost,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: Gap.s24),
-                  SectionHeader(ref.t('c_store')),
-                  const SizedBox(height: Gap.s4),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    itemCount: items.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: Gap.s12,
-                          mainAxisSpacing: Gap.s12,
-                          mainAxisExtent: 224,
-                        ),
-                    itemBuilder: (context, i) {
-                      final r = items[i];
-                      final canAfford = balance >= r.cost;
-                      return Enter(
-                        index: i + 1,
-                        child: _RewardCard(
-                          reward: r,
-                          canAfford: canAfford,
-                          needed: r.cost - balance,
-                          onRedeem: (canAfford && !_redeeming)
-                              ? () => _redeem(r, balance)
-                              : null,
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                    const SizedBox(height: Gap.s24),
+                    SectionHeader(ref.t('c_store')),
+                    const SizedBox(height: Gap.s4),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: items.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: Gap.s12,
+                            mainAxisSpacing: Gap.s12,
+                            mainAxisExtent: 224,
+                          ),
+                      itemBuilder: (context, i) {
+                        final r = items[i];
+                        final canAfford = balance >= r.cost;
+                        return Enter(
+                          index: i + 1,
+                          child: _RewardCard(
+                            reward: r,
+                            canAfford: canAfford,
+                            needed: r.cost - balance,
+                            onRedeem: (canAfford && !_redeeming)
+                                ? () => _redeem(r, balance)
+                                : null,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -299,7 +309,9 @@ class _RewardCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(Gap.s12),
               ),
               child: Text(
-                canAfford ? ref.t('c_redeem') : ref.t('c_need_more', {'n': needed}),
+                canAfford
+                    ? ref.t('c_redeem')
+                    : ref.t('c_need_more', {'n': needed}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.label(context).copyWith(

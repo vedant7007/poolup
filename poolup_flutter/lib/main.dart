@@ -66,6 +66,7 @@ class PoolUpApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final mode = ref.watch(themeModeProvider);
     final ready = ref.watch(sessionProvider.select((s) => s.initialized));
+    final largeText = ref.watch(largeTextProvider);
     final platform = MediaQuery.platformBrightnessOf(context);
     final dark =
         mode == ThemeMode.dark ||
@@ -84,12 +85,28 @@ class PoolUpApp extends ConsumerWidget {
       scaffoldMessengerKey: scaffoldMessengerKey,
       // Hold every screen until the saved session is read, so a deep link
       // (for example /#/live) never runs with no rider id.
-      builder: (context, child) => KeyedSubtree(
-        key: ValueKey(dark),
-        child: ready
-            ? (child ?? const SizedBox())
-            : const Center(child: CircularProgressIndicator()),
-      ),
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        // Large text: scale on top of the phone's own text size, capped so
+        // layouts stay usable.
+        final scaler = largeText
+            ? TextScaler.linear(
+                (mq.textScaler.scale(16) / 16 * LargeTextNotifier.factor).clamp(
+                  1.0,
+                  2.0,
+                ),
+              )
+            : mq.textScaler.clamp(maxScaleFactor: 2.0);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: scaler),
+          child: KeyedSubtree(
+            key: ValueKey(dark),
+            child: ready
+                ? (child ?? const SizedBox())
+                : const Center(child: CircularProgressIndicator()),
+          ),
+        );
+      },
     );
   }
 }

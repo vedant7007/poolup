@@ -1,0 +1,14 @@
+### One turn of the PoolUp conversational assistant (app, WhatsApp, phone).
+class: AssistantReply
+fields:
+  ### What to say or show, in the user's language, short and spoken-style.
+  text: String
+  ### Language actually used: en, hi or te.
+  language: String
+  ### Optional app action: open_live, open_sos, open_ride, open_schedule,
+  ### open_rewards, call, none.
+  action: String?
+  ### Argument for the action (route id, phone number...).
+  actionArg: String?
+  ### True when the assistant raised an SOS during this turn.
+  sosRaised: bool

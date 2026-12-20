@@ -30,23 +30,30 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  int _req = 0;
+
+  Future<void> _load({bool quiet = false}) async {
+    // Only the newest request may update the list, so tapping tabs fast
+    // never shows an older tab's ranks.
+    final req = ++_req;
+    if (!quiet) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final riderId = ref.read(sessionProvider).riderId ?? 1;
       final list = await ref
           .read(repoProvider)
           .leaderboard(_scope, riderId, weekly: _weekly);
-      if (!mounted) return;
+      if (!mounted || req != _req) return;
       setState(() {
         _entries = list;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || req != _req) return;
       setState(() {
         _loading = false;
         _error = tr('c_err_leaderboard', ref.read(langProvider));
@@ -93,7 +100,10 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     ),
                   ),
                   _Pill<bool>(
-                    options: [(true, ref.t('c_weekly')), (false, ref.t('c_all_time'))],
+                    options: [
+                      (true, ref.t('c_weekly')),
+                      (false, ref.t('c_all_time')),
+                    ],
                     value: _weekly,
                     onChanged: (v) {
                       setState(() => _weekly = v);
@@ -123,34 +133,39 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   ? ErrorStateView(title: _error!, onRetry: _load)
                   : entries.isEmpty
                   ? const _Empty()
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        Gap.screen,
-                        Gap.s16,
-                        Gap.screen,
-                        Gap.s32,
-                      ),
-                      children: [
-                        TourTarget(
-                          id: 'leaderboard',
-                          child: _Podium(
-                            top: entries.take(podiumCount).toList(),
-                            unit: unit,
-                          ),
+                  : RefreshIndicator(
+                      onRefresh: () => _load(quiet: true),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                          Gap.screen,
+                          Gap.s16,
+                          Gap.screen,
+                          Gap.s32,
                         ),
-                        const SizedBox(height: Gap.s24),
-                        for (final (i, e) in entries.skip(podiumCount).indexed)
-                          Enter(
-                            index: i,
-                            child: _RankTile(
-                              entry: e,
+                        children: [
+                          TourTarget(
+                            id: 'leaderboard',
+                            child: _Podium(
+                              top: entries.take(podiumCount).toList(),
                               unit: unit,
-                              onTap: _scope == 'orgs'
-                                  ? () => context.push('/org/${e.id}')
-                                  : null,
                             ),
                           ),
-                      ],
+                          const SizedBox(height: Gap.s24),
+                          for (final (i, e)
+                              in entries.skip(podiumCount).indexed)
+                            Enter(
+                              index: i,
+                              child: _RankTile(
+                                entry: e,
+                                unit: unit,
+                                onTap: _scope == 'orgs'
+                                    ? () => context.push('/org/${e.id}')
+                                    : null,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
             ),
             if (showStickyMe && !_loading && _error == null)

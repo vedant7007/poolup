@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/glyphs.dart';
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 
 /// Static placeholder block. No shimmer: nothing loops forever.
@@ -118,30 +120,30 @@ class EmptyStateView extends StatelessWidget {
   }
 }
 
-class ErrorStateView extends StatelessWidget {
-  final String title;
-  final String message;
+class ErrorStateView extends ConsumerWidget {
+  final String? title;
+  final String? message;
   final VoidCallback onRetry;
 
   const ErrorStateView({
     super.key,
-    this.title = 'Something went wrong',
-    this.message = 'Check your connection and try again.',
+    this.title,
+    this.message,
     required this.onRetry,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return _StateLayout(
       badge: _Badge(
         icon: Icons.wifi_off_rounded,
         fg: M.danger,
         bg: M.dangerSoft,
       ),
-      title: title,
-      message: message,
+      title: title ?? ref.t('m_err_title'),
+      message: message ?? ref.t('m_err_body'),
       action: SecondaryButton(
-        label: 'Try again',
+        label: ref.t('m_try_again'),
         icon: Icons.refresh_rounded,
         onPressed: onRetry,
       ),

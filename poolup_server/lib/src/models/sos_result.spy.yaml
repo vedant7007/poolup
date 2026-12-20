@@ -5,3 +5,6 @@ fields:
   contacts: List<EmergencyContact>
   helplines: List<Helpline>
   shareToken: String
+  ### Who was alerted automatically, one line per contact, e.g.
+  ### "Asha: SMS, WhatsApp, call". Empty when messaging is not set up.
+  alerted: List<String>?

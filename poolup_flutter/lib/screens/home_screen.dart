@@ -11,6 +11,7 @@ import '../design/metro.dart';
 import '../features/map/demo_route.dart';
 import '../features/map/ride_map.dart';
 import '../features/tour/tour_target.dart';
+import '../features/voice/voice_fab.dart';
 import '../features/voice/voice_reminder_card.dart';
 import '../l10n/locale_provider.dart';
 import '../models/models.dart';
@@ -112,20 +113,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           (_buildPointsAndQuests(context, dash), Gap.s12),
         ];
-        return AppScaffold(
-          onRefresh: () async {
-            ref.invalidate(dashboardProvider);
-            final c = dash.crew;
-            if (c != null) ref.invalidate(crewMembersProvider(c.id));
-            final r = dash.todayRide;
-            if (r != null) ref.invalidate(rideMembersProvider(r.id));
-          },
+        return Stack(
           children: [
-            for (final (i, (w, gap)) in sections.indexed)
-              Padding(
-                padding: EdgeInsets.only(top: gap),
-                child: Enter(index: i, child: w),
-              ),
+            AppScaffold(
+              onRefresh: () async {
+                ref.invalidate(dashboardProvider);
+                final c = dash.crew;
+                if (c != null) ref.invalidate(crewMembersProvider(c.id));
+                final r = dash.todayRide;
+                if (r != null) ref.invalidate(rideMembersProvider(r.id));
+                // Keep the spinner until fresh data is in.
+                try {
+                  await ref.read(dashboardProvider.future);
+                } catch (_) {}
+              },
+              children: [
+                for (final (i, (w, gap)) in sections.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: gap),
+                    child: Enter(index: i, child: w),
+                  ),
+                // Room so the voice button never covers the last card.
+                const SizedBox(height: 72),
+              ],
+            ),
+            const Positioned(
+              right: Gap.screen,
+              bottom: Gap.s16,
+              child: VoiceFab(),
+            ),
           ],
         );
       },
@@ -148,7 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   'greeting': _greeting(),
                   'name': firstName,
                 }),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.title(context),
               ),

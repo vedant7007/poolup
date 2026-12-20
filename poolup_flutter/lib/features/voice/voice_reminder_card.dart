@@ -55,6 +55,7 @@ class _VoiceReminderCardState extends ConsumerState<VoiceReminderCard> {
   Future<void> _play() async {
     final riderId = ref.read(sessionProvider).riderId;
     if (riderId == null) return;
+    _io.useRepo(ref.read(repoProvider));
     setState(() {
       _step = _CallStep.speaking;
       _heard = '';

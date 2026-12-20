@@ -12,6 +12,8 @@ import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
+import '../widgets/whatsapp.dart';
 
 class SplitUpiScreen extends ConsumerStatefulWidget {
   final int splitId;
@@ -246,8 +248,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(ref.t('f_fuel_share')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('f_fuel_share')),
         actions: [
           TextLink(ref.t('b_all_payments'), onTap: () => context.push('/payments')),
           const SizedBox(width: Gap.s8),
@@ -281,6 +282,9 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
     final people = s.participantCount ?? 2;
     final fuelCost = (total - toll).clamp(0.0, 9999.0);
     final payee = s.counterpartyName ?? 'Sai Teja';
+    // The driver opening their own receivable gets a reminder, not a
+    // "pay" button for money they are owed.
+    final isPayee = s.payeeId == ref.watch(sessionProvider).riderId;
     final route = ref.watch(myCrewProvider).value?.name ?? 'Kompally → CMRTC';
     final ends = route.split(RegExp(r'→|->'));
     String clip(String x) {
@@ -333,7 +337,23 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
               ),
             ),
             const SizedBox(height: Gap.s24),
-            if (s.status != SplitStatus.settled)
+            if (isPayee && s.status == SplitStatus.unpaid)
+              Enter(
+                index: 2,
+                child: PrimaryButton(
+                  onPressed: () => shareOnWhatsApp(
+                    _t('m_remind_msg', {
+                      'name': s.counterpartyName ?? _t('m_crewmate'),
+                      'amount': s.amount.toStringAsFixed(0),
+                      'ride': s.rideLabel ?? _t('m_your_ride'),
+                    }),
+                    fallbackMessage: _t('m_whatsapp_failed'),
+                  ),
+                  icon: Icons.chat_rounded,
+                  label: ref.t('m_whatsapp_remind'),
+                ),
+              ),
+            if (!isPayee && s.status != SplitStatus.settled)
               Enter(
                 index: 2,
                 child: PrimaryButton(
@@ -342,7 +362,7 @@ class _SplitUpiScreenState extends ConsumerState<SplitUpiScreen> {
                   label: ref.t('f_pay_upi_amt', {'amount': s.amount.round()}),
                 ),
               ),
-            if (s.status == SplitStatus.unpaid) ...[
+            if (!isPayee && s.status == SplitStatus.unpaid) ...[
               const SizedBox(height: Gap.s12),
               Enter(
                 index: 3,

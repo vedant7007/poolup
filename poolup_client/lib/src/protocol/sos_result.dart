@@ -24,6 +24,7 @@ abstract class SosResult
     required this.contacts,
     required this.helplines,
     required this.shareToken,
+    this.alerted,
   });
 
   factory SosResult({
@@ -31,6 +32,7 @@ abstract class SosResult
     required List<_ix4iatm0.EmergencyContact> contacts,
     required List<_iwv4gkec.Helpline> helplines,
     required String shareToken,
+    List<String>? alerted,
   }) = _SosResultImpl;
 
   factory SosResult.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -46,6 +48,11 @@ abstract class SosResult
         jsonSerialization['helplines'],
       ),
       shareToken: jsonSerialization['shareToken'] as String,
+      alerted: jsonSerialization['alerted'] == null
+          ? null
+          : _ipk7q09a.Protocol().deserialize<List<String>>(
+              jsonSerialization['alerted'],
+            ),
     );
   }
 
@@ -57,6 +64,10 @@ abstract class SosResult
 
   String shareToken;
 
+  /// Who was alerted automatically, one line per contact, e.g.
+  /// "Asha: SMS, WhatsApp, call". Empty when messaging is not set up.
+  List<String>? alerted;
+
   /// Returns a shallow copy of this [SosResult]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -65,6 +76,7 @@ abstract class SosResult
     List<_ix4iatm0.EmergencyContact>? contacts,
     List<_iwv4gkec.Helpline>? helplines,
     String? shareToken,
+    List<String>? alerted = const _isc.$UndefinedList<String>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -74,6 +86,7 @@ abstract class SosResult
       'contacts': contacts.toJson(valueToJson: (v) => v.toJson()),
       'helplines': helplines.toJson(valueToJson: (v) => v.toJson()),
       'shareToken': shareToken,
+      if (alerted != null) 'alerted': alerted?.toJson(),
     };
   }
 
@@ -85,6 +98,7 @@ abstract class SosResult
       'contacts': contacts.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'helplines': helplines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'shareToken': shareToken,
+      if (alerted != null) 'alerted': alerted?.toJson(),
     };
   }
 
@@ -100,11 +114,13 @@ class _SosResultImpl extends SosResult {
     required List<_ix4iatm0.EmergencyContact> contacts,
     required List<_iwv4gkec.Helpline> helplines,
     required String shareToken,
+    List<String>? alerted,
   }) : super._(
          event: event,
          contacts: contacts,
          helplines: helplines,
          shareToken: shareToken,
+         alerted: alerted,
        );
 
   /// Returns a shallow copy of this [SosResult]
@@ -116,6 +132,7 @@ class _SosResultImpl extends SosResult {
     List<_ix4iatm0.EmergencyContact>? contacts,
     List<_iwv4gkec.Helpline>? helplines,
     String? shareToken,
+    List<String>? alerted = const _isc.$UndefinedList<String>(),
   }) {
     return SosResult(
       event: event ?? this.event.copyWith(),
@@ -123,6 +140,9 @@ class _SosResultImpl extends SosResult {
       helplines:
           helplines ?? this.helplines.map((e0) => e0.copyWith()).toList(),
       shareToken: shareToken ?? this.shareToken,
+      alerted: alerted is _isc.UndefinedSentinel
+          ? this.alerted?.map((e0) => e0).toList()
+          : alerted,
     );
   }
 }

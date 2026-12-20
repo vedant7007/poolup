@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
 
 class MatchesScreen extends ConsumerStatefulWidget {
   final int planId;
@@ -104,8 +105,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(ref.t('e_best_matches')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('e_best_matches')),
         actions: [
           TextButton(
             onPressed: () => context.go('/crew/1'),

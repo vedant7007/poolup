@@ -384,24 +384,6 @@ class _StoryPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _carGlyph(Canvas canvas, Offset c, Color color) {
-    final p = Paint()..color = color;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: c + const Offset(0, 1), width: 13, height: 6),
-        const Radius.circular(2),
-      ),
-      p,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: c + const Offset(0, -3), width: 8, height: 5),
-        const Radius.circular(2),
-      ),
-      p,
-    );
-  }
-
   void _terminal(Canvas canvas, Offset c, bool lit, double t) {
     final r = RRect.fromRectAndRadius(
       Rect.fromCenter(center: c, width: 30, height: 30),

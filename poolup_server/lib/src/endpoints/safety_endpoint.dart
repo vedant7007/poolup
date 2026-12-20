@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:serverpod/serverpod.dart';
 
 import '../core/errors.dart';
+import '../core/notify/sos_alert.dart';
+import '../core/notify/twilio_client.dart';
 import '../core/safety.dart';
 import '../core/trips.dart';
 import '../generated/protocol.dart';
@@ -101,11 +106,22 @@ class SafetyEndpoint extends Endpoint {
       'SOS rider=$riderId trip=$tripKey at $lat,$lng',
       level: LogLevel.warning,
     );
+    final people = await contacts(session, riderId);
+    final alerted = await alertFamily(
+      session,
+      rider,
+      people,
+      s,
+      lat,
+      lng,
+      share.token,
+    );
     return SosResult(
       event: event,
-      contacts: await contacts(session, riderId),
+      contacts: people,
       helplines: Safety.helplinesFor(rider.gender),
       shareToken: share.token,
+      alerted: alerted,
     );
   }
 
@@ -212,6 +228,58 @@ class SafetyEndpoint extends Endpoint {
       firstRideFuelShareFree: true,
       joinedNames: [for (final j in joined) j.name.split(' ').first],
     );
+  }
+
+  /// SMS + WhatsApp to every contact and a voice call to the first one.
+  /// Waits at most [SosAlert.waitBudget] so the SOS answer is never held
+  /// up; slower sends finish in the background. Never throws.
+  Future<List<String>> alertFamily(
+    Session session,
+    Rider rider,
+    List<EmergencyContact> people,
+    TripSafety? safety,
+    double lat,
+    double lng,
+    String shareToken,
+  ) async {
+    if (people.isEmpty) return const [];
+    try {
+      final client = TwilioClient(
+        TwilioConfig.fromPasswords(session.passwords),
+        log: (m) => stdout.writeln('[sos] $m'),
+      );
+      if (!client.config.hasAccount) {
+        session.log('SOS: Twilio not configured, family not messaged');
+        return const [];
+      }
+      final (aLat, aLng) = safety == null
+          ? (lat, lng)
+          : SosAlert.bestPosition(lat, lng, safety);
+      final sending = SosAlert.send(
+        client,
+        rider: rider,
+        contacts: people,
+        lat: aLat,
+        lng: aLng,
+        shareToken: shareToken,
+      );
+      final done = await sending.timeout(
+        SosAlert.waitBudget,
+        onTimeout: () {
+          unawaited(
+            sending.then(
+              (r) => stdout.writeln('[sos] late alerts: ${r.join('; ')}'),
+            ),
+          );
+          return const ['Family alerts are being sent'];
+        },
+      );
+      session.log('SOS alerts: ${done.join('; ')}', level: LogLevel.warning);
+      return done;
+    } catch (e) {
+      session.log('SOS alerts failed: $e', level: LogLevel.error);
+      return const [];
+    }
   }
 
   Future<TripSafety> _safety(Session session, TripInfo trip) async {

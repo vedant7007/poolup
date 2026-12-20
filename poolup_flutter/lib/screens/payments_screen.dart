@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart' hide Split;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/errors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../design/metro.dart';
 import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/whatsapp.dart';
+import '../widgets/back_home.dart';
 
 class PaymentsScreen extends ConsumerStatefulWidget {
   const PaymentsScreen({super.key});
@@ -19,6 +23,30 @@ class PaymentsScreen extends ConsumerStatefulWidget {
 class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  final Set<int> _responding = {};
+
+  Future<void> _refresh() async {
+    ref.invalidate(mySplitsProvider);
+    ref.invalidate(myDisputesProvider);
+    try {
+      await Future.wait([
+        ref.read(mySplitsProvider.future),
+        ref.read(myDisputesProvider.future),
+      ]);
+    } catch (_) {}
+  }
+
+  /// Payee side: nudge a crewmate who has not paid yet.
+  void _remind(Split s) {
+    shareOnWhatsApp(
+      tr('m_remind_msg', ref.read(langProvider), {
+        'name': s.counterpartyName ?? tr('m_crewmate', ref.read(langProvider)),
+        'amount': s.amount.toStringAsFixed(0),
+        'ride': s.rideLabel ?? tr('m_your_ride', ref.read(langProvider)),
+      }),
+      fallbackMessage: tr('m_whatsapp_failed', ref.read(langProvider)),
+    );
+  }
 
   @override
   void initState() {
@@ -55,8 +83,17 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
         ],
       ),
     );
-    if (ok != true || !mounted) return;
-    await ref.read(repoProvider).respondDispute(d.id, accept, null);
+    if (ok != true || !mounted || _responding.contains(d.id)) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _responding.add(d.id));
+    try {
+      await ref.read(repoProvider).respondDispute(d.id, accept, null);
+    } catch (e) {
+      showError(e);
+      return;
+    } finally {
+      if (mounted) setState(() => _responding.remove(d.id));
+    }
     ref.invalidate(myDisputesProvider);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,9 +118,13 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
+        leading: backOrHome(context),
         title: Text(ref.t('payments')),
         bottom: TabBar(
           controller: _tabController,
+          // Telugu and Hindi labels are long: scroll instead of clipping.
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: [
             Tab(text: ref.t('e_to_pay')),
             Tab(text: ref.t('e_to_receive')),
@@ -127,7 +168,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                   subtitle: ref.t('e_nothing_receive_body'),
                 );
               }
-              return _buildSplitList(context, toReceive);
+              return _buildSplitList(context, toReceive, remind: true);
             },
           ),
           disputesAsync.when(
@@ -144,64 +185,71 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                   subtitle: ref.t('e_no_disputes_body'),
                 );
               }
-              return ListView.separated(
-                padding: _listPadding,
-                itemCount: disputes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
-                itemBuilder: (context, i) {
-                  final d = disputes[i];
-                  return Enter(
-                    index: i,
-                    child: AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${d.raisedByName ?? ref.t('e_rider')} · ${d.reason}',
-                                  style: AppText.headline(context),
-                                ),
-                              ),
-                              const SizedBox(width: Gap.s8),
-                              _disputeChip(ref, d.status),
-                            ],
-                          ),
-                          if (d.note != null) ...[
-                            const SizedBox(height: Gap.s4),
-                            Text(
-                              d.note!,
-                              style: AppText.body(
-                                context,
-                              ).copyWith(color: M.secondary),
-                            ),
-                          ],
-                          if (d.status == DisputeStatus.open) ...[
-                            const SizedBox(height: Gap.s16),
+              return RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: _listPadding,
+                  itemCount: disputes.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
+                  itemBuilder: (context, i) {
+                    final d = disputes[i];
+                    return Enter(
+                      index: i,
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Row(
                               children: [
                                 Expanded(
-                                  child: SecondaryButton(
-                                    label: ref.t('e_reject'),
-                                    onPressed: () => _respondDispute(d, false),
+                                  child: Text(
+                                    '${d.raisedByName ?? ref.t('e_rider')} · ${d.reason}',
+                                    style: AppText.headline(context),
                                   ),
                                 ),
-                                const SizedBox(width: Gap.s12),
-                                Expanded(
-                                  child: PrimaryButton(
-                                    label: ref.t('e_accept'),
-                                    onPressed: () => _respondDispute(d, true),
-                                  ),
-                                ),
+                                const SizedBox(width: Gap.s8),
+                                _disputeChip(ref, d.status),
                               ],
                             ),
+                            if (d.note != null) ...[
+                              const SizedBox(height: Gap.s4),
+                              Text(
+                                d.note!,
+                                style: AppText.body(
+                                  context,
+                                ).copyWith(color: M.secondary),
+                              ),
+                            ],
+                            if (d.status == DisputeStatus.open) ...[
+                              const SizedBox(height: Gap.s16),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: SecondaryButton(
+                                      label: ref.t('e_reject'),
+                                      onPressed: _responding.contains(d.id)
+                                          ? null
+                                          : () => _respondDispute(d, false),
+                                    ),
+                                  ),
+                                  const SizedBox(width: Gap.s12),
+                                  Expanded(
+                                    child: PrimaryButton(
+                                      label: ref.t('e_accept'),
+                                      loading: _responding.contains(d.id),
+                                      onPressed: () => _respondDispute(d, true),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               );
             },
           ),
@@ -210,60 +258,82 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
     );
   }
 
-  Widget _buildSplitList(BuildContext context, List<Split> splits) {
-    return ListView.separated(
-      padding: _listPadding,
-      itemCount: splits.length,
-      separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
-      itemBuilder: (context, i) {
-        final s = splits[i];
-        return Enter(
-          index: i,
-          child: AppCard(
-            onTap: () => context.push('/split/${s.id}'),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: M.raised,
-                    borderRadius: BorderRadius.circular(Gap.s12),
-                  ),
-                  child: Icon(
-                    Icons.receipt_long_rounded,
-                    size: 20,
-                    color: M.secondary,
-                  ),
-                ),
-                const SizedBox(width: Gap.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildSplitList(
+    BuildContext context,
+    List<Split> splits, {
+    bool remind = false,
+  }) {
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: _listPadding,
+        itemCount: splits.length,
+        separatorBuilder: (_, _) => const SizedBox(height: Gap.s12),
+        itemBuilder: (context, i) {
+          final s = splits[i];
+          return Enter(
+            index: i,
+            child: AppCard(
+              onTap: () => context.push('/split/${s.id}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        s.rideLabel ?? ref.t('e_ride_n', {'n': s.rideId}),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.headline(context),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: M.raised,
+                          borderRadius: BorderRadius.circular(Gap.s12),
+                        ),
+                        child: Icon(
+                          Icons.receipt_long_rounded,
+                          size: 20,
+                          color: M.secondary,
+                        ),
                       ),
-                      const SizedBox(height: Gap.s4),
-                      Text(
-                        '${s.counterpartyName ?? ref.t('e_commuter')} · ₹${s.amount.toStringAsFixed(0)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.caption(context),
+                      const SizedBox(width: Gap.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.rideLabel ?? ref.t('e_ride_n', {'n': s.rideId}),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.headline(context),
+                            ),
+                            const SizedBox(height: Gap.s4),
+                            Text(
+                              '${s.counterpartyName ?? ref.t('e_commuter')} · ₹${s.amount.toStringAsFixed(0)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption(context),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: Gap.s8),
+                      _splitChip(ref, s.status),
                     ],
                   ),
-                ),
-                const SizedBox(width: Gap.s8),
-                _splitChip(ref, s.status),
-              ],
+                  if (remind && s.status == SplitStatus.unpaid)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextLink(
+                        ref.t('m_whatsapp_remind'),
+                        icon: Icons.chat_rounded,
+                        onTap: () => _remind(s),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

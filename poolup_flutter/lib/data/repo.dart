@@ -151,6 +151,26 @@ abstract class Repo {
   Future<p.DriverCard> driverCard(int driverId);
   Future<p.InviteInfo> invite(int riderId);
 
+  // Conversational assistant (voice and text)
+  Future<p.AssistantReply> assistantChat(
+    int riderId,
+    String text,
+    String language, {
+    double? lat,
+    double? lng,
+  });
+  Future<void> assistantReset(int riderId);
+
+  /// Natural server voice for [text]: base64 WAV, or '' when unavailable.
+  Future<String> assistantSpeak(String text, String language);
+
+  /// Server transcription of a short recording, or '' on failure.
+  Future<String> assistantListen(
+    String audioBase64,
+    String mimeType,
+    String language,
+  );
+
   // Admin
   Future<Map<String, double>> adminMetrics();
 }
@@ -2060,4 +2080,105 @@ class MockRepo implements Repo {
     firstRideFuelShareFree: true,
     joinedNames: const ['Karthik'],
   );
+
+  @override
+  Future<p.AssistantReply> assistantChat(
+    int riderId,
+    String text,
+    String language, {
+    double? lat,
+    double? lng,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final t = text.toLowerCase();
+    final lang = const {'en', 'hi', 'te'}.contains(language) ? language : 'en';
+    String pick(String en, String hi, String te) =>
+        lang == 'hi' ? hi : (lang == 'te' ? te : en);
+    final danger = RegExp(
+      r'help|unsafe|not safe|danger|sos|bachao|madad|khatra|sahayam|ప్రమాదం|సహాయం|बचाओ|मदद|खतरा',
+    ).hasMatch(t);
+    if (danger) {
+      return p.AssistantReply(
+        text: pick(
+          'I am alerting your emergency contacts now. Stay where people can see you. You can call 112 right away.',
+          'मैं अभी आपके इमरजेंसी संपर्कों को सूचना दे रहा हूँ। भीड़ वाली जगह पर रहें। आप तुरंत 112 पर कॉल कर सकते हैं।',
+          'మీ అత్యవసర కాంటాక్ట్‌లకు ఇప్పుడే తెలియజేస్తున్నాను. జనం ఉన్న చోట ఉండండి. వెంటనే 112 కి కాల్ చేయవచ్చు.',
+        ),
+        language: lang,
+        action: 'open_sos',
+        sosRaised: true,
+      );
+    }
+    if (RegExp(r'miss|bus|now|abhi|ippudu|ఇప్పుడు|अभी').hasMatch(t)) {
+      return p.AssistantReply(
+        text: pick(
+          'No worries. I am finding a car going your way right now. Opening live pooling for you.',
+          'कोई बात नहीं। मैं अभी आपके रास्ते की गाड़ी ढूंढ रहा हूँ। लाइव पूलिंग खोल रहा हूँ।',
+          'పర్వాలేదు. మీ దారిలో వెళ్లే కారును ఇప్పుడే వెతుకుతున్నాను. లైవ్ పూలింగ్ తెరుస్తున్నాను.',
+        ),
+        language: lang,
+        action: 'open_live',
+        sosRaised: false,
+      );
+    }
+    if (RegExp(r'book|schedule|college|tomorrow|kal|repu|రేపు|कल').hasMatch(t)) {
+      return p.AssistantReply(
+        text: pick(
+          'Sure. I will set up that ride. Opening your schedule so you can check the time.',
+          'ठीक है। मैं वह राइड तय कर रहा हूँ। समय देखने के लिए शेड्यूल खोल रहा हूँ।',
+          'సరే. ఆ రైడ్ సెట్ చేస్తున్నాను. సమయం చూసుకోవడానికి షెడ్యూల్ తెరుస్తున్నాను.',
+        ),
+        language: lang,
+        action: 'open_schedule',
+        sosRaised: false,
+      );
+    }
+    if (RegExp(r'save|saving|bachat|money|paisa|డబ్బు|बचत').hasMatch(t)) {
+      final s = await impact(riderId);
+      return p.AssistantReply(
+        text: pick(
+          'You have saved ${s.moneySaved.round()} rupees across ${s.rides} rides. Well done.',
+          'आपने ${s.rides} राइड में ${s.moneySaved.round()} रुपये बचाए हैं। बहुत बढ़िया।',
+          'మీరు ${s.rides} రైడ్లలో ${s.moneySaved.round()} రూపాయలు ఆదా చేశారు. చాలా బాగుంది.',
+        ),
+        language: lang,
+        sosRaised: false,
+      );
+    }
+    if (RegExp(r'when|ride|kab|eppudu|ఎప్పుడు|कब').hasMatch(t)) {
+      return p.AssistantReply(
+        text: pick(
+          'Your next ride is tomorrow at 8:15 in the morning with Sai Teja. I will remind you before it.',
+          'आपकी अगली राइड कल सुबह 8:15 बजे साई तेजा के साथ है। मैं पहले याद दिला दूँगा।',
+          'మీ తదుపరి రైడ్ రేపు ఉదయం 8:15 కి సాయి తేజతో ఉంది. ముందే గుర్తు చేస్తాను.',
+        ),
+        language: lang,
+        sosRaised: false,
+      );
+    }
+    return p.AssistantReply(
+      text: pick(
+        'I can find you a ride now, book one for later, tell you when your ride is, or get help if you feel unsafe. What would you like?',
+        'मैं अभी राइड ढूंढ सकता हूँ, बाद की राइड बुक कर सकता हूँ, आपकी राइड का समय बता सकता हूँ, या असुरक्षित लगे तो मदद बुला सकता हूँ। क्या करूँ?',
+        'నేను ఇప్పుడే రైడ్ వెతకగలను, తర్వాతి రైడ్ బుక్ చేయగలను, మీ రైడ్ సమయం చెప్పగలను, లేదా అసురక్షితంగా అనిపిస్తే సహాయం పిలవగలను. ఏం చేయమంటారు?',
+      ),
+      language: lang,
+      sosRaised: false,
+    );
+  }
+
+  @override
+  Future<void> assistantReset(int riderId) async {}
+
+  // Offline demo: no server voice, so the device voice and recognizer
+  // are used.
+  @override
+  Future<String> assistantSpeak(String text, String language) async => '';
+
+  @override
+  Future<String> assistantListen(
+    String audioBase64,
+    String mimeType,
+    String language,
+  ) async => '';
 }

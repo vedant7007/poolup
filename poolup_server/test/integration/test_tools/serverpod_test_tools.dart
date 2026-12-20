@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'package:poolup_server/src/generated/assistant_reply.dart' as _iehyx5ln;
 import 'package:poolup_server/src/generated/badge.dart' as _id6k7sjm;
 import 'package:poolup_server/src/generated/city_impact.dart' as _ivaeugmv;
 import 'package:poolup_server/src/generated/commute_plan.dart' as _ihcx7epa;
@@ -186,6 +187,8 @@ void withServerpod(
 class TestEndpoints {
   late final _AdminEndpoint admin;
 
+  late final _AssistantEndpoint assistant;
+
   late final _AuthEndpoint auth;
 
   late final _CrewEndpoint crew;
@@ -215,6 +218,10 @@ class _InternalTestEndpoints extends TestEndpoints
     _is.EndpointDispatch endpoints,
   ) {
     admin = _AdminEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    assistant = _AssistantEndpoint(
       endpoints,
       serializationManager,
     );
@@ -322,6 +329,161 @@ class _AdminEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<Map<String, double>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _AssistantEndpoint {
+  _AssistantEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iehyx5ln.AssistantReply> chat(
+    _ist.TestSessionBuilder sessionBuilder,
+    int riderId,
+    String text,
+    String language,
+    double? lat,
+    double? lng,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'assistant',
+            method: 'chat',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'chat',
+          parameters: _ist.testObjectToJson({
+            'riderId': riderId,
+            'text': text,
+            'language': language,
+            'lat': lat,
+            'lng': lng,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iehyx5ln.AssistantReply>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> reset(
+    _ist.TestSessionBuilder sessionBuilder,
+    int riderId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'assistant',
+            method: 'reset',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'reset',
+          parameters: _ist.testObjectToJson({'riderId': riderId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String> speak(
+    _ist.TestSessionBuilder sessionBuilder,
+    String text,
+    String language,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'assistant',
+            method: 'speak',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'speak',
+          parameters: _ist.testObjectToJson({
+            'text': text,
+            'language': language,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<String>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String> listen(
+    _ist.TestSessionBuilder sessionBuilder,
+    String audioBase64,
+    String mimeType,
+    String language,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'assistant',
+            method: 'listen',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'listen',
+          parameters: _ist.testObjectToJson({
+            'audioBase64': audioBase64,
+            'mimeType': mimeType,
+            'language': language,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<String>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

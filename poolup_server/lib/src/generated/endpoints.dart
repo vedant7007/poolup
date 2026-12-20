@@ -15,6 +15,7 @@ import 'package:poolup_server/src/generated/rider.dart' as _idpqt5tx;
 import 'package:poolup_server/src/generated/vehicle_type.dart' as _i4lrdi8j;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../endpoints/admin_endpoint.dart' as _i5t1w2d2;
+import '../endpoints/assistant_endpoint.dart' as _i09qcvze;
 import '../endpoints/auth_endpoint.dart' as _iyggisn2;
 import '../endpoints/crew_endpoint.dart' as _i9rf49bq;
 import '../endpoints/game_endpoint.dart' as _iqgqz3a4;
@@ -39,6 +40,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'admin',
+          null,
+        ),
+      'assistant': _i09qcvze.AssistantEndpoint()
+        ..initialize(
+          server,
+          'assistant',
           null,
         ),
       'auth': _iyggisn2.AuthEndpoint()
@@ -125,6 +132,130 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['admin'] as _i5t1w2d2.AdminEndpoint)
                   .metrics(session),
+        ),
+      },
+    );
+    connectors['assistant'] = _is.EndpointConnector(
+      name: 'assistant',
+      endpoint: endpoints['assistant']!,
+      methodConnectors: {
+        'chat': _is.MethodConnector(
+          name: 'chat',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'language': _is.ParameterDescription(
+              name: 'language',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['assistant'] as _i09qcvze.AssistantEndpoint).chat(
+                    session,
+                    params['riderId'],
+                    params['text'],
+                    params['language'],
+                    params['lat'],
+                    params['lng'],
+                  ),
+        ),
+        'reset': _is.MethodConnector(
+          name: 'reset',
+          params: {
+            'riderId': _is.ParameterDescription(
+              name: 'riderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['assistant'] as _i09qcvze.AssistantEndpoint).reset(
+                    session,
+                    params['riderId'],
+                  ),
+        ),
+        'speak': _is.MethodConnector(
+          name: 'speak',
+          params: {
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'language': _is.ParameterDescription(
+              name: 'language',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['assistant'] as _i09qcvze.AssistantEndpoint).speak(
+                    session,
+                    params['text'],
+                    params['language'],
+                  ),
+        ),
+        'listen': _is.MethodConnector(
+          name: 'listen',
+          params: {
+            'audioBase64': _is.ParameterDescription(
+              name: 'audioBase64',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'mimeType': _is.ParameterDescription(
+              name: 'mimeType',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'language': _is.ParameterDescription(
+              name: 'language',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['assistant'] as _i09qcvze.AssistantEndpoint)
+                  .listen(
+                    session,
+                    params['audioBase64'],
+                    params['mimeType'],
+                    params['language'],
+                  ),
         ),
       },
     );

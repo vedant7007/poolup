@@ -7,6 +7,7 @@ import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 import 'src/web/routes/site_route.dart';
 import 'src/web/routes/share_route.dart';
+import 'src/web/routes/twilio_routes.dart';
 import 'src/web/routes/voice_webhook_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -33,6 +34,11 @@ void run(List<String> args) async {
   // Gnani.ai voice agent webhooks (plain JSON, see PRD 6.11).
   pod.webServer.addRoute(VoiceConfirmRoute(), '/voice/confirm');
   pod.webServer.addRoute(VoiceRemindersRoute(), '/voice/reminders');
+  // Twilio: WhatsApp chat and the PoolUp phone line (TwiML, signed).
+  pod.webServer.addRoute(TwilioWhatsAppRoute(), '/twilio/whatsapp');
+  pod.webServer.addRoute(TwilioVoiceRoute(), '/twilio/voice');
+  pod.webServer.addRoute(TwilioGatherRoute(), '/twilio/voice/gather');
+  pod.webServer.addRoute(TwilioWaitRoute(), '/twilio/voice/wait');
   // Read-only live trip share link (plain JSON, ends with the trip).
   pod.webServer.addRoute(ShareRoute(), '/share');
 

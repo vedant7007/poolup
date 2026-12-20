@@ -7,6 +7,8 @@ import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
+import '../l10n/locale_provider.dart';
 
 class BackupMatchesScreen extends ConsumerStatefulWidget {
   final int rideId;
@@ -70,7 +72,7 @@ class _BackupMatchesScreenState extends ConsumerState<BackupMatchesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup matches')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('m_backup_matches'))),
       body: SafeArea(
         top: false,
         child: _searching

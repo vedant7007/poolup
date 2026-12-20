@@ -7,6 +7,8 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
+import '../l10n/locale_provider.dart';
 
 class OrgScreen extends ConsumerStatefulWidget {
   final int orgId;
@@ -60,7 +62,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Organisation')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('m_organisation'))),
       body: SafeArea(
         top: false,
         child: _loading

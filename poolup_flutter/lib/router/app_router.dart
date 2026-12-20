@@ -37,7 +37,7 @@ class _RouterRefresh extends ChangeNotifier {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefresh();
-  ref.listen<SessionState>(sessionProvider, (_, __) => refreshNotifier.refresh());
+  ref.listen<SessionState>(sessionProvider, (_, _) => refreshNotifier.refresh());
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(

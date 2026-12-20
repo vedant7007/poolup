@@ -34,6 +34,8 @@ import 'package:poolup_server/src/generated/scheduled_trip.dart' as _ih1jt17w;
 import 'package:poolup_server/src/generated/split.dart' as _ibnp59p5;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'assistant_message.dart' as _ifhlu51x;
+import 'assistant_reply.dart' as _iomb4prw;
 import 'badge.dart' as _i55tj3uz;
 import 'city_impact.dart' as _i4jng5j8;
 import 'commute_plan.dart' as _inzpjabo;
@@ -80,6 +82,8 @@ import 'trip_safety.dart' as _ijyzq6lb;
 import 'trip_share.dart' as _i7nlz6n7;
 import 'vehicle_type.dart' as _ipxcwtjv;
 import 'voice_prompt.dart' as _ifzfmkb5;
+export 'assistant_message.dart';
+export 'assistant_reply.dart';
 export 'badge.dart';
 export 'city_impact.dart';
 export 'commute_plan.dart';
@@ -140,6 +144,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_ifhlu51x.AssistantMessage>,
+          _is.getType<_iomb4prw.AssistantReply>,
           _is.getType<_i55tj3uz.Badge>,
           _is.getType<_i4jng5j8.CityImpact>,
           _is.getType<_inzpjabo.CommutePlan>,
@@ -186,6 +192,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i7nlz6n7.TripShare>,
           _is.getType<_ipxcwtjv.VehicleType>,
           _is.getType<_ifzfmkb5.VoicePrompt>,
+          _is.getType<_ifhlu51x.AssistantMessage?>,
+          _is.getType<_iomb4prw.AssistantReply?>,
           _is.getType<_i55tj3uz.Badge?>,
           _is.getType<_i4jng5j8.CityImpact?>,
           _is.getType<_inzpjabo.CommutePlan?>,
@@ -241,6 +249,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i34bvq9q.TripRequest>>,
           _is.getType<List<_ix4iatm0.EmergencyContact>>,
           _is.getType<List<_iwv4gkec.Helpline>>,
+          _is.getType<List<String>?>,
           _is.getType<Map<String, double>>,
           _is.getType<List<_ipyy4s7z.Org>>,
           _is.getType<List<_iaet8gx5.JoinRequest>>,
@@ -264,6 +273,8 @@ class Protocol extends _is.DatabaseSerializationManager
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
+          'AssistantMessage',
+          'AssistantReply',
           'Badge',
           'CityImpact',
           'CommutePlan',
@@ -319,6 +330,76 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'assistant_message',
+      dartName: 'AssistantMessage',
+      schema: 'public',
+      module: 'poolup',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'riderId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'channel',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'role',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'text',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'assistant_message_rider_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'riderId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'channel',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'badge',
       dartName: 'Badge',
@@ -2123,6 +2204,12 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _ifhlu51x.AssistantMessage) {
+      return _ifhlu51x.AssistantMessage.fromJson(data) as T;
+    }
+    if (t == _iomb4prw.AssistantReply) {
+      return _iomb4prw.AssistantReply.fromJson(data) as T;
+    }
     if (t == _i55tj3uz.Badge) {
       return _i55tj3uz.Badge.fromJson(data) as T;
     }
@@ -2260,6 +2347,14 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _ifzfmkb5.VoicePrompt) {
       return _ifzfmkb5.VoicePrompt.fromJson(data) as T;
+    }
+    if (t == _is.getType<_ifhlu51x.AssistantMessage?>()) {
+      return (data != null ? _ifhlu51x.AssistantMessage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_iomb4prw.AssistantReply?>()) {
+      return (data != null ? _iomb4prw.AssistantReply.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_i55tj3uz.Badge?>()) {
       return (data != null ? _i55tj3uz.Badge.fromJson(data) : null) as T;
@@ -2451,6 +2546,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == _is.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == Map<String, double>) {
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<double>(v)),
@@ -2576,6 +2677,8 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ifhlu51x.AssistantMessage => 'AssistantMessage',
+      _iomb4prw.AssistantReply => 'AssistantReply',
       _i55tj3uz.Badge => 'Badge',
       _i4jng5j8.CityImpact => 'CityImpact',
       _inzpjabo.CommutePlan => 'CommutePlan',
@@ -2636,6 +2739,10 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _ifhlu51x.AssistantMessage():
+        return 'AssistantMessage';
+      case _iomb4prw.AssistantReply():
+        return 'AssistantReply';
       case _i55tj3uz.Badge():
         return 'Badge';
       case _i4jng5j8.CityImpact():
@@ -2741,6 +2848,12 @@ class Protocol extends _is.DatabaseSerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'AssistantMessage') {
+      return deserialize<_ifhlu51x.AssistantMessage>(data['data']);
+    }
+    if (dataClassName == 'AssistantReply') {
+      return deserialize<_iomb4prw.AssistantReply>(data['data']);
     }
     if (dataClassName == 'Badge') {
       return deserialize<_i55tj3uz.Badge>(data['data']);
@@ -2898,6 +3011,8 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _ifhlu51x.AssistantMessage:
+        return _ifhlu51x.AssistantMessage.t;
       case _i55tj3uz.Badge:
         return _i55tj3uz.Badge.t;
       case _inzpjabo.CommutePlan:

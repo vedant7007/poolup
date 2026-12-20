@@ -8,6 +8,8 @@ import '../../design/metro.dart';
 import '../../l10n/locale_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/state_views.dart';
+import '../../widgets/whatsapp.dart';
 
 final _inviteProvider = FutureProvider.autoDispose<p.InviteInfo>((ref) {
   final id = ref.watch(sessionProvider).riderId ?? 1;
@@ -26,12 +28,21 @@ class InviteScreen extends ConsumerWidget {
       onRefresh: () => ref.refresh(_inviteProvider.future),
       children: [
         info.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(Gap.s32),
-            child: Center(child: CircularProgressIndicator()),
+          loading: () => const Column(
+            children: [
+              SkeletonBox(height: 150),
+              SizedBox(height: Gap.s12),
+              SkeletonBox(height: 110),
+              SizedBox(height: Gap.s16),
+              SkeletonBox(height: Gap.buttonHeight),
+            ],
           ),
-          error: (_, _) => AppCard(
-            child: Text(ref.t('f_load_failed'), style: AppText.body(context)),
+          error: (_, _) => SizedBox(
+            height: 360,
+            child: ErrorStateView(
+              title: ref.t('f_load_failed'),
+              onRetry: () => ref.invalidate(_inviteProvider),
+            ),
           ),
           data: (i) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,8 +65,10 @@ class InviteScreen extends ConsumerWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: ref.t('f_copied'),
                           icon: const Icon(Icons.copy_rounded),
                           onPressed: () {
+                            HapticFeedback.selectionClick();
                             Clipboard.setData(ClipboardData(text: i.code));
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(ref.t('f_copied'))),
@@ -110,6 +123,19 @@ class InviteScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Gap.s16),
               PrimaryButton(
+                label: ref.t('m_whatsapp_invite'),
+                icon: Icons.chat_rounded,
+                onPressed: () => shareOnWhatsApp(
+                  ref.t('m_invite_msg', {
+                    'code': i.code,
+                    'n': i.pointsEach,
+                    'link': appLink(),
+                  }),
+                  fallbackMessage: ref.t('m_whatsapp_failed'),
+                ),
+              ),
+              const SizedBox(height: Gap.s12),
+              SecondaryButton(
                 label: ref.t('f_share_invite'),
                 icon: Icons.share_outlined,
                 onPressed: () => SharePlus.instance.share(

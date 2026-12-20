@@ -152,3 +152,33 @@ final rideMembersProvider = FutureProvider.family<List<RideMember>, int>((
 ) async {
   return ref.watch(repoProvider).rideMembers(rideId);
 });
+
+const _kLargeTextKey = 'poolup_large_text';
+
+/// "Large text" accessibility setting: scales every text in the app by
+/// [LargeTextNotifier.factor] on top of the phone's own setting. Persisted.
+class LargeTextNotifier extends Notifier<bool> {
+  static const factor = 1.2;
+
+  @override
+  bool build() {
+    _restore();
+    return false;
+  }
+
+  Future<void> _restore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getBool(_kLargeTextKey);
+    if (saved != null && ref.mounted) state = saved;
+  }
+
+  Future<void> set(bool on) async {
+    state = on;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kLargeTextKey, on);
+  }
+}
+
+final largeTextProvider = NotifierProvider<LargeTextNotifier, bool>(
+  LargeTextNotifier.new,
+);

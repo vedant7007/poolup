@@ -9,6 +9,7 @@ import '../l10n/locale_provider.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/back_home.dart';
 
 class PlanCommuteScreen extends ConsumerStatefulWidget {
   const PlanCommuteScreen({super.key});
@@ -169,7 +170,7 @@ class _PlanCommuteScreenState extends ConsumerState<PlanCommuteScreen> {
     const sectionGap = SizedBox(height: Gap.s24);
     const fieldGap = SizedBox(height: Gap.s16);
     return Scaffold(
-      appBar: AppBar(title: Text(ref.t('plan_commute'))),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('plan_commute'))),
       body: SafeArea(
         top: false,
         bottom: false,

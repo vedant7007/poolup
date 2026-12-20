@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/metro.dart';
+import '../l10n/locale_provider.dart';
+import '../data/errors.dart';
+import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});
@@ -18,6 +22,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   final Set<int> _busyIds = {};
 
   Future<void> _respond(JoinRequest req, bool accept) async {
+    if (_busyIds.contains(req.id)) return;
+    HapticFeedback.mediumImpact();
+    final lang = ref.read(langProvider);
     setState(() => _busyIds.add(req.id));
     try {
       await ref.read(repoProvider).respondJoinRequest(req.id, accept);
@@ -26,11 +33,14 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(accept
-                ? 'Accepted ${req.rider?.name ?? 'rider'} into your crew'
-                : 'Request declined'),
+                ? tr('m_accepted_into_crew', lang,
+                    {'name': req.rider?.name ?? tr('m_rider', lang)})
+                : tr('m_request_declined', lang)),
           ),
         );
       }
+    } catch (e) {
+      showError(e);
     } finally {
       if (mounted) setState(() => _busyIds.remove(req.id));
     }
@@ -41,21 +51,21 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final reqsAsync = ref.watch(pendingRequestsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Join requests')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('m_join_requests'))),
       body: SafeArea(
         top: false,
         child: reqsAsync.when(
           loading: () => const ListSkeleton(count: 3, itemHeight: 136),
           error: (_, _) => ErrorStateView(
-            title: 'Couldn\'t load requests',
+            title: ref.t('m_err_requests'),
             onRetry: () => ref.invalidate(pendingRequestsProvider),
           ),
           data: (reqs) {
             if (reqs.isEmpty) {
-              return const EmptyStateView(
+              return EmptyStateView(
                 icon: Icons.inbox_rounded,
-                title: 'No pending requests',
-                subtitle: 'Incoming requests from riders will appear here.',
+                title: ref.t('m_no_requests'),
+                subtitle: ref.t('m_no_requests_body'),
               );
             }
             return ListView.separated(
@@ -70,7 +80,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               itemBuilder: (context, i) {
                 final req = reqs[i];
                 final busy = _busyIds.contains(req.id);
-                final name = req.rider?.name ?? 'Rider';
+                final name = req.rider?.name ?? ref.t('m_rider');
                 return Enter(
                   index: i,
                   child: AppCard(
@@ -103,14 +113,17 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                                     ],
                                   ),
                                   Text(
-                                    '${req.orgName ?? 'CMRTC'} · ${req.rider?.reliability ?? 80} reliability',
+                                    ref.t('m_reliability_n', {
+                                      'org': req.orgName ?? 'CMRTC',
+                                      'n': req.rider?.reliability ?? 80,
+                                    }),
                                     style: AppText.caption(context),
                                   ),
                                 ],
                               ),
                             ),
                             StatusChip(
-                              '${req.matchScore ?? 85}% match',
+                              ref.t('m_match_n', {'n': req.matchScore ?? 85}),
                               color: M.primaryInk,
                             ),
                           ],
@@ -120,7 +133,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                           children: [
                             Expanded(
                               child: SecondaryButton(
-                                label: 'Decline',
+                                label: ref.t('e_decline'),
                                 onPressed:
                                     busy ? null : () => _respond(req, false),
                               ),
@@ -128,7 +141,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                             const SizedBox(width: Gap.s12),
                             Expanded(
                               child: PrimaryButton(
-                                label: 'Accept',
+                                label: ref.t('e_accept'),
                                 loading: busy,
                                 onPressed: () => _respond(req, true),
                               ),

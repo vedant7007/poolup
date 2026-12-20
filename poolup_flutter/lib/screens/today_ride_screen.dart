@@ -16,6 +16,7 @@ import '../features/tour/tour_target.dart';
 import '../l10n/locale_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import '../widgets/whatsapp.dart';
 
 class TodayRideScreen extends ConsumerStatefulWidget {
   final int rideId;
@@ -304,7 +305,8 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
           IconButton(
             tooltip: ref.t('b_crew_details'),
             icon: Icon(Icons.groups_outlined, color: M.ink),
-            onPressed: () => context.push('/crew/${_crew?.id ?? _ride?.crewId ?? 1}'),
+            onPressed: () =>
+                context.push('/crew/${_crew?.id ?? _ride?.crewId ?? 1}'),
           ),
         ],
       ),
@@ -348,100 +350,104 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
                 actionLabel: ref.t('b_plan_commute'),
                 onAction: () => context.push('/plan/new'),
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Gap.screen,
-                  Gap.s8,
-                  Gap.screen,
-                  Gap.s32,
-                ),
-                children: [
-                  if (useMock) ...[
-                    SegmentedButton<bool>(
-                      segments: [
-                        ButtonSegment(
-                          value: false,
-                          label: Text(
-                            ref.t('b_rider_view'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          icon: Icon(Icons.person_rounded),
-                        ),
-                        ButtonSegment(
-                          value: true,
-                          label: Text(
-                            ref.t('b_driver_view'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          icon: Icon(Icons.two_wheeler_rounded),
-                        ),
-                      ],
-                      selected: {_driverMode},
-                      onSelectionChanged: (v) =>
-                          setState(() => _driverMode = v.first),
-                    ),
-                    const SizedBox(height: Gap.s16),
-                  ],
-                  Enter(
-                    child: TourTarget(
-                      id: _driverMode ? 'driver_ride' : 'today_ride',
-                      child: _buildHeader(context),
-                    ),
+            : RefreshIndicator(
+                onRefresh: _loadRideQuietly,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    Gap.screen,
+                    Gap.s8,
+                    Gap.screen,
+                    Gap.s32,
                   ),
-                  const SizedBox(height: Gap.s12),
-                  Enter(
-                    index: 1,
-                    child: _buildRouteMap(context),
-                  ),
-                  const SizedBox(height: Gap.s12),
-                  Enter(
-                    index: 1,
-                    child: AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ref.t('b_ride_status'),
-                            style: AppText.headline(context),
+                  children: [
+                    if (useMock) ...[
+                      SegmentedButton<bool>(
+                        segments: [
+                          ButtonSegment(
+                            value: false,
+                            label: Text(
+                              ref.t('b_rider_view'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            icon: Icon(Icons.person_rounded),
                           ),
-                          const SizedBox(height: Gap.s8),
-                          MetroLine(
-                            stations: [
-                              ref.t('booked'),
-                              ref.t('checked_in'),
-                              ref.t('on_the_way'),
-                              ref.t('arrived'),
-                            ],
-                            lit: _litStations,
-                            moving: false,
+                          ButtonSegment(
+                            value: true,
+                            label: Text(
+                              ref.t('b_driver_view'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            icon: Icon(Icons.two_wheeler_rounded),
                           ),
                         ],
+                        selected: {_driverMode},
+                        onSelectionChanged: (v) =>
+                            setState(() => _driverMode = v.first),
+                      ),
+                      const SizedBox(height: Gap.s16),
+                    ],
+                    Enter(
+                      child: TourTarget(
+                        id: _driverMode ? 'driver_ride' : 'today_ride',
+                        child: _buildHeader(context),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: Gap.s24),
-                  Enter(
-                    index: 2,
-                    child: _driverMode
-                        ? _buildDriverView(context)
-                        : _buildRiderView(context),
-                  ),
-                  if (_driverMode &&
-                      _ride!.status == RideStatus.inProgress) ...[
-                    const SizedBox(height: Gap.s24),
-                    SpeedMonitor(tripKey: 'ride:$_rideId'),
-                  ],
-                  const SizedBox(height: Gap.s24),
-                  Enter(
-                    index: 3,
-                    child: TourTarget(
-                      id: _driverMode ? 'fuel_split' : 'split',
-                      child: _buildTicket(context),
+                    const SizedBox(height: Gap.s12),
+                    Enter(
+                      index: 1,
+                      child: _buildRouteMap(context),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: Gap.s12),
+                    Enter(
+                      index: 1,
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ref.t('b_ride_status'),
+                              style: AppText.headline(context),
+                            ),
+                            const SizedBox(height: Gap.s8),
+                            MetroLine(
+                              stations: [
+                                ref.t('booked'),
+                                ref.t('checked_in'),
+                                ref.t('on_the_way'),
+                                ref.t('arrived'),
+                              ],
+                              lit: _litStations,
+                              moving: false,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Gap.s24),
+                    Enter(
+                      index: 2,
+                      child: _driverMode
+                          ? _buildDriverView(context)
+                          : _buildRiderView(context),
+                    ),
+                    if (_driverMode &&
+                        _ride!.status == RideStatus.inProgress) ...[
+                      const SizedBox(height: Gap.s24),
+                      SpeedMonitor(tripKey: 'ride:$_rideId'),
+                    ],
+                    const SizedBox(height: Gap.s24),
+                    Enter(
+                      index: 3,
+                      child: TourTarget(
+                        id: _driverMode ? 'fuel_split' : 'split',
+                        child: _buildTicket(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
       ),
     );
@@ -509,9 +515,56 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
               ),
             ],
           ),
+          const SizedBox(height: Gap.s12),
+          SecondaryButton(
+            label: ref.t('m_whatsapp_trip'),
+            icon: Icons.chat_rounded,
+            color: M.primaryInk,
+            onPressed: _shareTrip,
+          ),
         ],
       ),
     );
+  }
+
+  /// Trip details for family or crewmates, sent through WhatsApp.
+  void _shareTrip() {
+    final crew = _crew;
+    final riders = crew == null
+        ? const <Rider>[]
+        : ref.read(crewMembersProvider(crew.id)).value ?? const <Rider>[];
+    final driver = riders.where((r) => r.id == crew?.driverId).firstOrNull;
+    final names = riders
+        .where((r) => r.id != crew?.driverId)
+        .map((r) => r.name)
+        .join(', ');
+    shareOnWhatsApp(
+      _t('m_trip_msg', {
+        'crew': crew?.name ?? _t('b_todays_ride'),
+        'from': _routeEnd(0),
+        'to': _routeEnd(1),
+        'driver': driver?.name ?? _t('f_your_driver'),
+        'names': names.isEmpty ? '-' : names,
+        'link': appLink(),
+      }),
+      fallbackMessage: _t('m_whatsapp_failed'),
+    );
+  }
+
+  /// Pull to refresh: reload without swapping the list for a skeleton.
+  Future<void> _loadRideQuietly() async {
+    try {
+      final repo = ref.read(repoProvider);
+      final ride = await repo.getRide(_rideId);
+      final members = await repo.rideMembers(ride.id);
+      if (!mounted) return;
+      setState(() {
+        _ride = ride;
+        _members = members;
+      });
+    } catch (e) {
+      showError(e);
+    }
   }
 
   Widget _buildDriverView(BuildContext context) {
@@ -659,8 +712,14 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
       shareLabel: _driverMode ? ref.t('f_each_pays_you') : null,
       dateLabel: ref.t('f_today_estimate'),
       rows: [
-        (ref.t('distance'), '${ride.distanceKm.toStringAsFixed(1)} ${ref.t('km')}'),
-        (ref.t('petrol_rate'), ref.t('b_per_l', {'n': ride.petrolPrice.toStringAsFixed(2)})),
+        (
+          ref.t('distance'),
+          '${ride.distanceKm.toStringAsFixed(1)} ${ref.t('km')}',
+        ),
+        (
+          ref.t('petrol_rate'),
+          ref.t('b_per_l', {'n': ride.petrolPrice.toStringAsFixed(2)}),
+        ),
         (ref.t('toll'), '₹${ride.tollCost.toStringAsFixed(0)}'),
         (ref.t('fuel_cost'), '₹${total.toStringAsFixed(2)}'),
       ],
@@ -670,7 +729,7 @@ class _TodayRideScreenState extends ConsumerState<TodayRideScreen>
   /// "Kondapur → HITEC 8:30" → Kondapur / HITEC.
   String _routeEnd(int i) {
     final parts = (_crew?.name ?? '').split('→');
-    if (parts.length < 2) return i == 0 ? ref.t('pickup') : ref.t('drop');
+    if (parts.length < 2) return i == 0 ? _t('pickup') : _t('drop');
     final end = parts[i].trim();
     return i == 1 ? end.replaceFirst(RegExp(r'\s+\d{1,2}:\d{2}.*$'), '') : end;
   }
@@ -856,8 +915,7 @@ class _MemberStation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name =
-        member.rider?.name ?? ref.t('rider_n', {'n': member.riderId});
+    final name = member.rider?.name ?? ref.t('rider_n', {'n': member.riderId});
     final (label, color) = switch (member.status) {
       MemberStatus.checkedIn => (ref.t('checked_in'), M.primaryInk),
       MemberStatus.noShow => (ref.t('no_show'), M.danger),

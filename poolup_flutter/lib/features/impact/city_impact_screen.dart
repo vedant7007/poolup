@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:poolup_client/poolup_client.dart' as p;
 
 import '../../client.dart';
@@ -7,6 +8,8 @@ import '../../design/components.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/motion_widgets.dart';
 import '../../widgets/state_views.dart';
+import '../../widgets/back_home.dart';
+import '../../l10n/locale_provider.dart';
 
 /// City-wide impact of every PoolUp ride in Hyderabad (game.cityImpact).
 class CityImpactScreen extends StatefulWidget {
@@ -23,7 +26,7 @@ class _CityImpactScreenState extends State<CityImpactScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Hyderabad impact')),
+      appBar: AppBar(leading: backOrHome(context), title: Consumer(builder: (_, ref, _) => Text(ref.t('hyd_impact')))),
       body: FutureBuilder<p.CityImpact>(
         future: _future,
         builder: (context, snap) {

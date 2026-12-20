@@ -9,6 +9,7 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
 
 class CrewScreen extends ConsumerStatefulWidget {
   final int crewId;
@@ -106,8 +107,7 @@ class _CrewScreenState extends ConsumerState<CrewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(ref.t('e_commute_crew')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('e_commute_crew')),
         actions: [
           TextButton(
             onPressed: () => context.push('/requests'),

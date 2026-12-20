@@ -1,6 +1,11 @@
 admin:
   - seed:
   - metrics:
+assistant:
+  - chat:
+  - reset:
+  - speak:
+  - listen:
 auth:
   - requestOtp:
   - verifyOtp:

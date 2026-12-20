@@ -6,6 +6,8 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/state_views.dart';
+import '../widgets/back_home.dart';
+import '../l10n/locale_provider.dart';
 
 class AdminScreen extends ConsumerStatefulWidget {
   const AdminScreen({super.key});
@@ -49,7 +51,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Admin metrics')),
+      appBar: AppBar(leading: backOrHome(context), title: Text(ref.t('d_admin_metrics'))),
       body: SafeArea(
         top: false,
         child: _loading
