@@ -1,10 +1,48 @@
-# PoolUp
+<p align="center">
+  <img src="poolup_flutter/assets/logo.png" width="96" alt="PoolUp logo">
+</p>
 
-**Don't just find a ride. Find your crew.**
+<h1 align="center">PoolUp</h1>
 
-PoolUp makes car and bike pooling a daily habit for Hyderabad commuters. It matches you with people on the same route, puts you in a crew with one shared streak, splits fuel to the rupee over UPI, and when you miss your bus it finds a car already on your road.
+<p align="center"><b>Don't just find a ride. Find your crew.</b><br>
+Car and bike pooling that becomes a daily habit for Hyderabad commuters.</p>
 
-Built at **YUGMORA '26** (CMR Technical Campus, Hyderabad) by team **Grand Theft Coders (YGMT003)** in the **Mobility Tech** theme (SDG 11). Main problem: MT-05 *User Engagement and Retention*. It also covers MT-01 to MT-04.
+<p align="center">
+  <a href="https://poolup.serverpod.space/">Live app</a> ·
+  <a href="https://poolup.serverpod.space/site/">Website</a> ·
+  <a href="https://poolup.api.serverpod.space/">API</a> ·
+  <a href="#architecture">Architecture</a>
+</p>
+
+<p align="center">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-web%20%2B%20Android-02569B?logo=flutter&logoColor=white">
+  <img alt="Serverpod" src="https://img.shields.io/badge/Serverpod-4.2-0B1030">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Serverpod%20Cloud-336791?logo=postgresql&logoColor=white">
+  <img alt="Languages" src="https://img.shields.io/badge/EN%20%C2%B7%20HI%20%C2%B7%20TE-voice-C6FF3D">
+  <img alt="SDG 11" src="https://img.shields.io/badge/SDG-11-F99D26">
+</p>
+
+<p align="center"><img src="docs/img/hero.gif" width="640" alt="Lime PoolUp cars carrying full crews drive down a city road"></p>
+
+PoolUp matches you with people on the same route, puts you in a crew with one shared streak, splits fuel to the rupee over UPI, and when you miss your bus it finds a car already on your road.
+
+Built at **YUGMORA '26** (CMR Technical Campus, Hyderabad) by team **Grand Theft Coders (YGMT003)** in the **Mobility Tech** theme. Main problem: MT-05 *User Engagement and Retention*. It also covers MT-01 to MT-04.
+
+### Try it in 30 seconds
+| | |
+|---|---|
+| App | https://poolup.serverpod.space/ |
+| Rider demo | Ravi, `9000000001`, OTP `1234` (or tap "Rider demo" on the sign-in screen) |
+| Driver demo | Sai Teja, `9000000002`, OTP `1234` |
+| Live pooling | As Ravi tap **Ride now → Find a ride now**. As Sai Teja turn on **I am driving now**, tap **Accept**, see the pickup screen and the speed monitor |
+
+### Screens
+| | | | | |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/screens/welcome.jpg" width="150"> | <img src="docs/screens/home.jpg" width="150"> | <img src="docs/screens/search.jpg" width="150"> | <img src="docs/screens/driverhome.jpg" width="150"> | <img src="docs/screens/accepted.jpg" width="150"> |
+| Welcome | Crew streak | Ride now | Driver sees riders | Verified driver |
+| <img src="docs/screens/voice.jpg" width="150"> | <img src="docs/screens/hindi.jpg" width="150"> | <img src="docs/screens/sos.jpg" width="150"> | <img src="docs/screens/schedule.jpg" width="150"> | <img src="docs/screens/invite.jpg" width="150"> |
+| Voice assistant | Hindi | SOS | Scheduled trips | Invite friends |
 
 ## Why
 - About 82% of Cyberabad IT commuters use their own car or bike (Deccan Chronicle, Nov 2026).
@@ -25,6 +63,7 @@ Built at **YUGMORA '26** (CMR Technical Campus, Hyderabad) by team **Grand Theft
 | Safety | OTP sign-in, verified driver card (licence, vehicle, plate, rating, safety score), SOS (112, 100, 1091), live trip share, verified-only after 9 PM, speed monitor (over 80 km/h for 10 s lowers the driver's safety score) |
 | Voice | Talk to PoolUp in English, Hindi and Telugu ("I missed my bus", "how much did I save"), night-before reminder that listens for yes or no, Gnani voice-call webhook |
 
+<a id="architecture"></a>
 ## Architecture
 ```mermaid
 flowchart LR
@@ -35,6 +74,8 @@ flowchart LR
   S --> U[UPI deep links]
   A --> M[Esri satellite + OSM tiles]
 ```
+Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 All business rules (matching, PIN, fuel split, streaks, first-accept lock, overspeed) run on the server. Nothing that decides money, points or safety is trusted from the phone.
 
 ## Stack
