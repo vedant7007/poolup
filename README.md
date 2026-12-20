@@ -105,17 +105,28 @@ All business rules (matching, PIN, fuel split, streaks, first-accept lock, overs
 
 ## Repo layout
 ```
-poolup_server/    Serverpod backend (models, endpoints, migrations)
-poolup_client/    generated client (never edit by hand)
-poolup_flutter/   Flutter app
-docs/             PRD, API contract, frontend requirements, team workflow
+poolup_server/          Serverpod backend
+  lib/src/endpoints/    11 API endpoints
+  lib/src/core/         business rules in pure Dart (matching, split, streaks, live pool, safety, voice)
+  lib/src/models/       code-first data models (.spy.yaml)
+  migrations/           versioned PostgreSQL migrations
+  web/site/             marketing website served at /site
+  test/                 unit and integration tests
+poolup_client/          generated type-safe client (never edit by hand)
+poolup_flutter/         Flutter app (web PWA + Android)
+  lib/screens/          main screens
+  lib/features/         live pooling, voice, safety, schedule, rewards, tour
+  lib/l10n/             English, Telugu, Hindi strings
+poolup-web/             early React + MapLibre prototype of the website
+docs/                   architecture, PRD, API contract, frontend requirements, team workflow
 ```
 
 ## Docs
+- [Architecture](docs/ARCHITECTURE.md): system diagram, live pooling flow, data model, server rules
 - [PRD](docs/PRD.md): the product, every feature, priorities
 - [API contract](docs/API_CONTRACT.md): models and endpoints. Frontend and backend both build to this.
 - [Frontend requirements](docs/FRONTEND_REQUIREMENTS.md): every screen and its states
-- [Team workflow](docs/TEAM_WORKFLOW.md): branches, commits, AI prompts, timeline
+- [Team workflow](docs/TEAM_WORKFLOW.md): who owns what, branches, commits, timeline
 
 ## Live (Serverpod Cloud)
 - API: https://poolup.api.serverpod.space
@@ -134,9 +145,25 @@ Redeploy the backend (from `poolup_server/`): `serverpod cloud deploy poolup`
 Gnani voice webhook: `POST https://poolup.serverpod.space/voice/confirm` with JSON `{"phone":"9000000001","answer":"avunu"}`. Who to call tonight: `GET https://poolup.serverpod.space/voice/reminders`
 
 ## Run locally
-Open the project in **Serverpod App Studio** and press Run. It starts Postgres, the server and the Flutter app.
+```bash
+# 1. Database (Docker)
+cd poolup_server && docker compose up -d
+# 2. Server, applying migrations
+dart run bin/main.dart --apply-migrations
+# 3. App (new terminal)
+cd ../poolup_flutter && flutter run -d chrome
+# Tests
+cd ../poolup_server && dart test test/unit
+cd ../poolup_flutter && flutter test
+```
+Or open the project in **Serverpod App Studio** and press Run.
 
-To deploy: `serverpod cloud deploy` from `poolup_server/`.
+## Deploy
+```bash
+cd poolup_flutter && flutter build web --base-href /
+# copy build/web into poolup_server/web/app, then
+cd ../poolup_server && serverpod cloud deploy poolup
+```
 
 ## Team
 Vedant (backend), Abhinav (frontend), Jashwanth, Siri

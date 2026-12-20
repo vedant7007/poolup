@@ -5,10 +5,9 @@
 # Pubspec overrides
 pubspec_overrides.yaml
 
-# Agents
+# Local tool folders
 .dart_skills/
 .agents/
-.claude/
 .gemini/
 .cursor/
 .vscode/mcp.json

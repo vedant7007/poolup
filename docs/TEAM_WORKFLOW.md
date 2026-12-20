@@ -36,20 +36,6 @@
 - When Vedant changes a model or endpoint: run `serverpod generate`, commit `poolup_client` too, push, and tell Abhinav "client updated, pull".
 - Contract changes go in `docs/API_CONTRACT.md` first.
 
-## How Abhinav works with the AI agent
-For each screen:
-1. `git checkout -b fe/<screen>`
-2. Paste this into the agent:
-   > You are building the PoolUp Flutter app in `poolup_flutter/`. Read `docs/FRONTEND_REQUIREMENTS.md` and `docs/API_CONTRACT.md`. Build ONLY screen #<N> <name>. Use the `Repo` interface in `lib/data/repo.dart` (create it with `MockRepo` if missing), Riverpod, go_router, Material 3 green theme. Include loading/empty/error states. Don't calculate business logic on the client. Don't touch `poolup_server` or `poolup_client`.
-3. Run it, check it at 390 px wide, and fix anything that overflows.
-4. Commit, push, open a PR, merge.
-5. When Vedant says an endpoint is live, flip it from MockRepo to ApiRepo.
-
-## How Vedant works with the AI agent
-> You are building the Serverpod backend in `poolup_server/`. Read `docs/API_CONTRACT.md`. Implement <models / endpoint X> exactly as specified, including the business rules in section 3. Run `serverpod generate` and create the migration. Don't touch `poolup_flutter`.
-
-Order: models → seed → auth → plan + findMatches → crew → ride (checkIn, completeRide) → payment → game → voice → admin. **Deploy after each step** (`serverpod cloud deploy`) so the live link always works.
-
 ## Timeline (IST)
 | Time | Milestone |
 |---|---|
