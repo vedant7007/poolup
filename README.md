@@ -22,7 +22,8 @@ Car and bike pooling that becomes a daily habit for Hyderabad commuters.</p>
   <img alt="SDG 11" src="https://img.shields.io/badge/SDG-11-F99D26">
 </p>
 
-<p align="center"><img src="docs/img/hero.gif" width="640" alt="Lime PoolUp cars carrying full crews drive down a city road"></p>
+<p align="center"><img src="docs/img/hero.gif" width="720" alt="Twelve single-person cars merge into three lime PoolUp cars carrying four people each, then the loop repeats"></p>
+<p align="center"><sub>12 people in 12 cars become 3 PoolUp crews. 9 cars off the road, every day.</sub></p>
 
 PoolUp matches you with people on the same route, puts you in a crew with one shared streak, splits fuel to the rupee over UPI, and when you miss your bus it finds a car already on your road.
 
@@ -35,6 +36,24 @@ Built at **YUGMORA '26** (CMR Technical Campus, Hyderabad) by team **Grand Theft
 | Rider demo | Ravi, `9000000001`, OTP `1234` (or tap "Rider demo" on the sign-in screen) |
 | Driver demo | Sai Teja, `9000000002`, OTP `1234` |
 | Live pooling | As Ravi tap **Ride now → Find a ride now**. As Sai Teja turn on **I am driving now**, tap **Accept**, see the pickup screen and the speed monitor |
+
+### By the numbers
+| | |
+|---|---|
+| **11** | Serverpod endpoints (auth, plan, crew, ride, payment, game, live, safety, schedule, voice, admin) |
+| **46** | Code-first data models, 4 versioned PostgreSQL migrations |
+| **105** | Automated tests (95 server rule tests, 10 app tests) |
+| **3** | Languages across the app and voice: English, Hindi, Telugu (730 translated strings each) |
+| **~29k** | Lines of Dart across app and server |
+| **5 of 5** | Mobility Tech problem statements covered (MT-01 to MT-05) |
+| **20 min / 3 km / 30 min** | Live pooling: request life, search radius, driver departure window |
+| **₹154** | Saved per person per day on a 15 km commute shared by 3 |
+
+### Voice and AI
+- Talk to PoolUp in English, Hindi or Telugu: *"I missed my bus"*, *"how much did I save"*, *"when is my ride"*, *"help"* (opens SOS).
+- On-device speech to text (`en-IN`, `hi-IN`, `te-IN`) and text to speech, so every voice turn costs nothing.
+- A rule-based intent parser understands all three languages (51 tests), plus a Gnani.ai voice-call webhook for the night-before reminder that listens for *avunu*, *haan* or *yes*.
+- Smart match score out of 100 ranks drivers by route overlap, time, detour, rating and reliability.
 
 ### Screens
 | | | | | |
