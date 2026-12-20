@@ -150,6 +150,7 @@ Future<LoopResult> runToolLoop({
 }) async {
   final convo = [...messages];
   final calls = <String>[];
+  final spoken = <String>[];
   for (var i = 1; i <= maxIterations; i++) {
     final last = i == maxIterations;
     final body = <String, dynamic>{
@@ -175,8 +176,23 @@ Future<LoopResult> runToolLoop({
       for (final b in content)
         if (b is Map && b['type'] == 'tool_use') b,
     ];
+    final said = responseText(res).trim();
+    if (said.isNotEmpty) spoken.add(said);
     if (res['stop_reason'] != 'tool_use' || uses.isEmpty) {
-      return LoopResult(responseText(res), calls, i);
+      if (said.isNotEmpty) return LoopResult(said, calls, i);
+      // The model sometimes ends with no text after tool results because
+      // it already spoke before calling the tool. Use what it said, or
+      // ask once more with tools off so it must answer in words.
+      if (spoken.isNotEmpty) return LoopResult(spoken.last, calls, i);
+      if (!last && tools.isNotEmpty) {
+        final again = await post({
+          ...body,
+          'tool_choice': {'type': 'none'},
+        });
+        final t = responseText(again).trim();
+        if (t.isNotEmpty) return LoopResult(t, calls, i + 1);
+      }
+      return LoopResult('', calls, i);
     }
     convo.add({'role': 'assistant', 'content': content});
     final results = <Map<String, dynamic>>[];
